@@ -83,6 +83,9 @@ http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/p
 http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewCalendarBox script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_sort.js, requires-body=true, timeout=10, tag=上新日历排序
 # 上新页面顶部滚动横幅
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewBoxBigGood script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_banner.js, requires-body=true, timeout=10, tag=隐藏上新顶部横幅
+# 屏蔽赠送亲友卡等全局弹窗
+http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/window\/get$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_window_pop.js, requires-body=true, timeout=10, tag=屏蔽亲友卡弹窗
+
 
 
 [MitM]
