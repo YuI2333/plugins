@@ -1,11 +1,9 @@
 #!name = 京东去广告与界面精简
-#!desc = 三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余去广告功能常开。京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
-#!author = Hey-sayiwanna
-#!homepage = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JD.plugin
-#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JD.png
+#!desc = 三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余去广告功能常开。商品页去「红包即将过期」黄条、分享键「领福利」气泡及「直播讲解」浮窗（并拦截直播拉流）；京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
+#!author = 基于 Hey-sayiwanna 2026-12-07
+#!homepage = https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/refs/heads/main/JDPure.sgmodule
 #!tag = 去广告
-#!version = 2.0（基于原作者 v18）
-#!date = 2026-12-06
+#!date = 2026-12-07 12:14
 
 [Argument]
 顶栏保留特价 = switch, true, false, tag = 顶栏保留特价, desc = 开启则在首页顶栏保留「特价」（默认开），关闭则无特价页
@@ -23,6 +21,10 @@ IP-CIDR,106.39.206.21/32,REJECT,no-resolve
 IP-CIDR,106.39.206.25/32,REJECT,no-resolve
 IP-CIDR,106.39.206.70/32,REJECT,no-resolve
 IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
+
+# 商品页直播讲解拉流域名拦截
+DOMAIN,zt-pull-ai.jdcloud.com,REJECT
+DOMAIN,jdpull-las.jd.com,REJECT
 
 # 纯广告 DSP 投放、商业曝光追踪与诊断域名拦截
 DOMAIN-SUFFIX,jddebug.com,REJECT
@@ -55,6 +57,9 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-h
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del available-dictionary
 
+# 商品页直播详情接口拦截
+^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) reject
+
 # 商品曝光上报与广告点击计数本地返回成功
 ^https?:\/\/sh\.jd\.com\/j\/ mock-response-body data-type=text data="{\"code\":\"0\",\"state\":\"1\"}" status-code=200 headers="Content-Type:application/json"
 ^https?:\/\/ccc-x\.jd\.com\/dsp\/ mock-response-body data-type=text data="{\"state\":\"1\"}" status-code=200 headers="Content-Type:application/json"
@@ -83,7 +88,7 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json mock-response-body data-type=text data="{}" status-code=200 headers="Content-Type:application/json"
 
 [Script]
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=8, tag=JDPure-Core, argument=[{顶栏保留特价},{顶栏保留新品},{我的保留钱包}]
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|asyncWare|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=8, tag=JDPure-Core, argument=[{顶栏保留特价},{顶栏保留新品},{我的保留钱包}]
 
 http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=10, tag=JDPure-Settings, argument=[{顶栏保留特价},{顶栏保留新品},{我的保留钱包}]
 
