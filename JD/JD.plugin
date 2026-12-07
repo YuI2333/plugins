@@ -1,4 +1,4 @@
-#!name = 京东去广告与界面精简
+#!name = 京东去广告
 #!desc = 三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余去广告功能常开。商品页去「红包即将过期」黄条、分享键「领福利」气泡及「直播讲解」浮窗（并拦截直播拉流）；京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
 #!author = 基于 Hey-sayiwanna 2026-12-07
 #!homepage = https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/refs/heads/main/JDPure.sgmodule
