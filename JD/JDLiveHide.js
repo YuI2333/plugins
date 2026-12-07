@@ -1,5 +1,5 @@
-// 更新日期：2026-12-07 04:07
-// JDLiveHide.js — 京东商品页隐藏直播讲解浮窗
+// 更新日期：2026-12-07 04:13
+// JDLiveHide.js — 京东商品页隐藏直播讲解及直播营销浮窗
 (function () {
   try {
     const body = typeof $response !== "undefined" && $response && typeof $response.body === "string" ? $response.body : "";
@@ -8,10 +8,7 @@
     if (!obj || typeof obj !== "object" || !Array.isArray(obj.mergePatches)) return $done({});
     let changed = false;
     for (const item of obj.mergePatches) {
-      const li = item && item.data && item.data.liveInfo;
-      if (!li || typeof li !== "object") continue;
-      const text = li.controlByLiveIcon && li.controlByLiveIcon.newfloatMsg && li.controlByLiveIcon.newfloatMsg.text;
-      if (text === "直播讲解" || li.firstFloatMsg === "直播讲解") {
+      if (item && item.data && typeof item.data === "object" && "liveInfo" in item.data) {
         delete item.data.liveInfo;
         changed = true;
       }
