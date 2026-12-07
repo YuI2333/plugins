@@ -1,3 +1,4 @@
+// 2026-12-07 19:37:00
 // PDD.js — 拼多多去广告与底栏/首页(含长辈版)/个人中心极致精简脚本 (Loon 适配版，原作者 Hey-sayiwanna)
 (() => {
   if (typeof $response === "undefined" || !$response || typeof $response.body !== "string" || $response.body.length < 2) {
@@ -6,7 +7,7 @@
   const rawBody = $response.body;
   const url = ($request && $request.url) || "";
 
-  // 1. 参数解析（兼容 Loon switch 布尔值与数字参数）
+  // 1. 参数解析（兼容 Loon switch 布尔值、中文下拉选项与数字参数）
   const args = {
     keep_chat: 1,
     keep_cat_tab: 0,
@@ -27,6 +28,24 @@
     "精简个人中心": "clean_personal", clean_personal: "clean_personal",
     "去除信息流广告": "clean_feed_ad", clean_feed_ad: "clean_feed_ad"
   };
+  const TOP_OPTS_MAP = {
+    "仅去图标": 2,
+    "仅留推荐": 1,
+    "保持原样": 0
+  };
+
+  function parseArgVal(mapped, rawV) {
+    if (typeof rawV === "boolean") return rawV ? 1 : 0;
+    const strV = String(rawV).trim();
+    if (mapped === "clean_top_opts" && strV in TOP_OPTS_MAP) {
+      return TOP_OPTS_MAP[strV];
+    }
+    const lower = strV.toLowerCase();
+    if (lower === "true") return 1;
+    if (lower === "false") return 0;
+    const n = Number(strV);
+    return Number.isNaN(n) ? strV : n;
+  }
 
   if (typeof $argument === "string" && $argument.length > 0) {
     for (const pair of $argument.split("&")) {
@@ -38,34 +57,14 @@
       try { v = decodeURIComponent(v); } catch (_) {}
       const mapped = ARG_MAP[k];
       if (mapped && v !== "" && !v.startsWith("{")) {
-        const lower = v.toLowerCase();
-        if (lower === "true") {
-          args[mapped] = 1;
-        } else if (lower === "false") {
-          args[mapped] = 0;
-        } else {
-          const n = Number(v);
-          args[mapped] = Number.isNaN(n) ? v : n;
-        }
+        args[mapped] = parseArgVal(mapped, v);
       }
     }
   } else if ($argument && typeof $argument === "object") {
     for (const [k, rawV] of Object.entries($argument)) {
       const mapped = ARG_MAP[k];
       if (!mapped || rawV === undefined || rawV === null || rawV === "") continue;
-      if (typeof rawV === "boolean") {
-        args[mapped] = rawV ? 1 : 0;
-      } else {
-        const lower = String(rawV).trim().toLowerCase();
-        if (lower === "true") {
-          args[mapped] = 1;
-        } else if (lower === "false") {
-          args[mapped] = 0;
-        } else {
-          const n = Number(rawV);
-          args[mapped] = Number.isNaN(n) ? rawV : n;
-        }
-      }
+      args[mapped] = parseArgVal(mapped, rawV);
     }
   }
 
