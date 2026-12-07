@@ -1,5 +1,8 @@
 #!name = 腾讯视频去广告
-#!desc = v1.21，基于Hey-sayiwanna的版本转换。
+#!desc = v1.21，基于Hey-sayiwanna的版本转换
+#!author = ZenmoFeiShi
+#!homepage = https://github.com/YuI2333/plugins
+#!tag = 去广告
 
 [Argument]
 cut_tabs = switch, false, tag = 精简底部导航栏, desc = 开启后仅保留首页、会员专区、个人中心（关闭则保留全部底栏含短剧与消息）
@@ -21,7 +24,7 @@ AND, ((PROTOCOL, UDP), (DEST-PORT, 443), (DOMAIN, rdelivery.qq.com)), REJECT
 [Script]
 http-request ^https?:\/\/i\.video\.qq\.com\/(?:\?.*)?$ script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TXvideo/TXvideo2.js, requires-body = true, binary-body-mode = true, timeout = 10, argument = "cut_tabs={cut_tabs}&drop_more={drop_more}", tag = TxVideo-tRPC-Req
 http-response ^https?:\/\/(?:i\.video\.qq\.com\/|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/GetTabRemoteConfig)(?:\?.*)?$ script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TXvideo/TXvideo2.js, requires-body = true, binary-body-mode = true, timeout = 10, argument = "cut_tabs={cut_tabs}&drop_more={drop_more}", tag = TxVideo-Binary-Resp
-http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TXvideo/TXvideo2.js, requires-body = true, timeout = 10, argument = "cut_tabs={cut_tabs}&drop_more={drop_more}", tag = TxVideo-RDelivery-Resp
+http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TXvideo/TXvideo2.js, requires-body = true, timeout = 10, enable = {cut_tabs}, argument = "cut_tabs={cut_tabs}&drop_more={drop_more}", tag = TxVideo-RDelivery-Resp
 
 [MITM]
 hostname = i.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com
