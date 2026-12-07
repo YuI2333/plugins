@@ -1,10 +1,9 @@
 #!name = 拼多多去广告和界面精简
 #!desc = 拦截新版拼多多走裸 IP 的加密通道、私有长连接、QUIC 与 HTTPDNS，强制接口回落标准 HTTPS；接管标准版与长辈版首页，去除开屏广告、全屏弹窗、首页营销横幅/金刚区/多多买菜/百亿补贴、底栏冗余标签、搜索热词、聊天页与个人中心底部推荐流，保留正常商品瀑布流刷新与翻页。
-#!author = Hey-sayiwanna
+#!author = 转换自Hey-sayiwanna 2026-12-07
 #!homepage = https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/refs/heads/main/PDDPure.sgmodule
 #!tag = 去广告
-#!date = 2026-12-07
-#!version = 4
+#!version = 1.0
 
 [Argument]
 保留底栏聊天 = switch, true, tag = "保留底栏聊天", desc = "开启=底栏保留「首页·聊天·个人中心」3栏（默认）；关闭=连「聊天」一并隐藏仅留2栏"
@@ -81,7 +80,7 @@ DOMAIN-SUFFIX,pddugc.com,DIRECT
 ^https?:\/\/api\.(?:pinduoduo|yangkeduo)\.com\/(?:search_hotquery|api\/(?:zaire_biz\/chat\/resource\/get_list_data|caterham\/v\d+\/query\/(?:new_chat_group|personal|my_order_group|order_express_group|order_detail_group|likes)(?:_elder)?|aristotle\/(?:unrated_order_for_unreceived_tab|query_order_list_tabs_element)|engels\/(?:reviews\/require\/append|wait\/receive\/review)|brand-olay\/goods_detail\/bybt_guide|buffon\/nasus\/recommend|alexa\/goods\/back_up|phantom\/gbdbpdv\/extra|manufacturer\/cross\/shortcut\/list|tyrion\/arec_list|dunkirk\/liveactivity\/push\/create\/url\/report))(?:\?|$) mock-response-body data-type=text data="{}" status-code=200 header="Content-Type: application/json"
 
 [Script]
-http-response ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+)|order\/|search(?:\?|$))|mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list)(?:\?|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/PDD/PDD.js, requires-body=true, max-size=2097152, timeout=10, tag=拼多多核心净化, argument="保留底栏聊天={保留底栏聊天}&保留底栏分类={保留底栏分类}&精简首页顶栏={精简首页顶栏}&隐藏首页金刚区={隐藏首页金刚区}&隐藏大促横幅与补贴栏={隐藏大促横幅与补贴栏}&保留百亿补贴入口={保留百亿补贴入口}&精简个人中心={精简个人中心}&去除信息流广告={去除信息流广告}"
+http-response ^https?:\/\/(?:api\.(?:pinduoduo|yangkeduo)\.com\/(?:api\/(?:alexa\/(?:homepage\/hub(?:\/[a-z0-9_]+)?|cells\/hub\/v\d+)|philo\/personal\/hub(?:\/[a-z0-9_]+)?|oak\/integration\/render|aristotle\/order_list_v\d+)|order\/|search(?:\?|$))|mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list)(?:\?|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/PDD/PDD.js, requires-body=true, max-size=2097152, timeout=10, tag=拼多多核心净化, argument=[{保留底栏聊天},{保留底栏分类},{精简首页顶栏},{隐藏首页金刚区},{隐藏大促横幅与补贴栏},{保留百亿补贴入口},{精简个人中心},{去除信息流广告}]
 
 [MITM]
 hostname = api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, m.pinduoduo.net
