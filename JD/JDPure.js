@@ -1,12 +1,21 @@
-// JDPure.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (Hey-sayiwanna, Loon 适配版)
+// JDPure.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (基于 Hey-sayiwanna v18)
 function jdpure() {
   const url = ($request && $request.url) || "";
   const ua = (() => { const h = ($request && $request.headers) || {}; for (const k of Object.keys(h)) if (k.toLowerCase() === "user-agent") return String(h[k]); return ""; })();
 
-  // 1. 开关：Loon 插件参数（兼容 object 与 string）→ 京东「设置 → 去广告设置」保存的值（优先）
+  // 1. 开关：Loon/Surge 参数（兼容 object 与 string）→ 京东「设置 → 去广告设置」保存的值（优先）
   const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 0 };
   const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet" };
-  const store = typeof $persistentStore !== "undefined" ? $persistentStore : null;
+  const IS_QX = typeof $task !== "undefined" || (typeof $prefs !== "undefined" && typeof $persistentStore === "undefined");
+  const store = typeof $persistentStore !== "undefined" ? $persistentStore
+    : typeof $prefs !== "undefined" ? {
+      read: (k) => $prefs.valueForKey(k),
+      write: (v, k) => (v === "" || v == null ? $prefs.removeValueForKey(k) : $prefs.setValueForKey(String(v), k))
+    } : null;
+  const STATUS_TEXT = { 200: "OK", 400: "Bad Request" };
+  const echo = (status, headers, b) => IS_QX
+    ? $done({ status: "HTTP/1.1 " + status + " " + (STATUS_TEXT[status] || "OK"), headers, body: b })
+    : $done({ response: { status, headers, body: b } });
   const readStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
   const writeStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
   const toBool = (v) => {
@@ -40,9 +49,21 @@ function jdpure() {
   try { const raw = readStore(SETTINGS_KEY); if (raw) saved = JSON.parse(raw); } catch (_) { saved = null; }
   if (saved && typeof saved === "object") for (const k of Object.keys(args)) if (k in saved) args[k] = toBool(saved[k]);
 
-  // 2. 请求阶段：只有本地设置页
+  // 2. 请求阶段：本地设置页及 QX 本地应答接口
   if (typeof $response === "undefined") {
-    return /^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url) ? settingsPage() : $done({});
+    if (/^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url)) return settingsPage();
+    const lm = url.match(/[?&]functionId=([^&#]+)/);
+    const lfid = lm ? lm[1] : "";
+    const LOCAL = [
+      [/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)$/, '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'],
+      [/^cornerCarousel$/, '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'],
+      [/^getBubbleInfo$/, '{"code":"0","result":[]}'],
+      [/^searchBoxWord$/, '{"code":"0","data":[],"list":[]}'],
+      [/^search_recommendRanking$/, '{"code":"0","result":[]}'],
+      [/^cfc_traces$/, '{"result":"请求成功","resultCode":"1"}']
+    ];
+    for (const [re, b] of LOCAL) if (re.test(lfid)) return echo(200, { "Content-Type": "application/json" }, b);
+    return $done({});
   }
   const body = $response && typeof $response.body === "string" ? $response.body : "";
   if (body.length < 10) return $done({});
@@ -63,7 +84,8 @@ function jdpure() {
   const NEED = {
     queryWechatDomainActivity_jsf: /bubbleTextContent/,
     hotSearchTerms: /"rankName"/,
-    hours_feeds_page: /CMS_Banner|Retail_Hot_Products/
+    hours_feeds_page: /CMS_Banner|Retail_Hot_Products/,
+    asyncWare: /直播讲解/
   };
   const need = NEED[fid] || (/^hours_feeds_\d+$/.test(fid) ? /Operation_Tags|HotProductFloor|CMS_Banner|Retail_Hot_Products|"floorStyle":"?92\b/ : null);
   if (need && !need.test(body)) return $done({});
@@ -156,8 +178,24 @@ function jdpure() {
       qryAppBabelFloors: babelFloors, queryUpgradeMultiTab: babelTabs, welcomeHome,
       payFinish: payFinish, getPayFinish: payFinish, myOrderInfo, deliverLayer, orderTrackBusiness: deliverLayer,
       personinfoBusiness: personinfo, myjdSetBusiness: myjdSet, jdDiscoveryFloorWithList: discovery, videoHb_newCustomerHbLayer: newCustomerHb,
-      hotSearchTerms, queryWechatDomainActivity_jsf: shareBubble, hours_home: hoursHome, hours_feeds_page: hoursFeedsPage, wmHome, getTabHomeInfo: tabHomeInfo, queryFloorDataForColor: floorDataForColor
+      hotSearchTerms, asyncWare, queryWechatDomainActivity_jsf: shareBubble, hours_home: hoursHome, hours_feeds_page: hoursFeedsPage, wmHome, getTabHomeInfo: tabHomeInfo, queryFloorDataForColor: floorDataForColor
     };
+  }
+
+  // 商品页隐藏「直播讲解」浮窗
+  function asyncWare(obj) {
+    if (!Array.isArray(obj.mergePatches)) return false;
+    let ch = false;
+    for (const item of obj.mergePatches) {
+      const li = item && item.data && item.data.liveInfo;
+      if (!li || typeof li !== "object") continue;
+      const text = li.controlByLiveIcon && li.controlByLiveIcon.newfloatMsg && li.controlByLiveIcon.newfloatMsg.text;
+      if (text === "直播讲解" || li.firstFloatMsg === "直播讲解") {
+        delete item.data.liveInfo;
+        ch = true;
+      }
+    }
+    return ch;
   }
 
   function basicConfig(obj) {
@@ -557,7 +595,7 @@ function jdpure() {
       { k: "keep_wallet", n: "「我的」页保留钱包", d: "白条、金条、银行卡、钱包那一栏，京东和京东外卖都算" }
     ];
     const method = String(($request && $request.method) || "GET").toUpperCase();
-    const reply = (status, type, b) => $done({ response: { status, headers: { "Content-Type": type, "Cache-Control": "no-store" }, body: b } });
+    const reply = (status, type, b) => echo(status, { "Content-Type": type, "Cache-Control": "no-store" }, b);
     if (/\/jdpure\/save/.test(url) && method === "POST") {
       let inc;
       try { inc = JSON.parse(($request && $request.body) || "{}"); } catch (_) { return reply(400, "application/json", '{"ok":false}'); }
@@ -567,7 +605,7 @@ function jdpure() {
       return reply(200, "application/json", '{"ok":true}');
     }
     if (/\/jdpure\/reset/.test(url)) { writeStore("", SETTINGS_KEY); return reply(200, "application/json", '{"ok":true}'); }
-    const data = JSON.stringify({ items: ITEMS, cur: args, saved: !!saved }).replace(/</g, "\\u003c");
+    const data = JSON.stringify({ items: ITEMS, cur: args, saved: !!saved, qx: IS_QX }).replace(/</g, "\\u003c");
     const html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>去广告设置</title><style>' +
       ':root{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e;--sub:#8e8e93;--line:#e5e5ea;--acc:#ff3b30}' +
       '@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f2f2f7;--line:#38383a}}' +
@@ -583,14 +621,14 @@ function jdpure() {
       '<div class="note">其余去广告功能一直开着。保存后把京东划掉重新打开生效；这里的设置优先于 Loon 里的插件参数，点「恢复默认」回到插件参数。</div>' +
       '<div class="bar"><button class="reset" id="reset">恢复默认</button><button class="save" id="save">保存</button></div><div id="toast"></div>' +
       '<script>var D=' + data + ';var V={};D.items.forEach(function(it){V[it.k]=D.cur[it.k]?1:0});' +
-      'var src=document.getElementById("src");src.textContent=D.saved?"当前用的是这里保存过的设置":"当前用的是 Loon 插件参数";' +
+      'var src=document.getElementById("src");src.textContent=D.saved?"当前用的是这里保存过的设置":(D.qx?"当前用的是默认设置":"当前用的是 Loon 插件参数");' +
       'var app=document.getElementById("app");D.items.forEach(function(it){var r=document.createElement("div");r.className="row";' +
       'var t=document.createElement("div");t.textContent=it.n;if(it.d){var s=document.createElement("div");s.className="d";s.textContent=it.d;t.appendChild(s)}r.appendChild(t);' +
       'var l=document.createElement("label");l.className="sw";var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!V[it.k];cb.onchange=function(){V[it.k]=cb.checked?1:0};' +
       'l.appendChild(cb);l.appendChild(document.createElement("i"));r.appendChild(l);app.appendChild(r)});' +
       'function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1600)}' +
-      'document.getElementById("save").onclick=function(){fetch("/jdpure/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)}).then(function(r){return r.json()}).then(function(j){toast(j.ok?"已保存，重开京东生效":"保存失败");if(j.ok)src.textContent="当前用的是这里保存过的设置"}).catch(function(){toast("保存失败：Loon 没接住请求")})};' +
-      'var armed=0;document.getElementById("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}fetch("/jdpure/reset",{method:"POST"}).then(function(){toast("已恢复为插件参数");setTimeout(function(){location.reload()},900)})};' +
+      'document.getElementById("save").onclick=function(){fetch("/jdpure/save",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)}).then(function(r){return r.json()}).then(function(j){toast(j.ok?"已保存，重开京东生效":"保存失败");if(j.ok)src.textContent="当前用的是这里保存过的设置"}).catch(function(){toast("保存失败：代理软件没接住请求")})};' +
+      'var armed=0;document.getElementById("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}fetch("/jdpure/reset",{method:"POST"}).then(function(){toast("已恢复默认");setTimeout(function(){location.reload()},900)})};' +
       '</script></body></html>';
     return reply(200, "text/html; charset=utf-8", html);
   }
