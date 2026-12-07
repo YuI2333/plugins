@@ -1,3 +1,4 @@
+// 更新日期：2026年12月07日12时23分
 // JDPure.js — 京东 16.2+ / 京东外卖 界面精简与去广告脚本 (基于 Hey-sayiwanna v18)
 function jdpure() {
   const url = ($request && $request.url) || "";
@@ -75,7 +76,8 @@ function jdpure() {
   let fid = m ? m[1] : "";
   try { fid = decodeURIComponent(fid); } catch (_) {}
   if (fid === "wareBusiness") {
-    const cut = cutKey(body, "BottomTipBar");
+    let cut = cutKey(body, "BottomTipBar");
+    cut = cutKey(cut, "liveInfo");
     return $done(cut === body ? {} : { body: cut });
   }
   const H = handlers();
@@ -85,7 +87,7 @@ function jdpure() {
     queryWechatDomainActivity_jsf: /bubbleTextContent/,
     hotSearchTerms: /"rankName"/,
     hours_feeds_page: /CMS_Banner|Retail_Hot_Products/,
-    asyncWare: /直播讲解/
+    asyncWare: /"liveInfo"\s*:/
   };
   const need = NEED[fid] || (/^hours_feeds_\d+$/.test(fid) ? /Operation_Tags|HotProductFloor|CMS_Banner|Retail_Hot_Products|"floorStyle":"?92\b/ : null);
   if (need && !need.test(body)) return $done({});
@@ -187,10 +189,7 @@ function jdpure() {
     if (!Array.isArray(obj.mergePatches)) return false;
     let ch = false;
     for (const item of obj.mergePatches) {
-      const li = item && item.data && item.data.liveInfo;
-      if (!li || typeof li !== "object") continue;
-      const text = li.controlByLiveIcon && li.controlByLiveIcon.newfloatMsg && li.controlByLiveIcon.newfloatMsg.text;
-      if (text === "直播讲解" || li.firstFloatMsg === "直播讲解") {
+      if (item && item.data && typeof item.data === "object" && "liveInfo" in item.data) {
         delete item.data.liveInfo;
         ch = true;
       }
