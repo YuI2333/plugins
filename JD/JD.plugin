@@ -1,9 +1,10 @@
-#!name = 京东去广告与界面极致精简
-#!desc = v18：三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余去广告功能常开。京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
-#!author = Hey-sayiwanna (Loon适配)
+#!name = 京东去广告与界面精简
+#!desc = 三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余去广告功能常开。京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
+#!author = Hey-sayiwanna
 #!homepage = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JD.plugin
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JD.png
 #!tag = 去广告
+#!version = 2.0（基于原作者 v18）
 #!date = 2026-12-06
 
 [Argument]
