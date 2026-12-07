@@ -3,7 +3,7 @@
 #!author = 基于 Hey-sayiwanna 2026-12-07
 #!homepage = https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/refs/heads/main/JDPure.sgmodule
 #!tag = 去广告
-#!date = 2026-12-07 12:14
+#!date = 2026-12-07 12:23
 
 [Argument]
 顶栏保留特价 = switch, true, false, tag = 顶栏保留特价, desc = 开启则在首页顶栏保留「特价」（默认开），关闭则无特价页
@@ -58,7 +58,7 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del available-dictionary
 
 # 商品页直播详情接口拦截
-^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) reject
+^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetail\w*|liveSimpleDetail\w*)(?:&|$) reject
 
 # 商品曝光上报与广告点击计数本地返回成功
 ^https?:\/\/sh\.jd\.com\/j\/ mock-response-body data-type=text data="{\"code\":\"0\",\"state\":\"1\"}" status-code=200 headers="Content-Type:application/json"
