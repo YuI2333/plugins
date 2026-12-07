@@ -1,0 +1,18 @@
+#!name = 京东商品页隐藏直播讲解
+#!desc = 隐藏商品页直播讲解浮窗，拦截直播详情接口与两个拉流域名。
+#!author = 基于网络分享 2026-12-07
+#!tag = 去广告
+#!date = 2026-12-07 04:03
+
+[Rule]
+DOMAIN,zt-pull-ai.jdcloud.com,REJECT
+DOMAIN,jdpull-las.jd.com,REJECT
+
+[Rewrite]
+^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetailV12010|liveSimpleDetailV1206)(?:&|$) reject
+
+[Script]
+http-response ^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDLiveHide.js, requires-body=true, timeout=8, tag=JDLiveHide
+
+[MITM]
+hostname = api.m.jd.com
