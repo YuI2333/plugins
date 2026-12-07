@@ -1,4 +1,4 @@
-#!name = 拼多多去广告和界面精简
+#!name = 拼多多去广告
 #!desc = 拦截新版拼多多走裸 IP 的加密通道、私有长连接、QUIC 与 HTTPDNS，强制接口回落标准 HTTPS；接管标准版与长辈版首页，去除开屏广告、全屏弹窗、首页营销横幅/金刚区/多多买菜/百亿补贴、底栏冗余标签、搜索热词、聊天页与个人中心底部推荐流，保留正常商品瀑布流刷新与翻页。
 #!author = 转换自Hey-sayiwanna 2026-12-07
 #!homepage = https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/refs/heads/main/PDDPure.sgmodule
