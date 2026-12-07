@@ -21,7 +21,11 @@
     return out;
   }
 
+  const TE = typeof TextEncoder !== "undefined" ? new TextEncoder() : null;
+  const TD = typeof TextDecoder !== "undefined" ? new TextDecoder("utf-8", { fatal: true }) : null;
+
   function utf8(s) {
+    if (TE) return TE.encode(s);
     const e = encodeURIComponent(s), a = [];
     for (let i = 0; i < e.length; i++) {
       if (e[i] === "%") { a.push(parseInt(e.substr(i + 1, 2), 16)); i += 2; }
@@ -29,21 +33,30 @@
     }
     return new Uint8Array(a);
   }
+  function text(b, s, e) {
+    if (TD) {
+      try { return TD.decode(b.subarray(s, e)); } catch (x) { return null; }
+    }
+    let r = "";
+    for (let i = s; i < e; i++) r += "%" + (b[i] < 16 ? "0" : "") + b[i].toString(16);
+    try { return decodeURIComponent(r); } catch (x) { return null; }
+  }
 
   const ARGS = parseArgs(typeof $argument !== "undefined" ? $argument : "");
   const ENABLE_CUT_TABS = ARGS.cut_tabs === "1" || ARGS.cut_tabs === "true";
   const ENABLE_DROP_MORE = ARGS.drop_more !== "0" && ARGS.drop_more !== "false";
 
-  const TAB_DROP_KEYS = ENABLE_CUT_TABS ? ["smallvideo_entrance", "goods_entrance"] : [];
-  const TAB_DROP_TITLES = ENABLE_CUT_TABS ? ["短剧", "好物"] : [];
+  const TAB_DROP_KEYS = new Set(ENABLE_CUT_TABS ? ["smallvideo_entrance", "goods_entrance"] : []);
+  const TAB_DROP_TITLES = new Set(ENABLE_CUT_TABS ? ["短剧", "好物"] : []);
   const TAB_CUT_WHITELIST = "0;2;4";
-  const AD_ANY = ["AdResponseInfo", "InnerAdPromotionEventList", "InnerAdCommonPromotionEventActivityList", "LoadingConfig", "PreloadResourceInfo", "AdFeedInfo"];
+  const AD_ANY = new Set(["AdResponseInfo", "InnerAdPromotionEventList", "InnerAdCommonPromotionEventActivityList", "LoadingConfig", "PreloadResourceInfo", "AdFeedInfo"]);
   const DROP_MODULES = ENABLE_DROP_MORE ? ["user_center_more_function"] : [];
-  const AD_MODULE_IDS = ["outerPaster"];
+  const DROP_MODULE_SET = new Set(DROP_MODULES);
+  const AD_MODULE_IDS = new Set(["outerPaster"]);
   const MARKERS = ["AdFeedInfo", "AdResponseInfo", "InnerAd", "LoadingConfig", "PreloadResourceInfo", "GetTabListRsp", "_ad", "teenager_popup_ctrl"].concat(DROP_MODULES);
   const MARKER_BYTES = MARKERS.map(m => ({ k: m, b: utf8(m) }));
 
-  const BLOCK_FUNCS = [
+  const BLOCK_FUNCS = new Set([
     "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashPreload",
     "/trpc.business_splash.ad_ssp_splash.splashService/GetSplashRealtimePoll",
     "/trpc.business_inside_video.ad_ssp_time_point.push_ad_point/GetPushAd",
@@ -60,7 +73,7 @@
     "/trpc.activity.memberExperience.ActivityTcp/getHomeGrowPopupUrl",
     "/trpc.reward_ad_ssp.reward_judgment.pendant/GetRewardPendant",
     "/trpc.business_feeds.video_ad_ssp_feeds.ServerAdFeedsVideo/GetPersonalCenterAdData"
-  ];
+  ]);
 
   // 预编码高频字节常量
   const TYPE = utf8("type.googleapis.com/");
@@ -78,16 +91,11 @@
 
   const JCE_TEEN_CONFIG = 89738;
   const JCE_PLAY_TIPS = 126577;
-  const JCE_ROLL_ADS = [129278, 130273];
+  const JCE_ROLL_ADS = new Set([129278, 130273]);
   const JCE_PAUSE_AD = 129196;
   const JCE_SPLASH = 129279;
   const DROP = {};
 
-  function text(b, s, e) {
-    let r = "";
-    for (let i = s; i < e; i++) r += "%" + (b[i] < 16 ? "0" : "") + b[i].toString(16);
-    try { return decodeURIComponent(r); } catch (x) { return null; }
-  }
   function ascii(b, s, e) {
     let r = "";
     for (let i = s; i < e; i++) { if (b[i] < 32 || b[i] > 126) return null; r += String.fromCharCode(b[i]); }
@@ -102,11 +110,19 @@
     return o;
   }
   function find(h, n, s, e) {
-    const f = n[0], m = n.length;
-    outer: for (let i = s; i <= e - m; i++) {
-      if (h[i] !== f) continue;
-      for (let j = 1; j < m; j++) if (h[i + j] !== n[j]) continue outer;
-      return i;
+    const m = n.length;
+    if (m === 0 || e - s < m) return -1;
+    const f = n[0];
+    const view = (s === 0 && e === h.length) ? h : h.subarray(s, e);
+    const vlim = e - s - m;
+    let off = 0;
+    while ((off = view.indexOf(f, off)) >= 0 && off <= vlim) {
+      let ok = true;
+      for (let j = 1; j < m; j++) {
+        if (view[off + j] !== n[j]) { ok = false; break; }
+      }
+      if (ok) return s + off;
+      off++;
     }
     return -1;
   }
@@ -341,9 +357,11 @@
     MARK = {}; ALL = [];
     for (const { k, b: nb } of MARKER_BYTES) {
       const arr = [];
-      for (let p = s; (p = find(b, nb, p, e)) >= 0; p += nb.length) arr.push(p);
+      for (let p = s; (p = find(b, nb, p, e)) >= 0; p += nb.length) {
+        arr.push(p);
+        ALL.push(p);
+      }
       MARK[k] = arr;
-      ALL = ALL.concat(arr);
     }
     ALL.sort((x, y) => x - y);
   }
@@ -369,7 +387,7 @@
     }
     return level;
   }
-  function adBlock(b, k) { return k.some(x => (x.f === 3 || x.f === 4) && x.w === 2 && AD_ANY.indexOf(anyName(b, x.vs, x.e)) >= 0); }
+  function adBlock(b, k) { return k.some(x => (x.f === 3 || x.f === 4) && x.w === 2 && AD_ANY.has(anyName(b, x.vs, x.e))); }
   function adAtPath(b, kids) { return blocksAt(b, kids).some(k => adBlock(b, k)); }
   function adOnlyAtPath(b, kids) {
     const l = blocksAt(b, kids);
@@ -385,16 +403,16 @@
       if (k.w !== 2 || (k.f !== 1 && k.f !== 2 && k.f !== 10)) continue;
       if (k.f === 10 && has("AdFeedInfo", k.vs, k.e) && wrapsAny(b, k)) return true;
       const t = anyName(b, k.vs, k.e);
-      if (t && AD_ANY.indexOf(t) >= 0) return true;
+      if (t && AD_ANY.has(t)) return true;
     }
     const f1 = kids.find(k => k.f === 1 && k.w === 2), f2 = kids.find(k => k.f === 2 && k.w === 2);
     if (f1 && f2 && f2.e - f2.vs > 3 && f2.e - f2.vs < 64) {
       const t = ascii(b, f2.vs, f2.e), id = ascii(b, f1.vs, f1.e);
-      if (t && id && DROP_MODULES.indexOf(t) >= 0 && /\.\d+\.\d+$/.test(id)) return true;
+      if (t && id && DROP_MODULE_SET.has(t) && /\.\d+\.\d+$/.test(id)) return true;
       if (t && id !== null && /^[a-z0-9_]+$/.test(t) && /(^ad_|_ad_|_ad$|^mod_ad|adfeed$)/.test(t) && (id === "" || /\.\d+\.\d+$/.test(id) || /^(?:ad_block_|mod_ad)/.test(id))) return true;
       if (id && /^(?:ad_block_\d+|mod_adfeed)$/.test(id) && has("AdFeedInfo", x.vs, x.e)) return true;
     }
-    if ((!f1 || f1.e === f1.vs || AD_MODULE_IDS.indexOf(ascii(b, f1.vs, f1.e)) >= 0) && has("AdFeedInfo", x.vs, x.e) && adAtPath(b, kids)) return true;
+    if ((!f1 || f1.e === f1.vs || AD_MODULE_IDS.has(ascii(b, f1.vs, f1.e))) && has("AdFeedInfo", x.vs, x.e) && adAtPath(b, kids)) return true;
     if (adOnlyAtPath(b, kids)) return true;
     if (x.f === 1 && adBlock(b, kids)) return true;
     return false;
@@ -418,7 +436,7 @@
           if (k1) key = ascii(b, k1.vs, k1.e) || "";
         }
       }
-      if (TAB_DROP_KEYS.indexOf(key) >= 0 || TAB_DROP_TITLES.indexOf(title) >= 0) drop.add(it);
+      if (TAB_DROP_KEYS.has(key) || TAB_DROP_TITLES.has(title)) drop.add(it);
     }
     if (!drop.size) return null;
     const edits = new Map();
@@ -530,6 +548,7 @@
       body = txChanClean(u8, fr.he, u8.length, 0);
     } else {
       indexMarkers(u8, fr.he, u8.length);
+      if (!ALL.length && find(u8, PC_PAGE, fr.he, u8.length) < 0) return null;
       body = transform(u8, fr.he, u8.length);
     }
     if (!body) return null;
@@ -561,7 +580,7 @@
         }
       }
     }
-    if (!func || BLOCK_FUNCS.indexOf(func) < 0) return null;
+    if (!func || !BLOCK_FUNCS.has(func)) return null;
     const nb = utf8(func.slice(func.lastIndexOf("/") + 1)), out = u8.slice();
     for (let p = fr.hs; (p = find(out, nb, p, fr.he)) >= 0; p += nb.length) out[p] = out[p] === 0x58 ? 0x59 : 0x58;
     return gz ? gzip(out) : out;
@@ -742,7 +761,7 @@
     const cmd = (b[8] << 16) | (b[9] << 8) | b[10];
     const fix = cmd === JCE_TEEN_CONFIG ? fixTeenConfig
       : cmd === JCE_PLAY_TIPS ? fixPlayTips
-      : JCE_ROLL_ADS.indexOf(cmd) >= 0 ? fixRollAds
+      : JCE_ROLL_ADS.has(cmd) ? fixRollAds
       : cmd === JCE_PAUSE_AD ? fixPauseAd
       : cmd === JCE_SPLASH ? fixSplash : null;
     if (!fix) return null;
@@ -810,7 +829,9 @@
   const AB_PATCH = ENABLE_CUT_TABS
     ? { simple_mode_config: patchSimpleMode, ios_nx_netframework_compatible: patchNoQuic, ios_nx_netframework_compatible_bbtf: patchNoQuic, network_resolve_config: patchNoPreResolve }
     : { ios_nx_netframework_compatible: patchNoQuic, ios_nx_netframework_compatible_bbtf: patchNoQuic, network_resolve_config: patchNoPreResolve };
-  const AB_NEEDLES = [utf8(SIMPLE_KEY), utf8("ios_nx_netframework_compatible"), utf8("network_resolve_config")];
+  const AB_NEEDLES = (ENABLE_CUT_TABS ? [SIMPLE_KEY] : [])
+    .concat(["ios_nx_netframework_compatible", "network_resolve_config"])
+    .map(utf8);
   function onAbConfig(raw) {
     let u8 = raw, gz = false;
     if (u8[0] === 0x1f && u8[1] === 0x8b) { u8 = gunzip(u8); gz = true; }
