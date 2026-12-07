@@ -3,26 +3,36 @@ function jdpure() {
   const url = ($request && $request.url) || "";
   const ua = (() => { const h = ($request && $request.headers) || {}; for (const k of Object.keys(h)) if (k.toLowerCase() === "user-agent") return String(h[k]); return ""; })();
 
-  // 1. 开关：Loon 插件参数 → 京东「设置 → 去广告设置」里保存的值（优先）
+  // 1. 开关：Loon 插件参数（兼容 object 与 string）→ 京东「设置 → 去广告设置」保存的值（优先）
   const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 0 };
   const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet" };
   const store = typeof $persistentStore !== "undefined" ? $persistentStore : null;
   const readStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
   const writeStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
   const toBool = (v) => {
+    if (typeof v === "boolean") return v ? 1 : 0;
     const s = String(v).trim().toLowerCase();
     if (s === "true" || s === "1") return 1;
     if (s === "false" || s === "0") return 0;
     return Number(s) ? 1 : 0;
   };
-  if (typeof $argument === "string" && $argument) {
-    for (const pair of $argument.split("&")) {
-      const eq = pair.indexOf("=");
-      if (eq <= 0) continue;
-      let k = pair.slice(0, eq).trim(), v = pair.slice(eq + 1).trim();
-      try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (_) {}
-      const key = ARG_MAP[k];
-      if (key && v !== "" && !v.startsWith("{")) args[key] = toBool(v);
+  if (typeof $argument !== "undefined" && $argument !== null) {
+    if (typeof $argument === "object") {
+      for (const k of Object.keys($argument)) {
+        const key = ARG_MAP[k.trim()];
+        const v = $argument[k];
+        if (key && v !== undefined && v !== null && v !== "" && !String(v).startsWith("{")) args[key] = toBool(v);
+      }
+    } else if (typeof $argument === "string" && $argument) {
+      const cleaned = $argument.trim().replace(/^["']|["']$/g, "");
+      for (const pair of cleaned.split("&")) {
+        const eq = pair.indexOf("=");
+        if (eq <= 0) continue;
+        let k = pair.slice(0, eq).trim(), v = pair.slice(eq + 1).trim();
+        try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (_) {}
+        const key = ARG_MAP[k];
+        if (key && v !== "" && !v.startsWith("{")) args[key] = toBool(v);
+      }
     }
   }
   const SETTINGS_KEY = "JDPure_settings";
