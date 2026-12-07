@@ -2,6 +2,7 @@
 #!desc = v18：三个开关——首页顶栏保留「特价」（默认开）、保留「新品」（默认关）、「我的」页保留钱包（默认关），也可在京东「我的 → 设置 → 去广告设置」里修改；其余去广告功能常开。京东和京东外卖 App 均生效。底栏「逛」为主程序写死，无法去除。
 #!author = Hey-sayiwanna (Loon适配)
 #!homepage = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JD.plugin
+#!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/JD.png
 #!tag = 去广告
 #!date = 2026-12-06
 
@@ -12,12 +13,7 @@
 
 [Rule]
 # 阻断 QUIC（UDP 443）与京东全系 HTTPDNS，防止核心网关绕过 MITM
-AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
-AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
-AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
-AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
-AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
-AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
+AND,((OR,((DOMAIN-SUFFIX,jd.com),(DOMAIN-SUFFIX,jddj.com),(DOMAIN-SUFFIX,360buyimg.com),(DOMAIN-SUFFIX,360buy.com),(DOMAIN-SUFFIX,3.cn),(DOMAIN-SUFFIX,jdcloud.com))),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT-DROP
 DOMAIN,dns.jd.com,REJECT
 DOMAIN,httpdns.jdcloud.com,REJECT
 IP-CIDR,101.124.19.122/32,REJECT,no-resolve
@@ -26,7 +22,6 @@ IP-CIDR,106.39.206.21/32,REJECT,no-resolve
 IP-CIDR,106.39.206.25/32,REJECT,no-resolve
 IP-CIDR,106.39.206.70/32,REJECT,no-resolve
 IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
-URL-REGEX,^https?:\/\/dns\.jd\.com\/,REJECT
 
 # 纯广告 DSP 投放、商业曝光追踪与诊断域名拦截
 DOMAIN-SUFFIX,jddebug.com,REJECT
@@ -56,11 +51,8 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 [Rewrite]
 # 剥离京东 16.2+ 原生网关响应加密协商头与字典压缩头
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-c
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del J-E-C
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del j-e-h
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del J-E-H
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del available-dictionary
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ header-del Available-Dictionary
 
 # 商品曝光上报与广告点击计数本地返回成功
 ^https?:\/\/sh\.jd\.com\/j\/ mock-response-body data-type=text data="{\"code\":\"0\",\"state\":\"1\"}" status-code=200 headers="Content-Type:application/json"
@@ -90,11 +82,11 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json mock-response-body data-type=text data="{}" status-code=200 headers="Content-Type:application/json"
 
 [Script]
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=8, tag=JDPure-Core, argument="顶栏保留特价={顶栏保留特价}&顶栏保留新品={顶栏保留新品}&我的保留钱包={我的保留钱包}"
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=8, tag=JDPure-Core, argument=[{顶栏保留特价},{顶栏保留新品},{我的保留钱包}]
 
-http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=10, tag=JDPure-Settings, argument="顶栏保留特价={顶栏保留特价}&顶栏保留新品={顶栏保留新品}&我的保留钱包={我的保留钱包}"
+http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=10, tag=JDPure-Settings, argument=[{顶栏保留特价},{顶栏保留新品},{我的保留钱包}]
 
-http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=8, tag=JDPure-H5, argument="顶栏保留特价={顶栏保留特价}&顶栏保留新品={顶栏保留新品}&我的保留钱包={我的保留钱包}"
+http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPure.js, requires-body=true, timeout=8, tag=JDPure-H5, argument=[{顶栏保留特价},{顶栏保留新品},{我的保留钱包}]
 
 [Host]
 *.jddebug.com = 0.0.0.0
