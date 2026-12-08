@@ -38,7 +38,8 @@
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/appVersionUpdate\/getAppVersionUpdateInfo reject-dict
 # App强制更新机制
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/portal\/beUpdate reject-dict
-
+# 会员攻略已更新提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/member_guide\/query_entrance_copy reject-dict
 
 [Script]
 # 通知界面净化
@@ -85,7 +86,6 @@ http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewBoxBigGood script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_banner.js, requires-body=true, timeout=10, tag=隐藏上新顶部横幅
 # 屏蔽赠送亲友卡弹窗提示
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/window\/get$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_window_pop.js, requires-body=true, timeout=10, tag=屏蔽亲友卡弹窗
-
 
 
 [MitM]
