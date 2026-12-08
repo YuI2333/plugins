@@ -39,7 +39,7 @@
 # App强制更新机制
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/portal\/beUpdate reject-dict
 # 会员攻略已更新提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/member_guide\/query_entrance_copy reject-dict
+# ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/member_guide\/query_entrance_copy reject-dict
 
 [Script]
 # 通知界面净化
