@@ -86,7 +86,8 @@ http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewBoxBigGood script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_banner.js, requires-body=true, timeout=10, tag=隐藏上新顶部横幅
 # 屏蔽赠送亲友卡弹窗提示
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/window\/get$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_window_pop.js, requires-body=true, timeout=10, tag=屏蔽亲友卡弹窗
-
+# 屏蔽会员攻略入口文案
+http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/member_guide\/query_entrance_copy script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_guide.js, requires-body=true, timeout=10, tag=屏蔽会员攻略入口
 
 [MitM]
 hostname = api-sams.walmartmobile.cn
