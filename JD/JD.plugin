@@ -3,23 +3,26 @@
 #!author = admin
 #!homepage = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDLiveHide.plugin
 #!tag = 去广告
-#!date = 2026-12-09 22:43:00
-#!arguments = JDPrice-DetailEmbed-Table:true, Manmanbuy-Cookie:true
-#!arguments-desc = 1. 开启详情页嵌入历史价格表格；2. 开启捕获慢慢买Cookie（首次使用需打开慢慢买App-我的获取CK，获取成功后可按需关闭）
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-09 22:55:00
+
+[Argument]
+ManmanbuyCookie = switch,true,type=boolean,tag=[京东比价]获取慢慢买 Cookie,desc=首次使用请先打开【慢慢买】APP，点击【我的】，提示【获取ck成功】后即可关闭此开关。
+JDPriceDetailTable = switch,true,type=boolean,tag=[京东比价]详情嵌入版（表格图）,desc=点击商品详情页即可直接查看嵌入式历史价格表格。
 
 [Rule]
-DOMAIN,zt-pull-ai.jdcloud.com,REJECT
-DOMAIN,jdpull-las.jd.com,REJECT
+DOMAIN, zt-pull-ai.jdcloud.com, REJECT
+DOMAIN, jdpull-las.jd.com, REJECT
 
 [Rewrite]
 ^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetail\w*|liveSimpleDetail\w*)(?:&|$) reject
 
 [Script]
-http-response ^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDLiveHide.js, requires-body=true, timeout=8, tag=JDLiveHide
+response if ${url} ~= /^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDLiveHide.js") with requires_body=true, timeout=8, tag="JDLiveHide"
 
-response if ${url} ~= /^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPrice.js") with enable=${JDPrice-DetailEmbed-Table}, tag="[京东比价]详情嵌入版（表格图）", timeout=60, requires_body=true
+request if ${url} ~= /^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPrice.js") with enable=${ManmanbuyCookie}, requires_body=true, timeout=60, tag="[京东比价]获取慢慢买 Cookie"
 
-request if ${url} ~= /^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPrice.js") with enable=${Manmanbuy-Cookie}, tag="[京东比价]获取慢慢买Cookie", timeout=60, requires_body=true
+response if ${url} ~= /^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDPrice.js") with enable=${JDPriceDetailTable}, requires_body=true, timeout=60, tag="[京东比价]详情嵌入版（表格图）"
 
-[MITM]
+[MitM]
 hostname = api.m.jd.com, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com
