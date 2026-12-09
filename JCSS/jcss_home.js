@@ -5,7 +5,7 @@ try {
     if (obj?.data?.hierarchy?.structure?.root) {
         let root = obj.data.hierarchy.structure.root;
         
-        // 屏蔽警务资讯
+        // 屏蔽资讯
         const blockList = [
             "mengn_3229"
         ];
