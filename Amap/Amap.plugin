@@ -14,7 +14,7 @@
 
 [Rewrite]
 # 新增
-request body if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs\?/i && ${request.body} ~= /QuickServiceRedesign\.page\.js/ then reject(404)
+#request body if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs\?/i && ${request.body} ~= /QuickServiceRedesign\.page\.js/ then reject(404)
 
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\?/i then reject_dict(200)
 
