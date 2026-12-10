@@ -3,112 +3,151 @@
     const raw = $response?.body;
     if (!raw) return $done({});
 
+    const url = $request?.url || "";
+
     try {
-        const parts = raw.split(/(\r?\n\r?\n)/);
-        let output = "";
-        let thinkCleared = 0;
-        let feedCleared = 0;
+        // ==========================================
+        // 1. 主页图文视频信息流及分类导航过滤
+        // ==========================================
+        if (url.includes("/ws/info_bff/contentFeed")) {
+            const obj = JSON.parse(raw);
+            const data = obj.data;
 
-        for (let i = 0; i < parts.length; i += 2) {
-            let event = parts[i] || "";
-            const separator = parts[i + 1] || "";
-
-            if (!event.trim()) {
-                output += event + separator;
-                continue;
+            if (data?.modules) {
+                delete data.modules.waterfall;
+                delete data.modules.header;
             }
 
-            const lines = event.split(/\r?\n/);
-            const dataIndexes = [];
+            if (data?.regions) {
+                delete data.regions.waterfall;
+                delete data.regions.header;
+            }
 
-            lines.forEach((line, index) => {
-                if (line.startsWith("data:")) dataIndexes.push(index);
+            console.log("高德主页：已移除信息流及分类导航");
+
+            return $done({
+                body: JSON.stringify(obj)
             });
-
-            if (!dataIndexes.length) {
-                output += event + separator;
-                continue;
-            }
-
-            try {
-                const jsonText = dataIndexes
-                    .map(index => lines[index].slice(5).trim())
-                    .join("\n");
-
-                const obj = JSON.parse(jsonText);
-                const cd = obj.component?.data;
-
-                // 兼容不同层级的 subtype
-                const subtype =
-                    cd?.data?.data?.sub_type ||
-                    cd?.data?.sub_type ||
-                    cd?.sub_type;
-
-                if (subtype === "think") {
-                    // 保留事件、序号和结束状态，只清空 AI 思考内容
-                    const thinkData = cd?.data?.data;
-
-                    if (thinkData) {
-                        thinkData.title = "";
-                        thinkData.content = "";
-                    }
-
-                    thinkCleared++;
-                }
-
-                if (
-                    subtype === "double_feed" ||
-                    subtype === "content_center_feed"
-                ) {
-                    // 保留 SSE 事件外壳，清空推荐内容
-                    const modules =
-                        cd?.data?.data?.modules ||
-                        cd?.data?.modules;
-
-                    if (modules && typeof modules === "object") {
-                        for (const module of Object.values(modules)) {
-                            if (Array.isArray(module?.data?.list)) {
-                                module.data.list = [];
-                            }
-                        }
-                    }
-
-                    if (subtype === "double_feed") {
-                        const payload = cd?.data?.data;
-                        if (payload) {
-                            payload.title = "";
-                            payload.content = "";
-                        }
-                    }
-
-                    feedCleared++;
-                }
-
-                const newData = JSON.stringify(obj);
-
-                // 保留 SSE 其他字段及事件分隔符
-                lines[dataIndexes[0]] = "data: " + newData;
-                for (let j = 1; j < dataIndexes.length; j++) {
-                    lines[dataIndexes[j]] = "";
-                }
-
-                event = lines.filter(Boolean).join("\n");
-
-            } catch (e) {
-                // 单个事件解析失败时保留原始内容
-            }
-
-            output += event + separator;
         }
 
-        console.log(
-            `高德过滤：清空 think=${thinkCleared}, 推荐=${feedCleared}`
-        );
+        // ==========================================
+        // 2. AI 首页推荐 SSE 响应过滤
+        // ==========================================
+        if (
+            url.includes("/v1/ai_rec/home_qs") ||
+            raw.includes("event: data")
+        ) {
+            const parts = raw.split(/(\r?\n\r?\n)/);
+            let output = "";
+            let thinkCleared = 0;
+            let feedCleared = 0;
 
-        $done({ body: output });
+            for (let i = 0; i < parts.length; i += 2) {
+                let event = parts[i] || "";
+                const separator = parts[i + 1] || "";
+
+                if (!event.trim()) {
+                    output += event + separator;
+                    continue;
+                }
+
+                const lines = event.split(/\r?\n/);
+                const dataIndexes = [];
+
+                lines.forEach((line, index) => {
+                    if (line.startsWith("data:")) {
+                        dataIndexes.push(index);
+                    }
+                });
+
+                if (!dataIndexes.length) {
+                    output += event + separator;
+                    continue;
+                }
+
+                try {
+                    const jsonText = dataIndexes
+                        .map(index => lines[index].slice(5).trim())
+                        .join("\n");
+
+                    const obj = JSON.parse(jsonText);
+                    const cd = obj.component?.data;
+
+                    const subtype =
+                        cd?.data?.data?.sub_type ||
+                        cd?.data?.sub_type ||
+                        cd?.sub_type;
+
+                    // 清空 AI 思考内容，保留事件结构
+                    if (subtype === "think") {
+                        const thinkData = cd?.data?.data;
+
+                        if (thinkData) {
+                            thinkData.title = "";
+                            thinkData.content = "";
+                        }
+
+                        thinkCleared++;
+                    }
+
+                    // 清空 AI 推荐信息流
+                    if (
+                        subtype === "double_feed" ||
+                        subtype === "content_center_feed"
+                    ) {
+                        const modules =
+                            cd?.data?.data?.modules ||
+                            cd?.data?.modules;
+
+                        if (modules && typeof modules === "object") {
+                            for (const module of Object.values(modules)) {
+                                if (Array.isArray(module?.data?.list)) {
+                                    module.data.list = [];
+                                }
+                            }
+                        }
+
+                        if (subtype === "double_feed") {
+                            const payload = cd?.data?.data;
+
+                            if (payload) {
+                                payload.title = "";
+                                payload.content = "";
+                            }
+                        }
+
+                        feedCleared++;
+                    }
+
+                    const newData = JSON.stringify(obj);
+
+                    lines[dataIndexes[0]] = "data: " + newData;
+
+                    for (let j = 1; j < dataIndexes.length; j++) {
+                        lines[j === 0 ? dataIndexes[j] : dataIndexes[j]] = "";
+                    }
+
+                    event = lines.filter(Boolean).join("\n");
+
+                } catch (e) {
+                    // 无法解析的 SSE 事件原样保留
+                }
+
+                output += event + separator;
+            }
+
+            console.log(
+                `高德 AI 过滤：think=${thinkCleared}, 推荐=${feedCleared}`
+            );
+
+            return $done({ body: output });
+        }
+
+        // 其他响应不做修改
+        $done({});
 
     } catch (e) {
-        console.log(`高德响应处理异常：${e}`);
+        console.log(`高德响应过滤异常：${e}`);
         $done({});
     }
 })();
