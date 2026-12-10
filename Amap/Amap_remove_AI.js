@@ -1,5 +1,4 @@
 
- // 高德地图：过滤首页 AI 推荐及地点推荐
 (() => {
     const raw = $response?.body;
     if (!raw) return $done({});
@@ -7,10 +6,11 @@
     try {
         const parts = raw.split(/(\r?\n\r?\n)/);
         let output = "";
-        let removed = 0;
+        let thinkCleared = 0;
+        let feedCleared = 0;
 
         for (let i = 0; i < parts.length; i += 2) {
-            const event = parts[i] || "";
+            let event = parts[i] || "";
             const separator = parts[i + 1] || "";
 
             if (!event.trim()) {
@@ -19,52 +19,96 @@
             }
 
             const lines = event.split(/\r?\n/);
-            const dataLines = lines
-                .filter(line => line.startsWith("data:"))
-                .map(line => line.slice(5).trim());
+            const dataIndexes = [];
 
-            if (!dataLines.length) {
+            lines.forEach((line, index) => {
+                if (line.startsWith("data:")) dataIndexes.push(index);
+            });
+
+            if (!dataIndexes.length) {
                 output += event + separator;
                 continue;
             }
 
-            let obj;
             try {
-                obj = JSON.parse(dataLines.join("\n"));
-            } catch {
-                output += event + separator;
-                continue;
-            }
+                const jsonText = dataIndexes
+                    .map(index => lines[index].slice(5).trim())
+                    .join("\n");
 
-            const componentData = obj.component?.data;
-            const subtype =
-                componentData?.data?.sub_type ||
-                componentData?.sub_type;
+                const obj = JSON.parse(jsonText);
+                const cd = obj.component?.data;
 
-            const modules = componentData?.data?.data?.modules ||
-                            componentData?.data?.modules;
+                // 兼容不同层级的 subtype
+                const subtype =
+                    cd?.data?.data?.sub_type ||
+                    cd?.data?.sub_type ||
+                    cd?.sub_type;
 
-            const cardId = modules?.AiCardContainer_0?.card_id;
+                if (subtype === "think") {
+                    // 保留事件、序号和结束状态，只清空 AI 思考内容
+                    const thinkData = cd?.data?.data;
 
-            // 过滤 AI 分析、推荐信息流及主页地点推荐卡片
-            if (
-                subtype === "think" ||
-                subtype === "double_feed" ||
-                subtype === "content_center_feed" ||
-                cardId === "NestCard"
-            ) {
-                removed++;
-                continue;
+                    if (thinkData) {
+                        thinkData.title = "";
+                        thinkData.content = "";
+                    }
+
+                    thinkCleared++;
+                }
+
+                if (
+                    subtype === "double_feed" ||
+                    subtype === "content_center_feed"
+                ) {
+                    // 保留 SSE 事件外壳，清空推荐内容
+                    const modules =
+                        cd?.data?.data?.modules ||
+                        cd?.data?.modules;
+
+                    if (modules && typeof modules === "object") {
+                        for (const module of Object.values(modules)) {
+                            if (Array.isArray(module?.data?.list)) {
+                                module.data.list = [];
+                            }
+                        }
+                    }
+
+                    if (subtype === "double_feed") {
+                        const payload = cd?.data?.data;
+                        if (payload) {
+                            payload.title = "";
+                            payload.content = "";
+                        }
+                    }
+
+                    feedCleared++;
+                }
+
+                const newData = JSON.stringify(obj);
+
+                // 保留 SSE 其他字段及事件分隔符
+                lines[dataIndexes[0]] = "data: " + newData;
+                for (let j = 1; j < dataIndexes.length; j++) {
+                    lines[dataIndexes[j]] = "";
+                }
+
+                event = lines.filter(Boolean).join("\n");
+
+            } catch (e) {
+                // 单个事件解析失败时保留原始内容
             }
 
             output += event + separator;
         }
 
-        console.log(`高德首页 AI 过滤：移除 ${removed} 个事件`);
+        console.log(
+            `高德过滤：清空 think=${thinkCleared}, 推荐=${feedCleared}`
+        );
+
         $done({ body: output });
 
     } catch (e) {
-        console.log(`高德 AI 过滤异常：${e}`);
+        console.log(`高德响应处理异常：${e}`);
         $done({});
     }
 })();
