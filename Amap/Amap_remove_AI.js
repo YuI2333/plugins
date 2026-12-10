@@ -1,18 +1,20 @@
 
-// 高德地图：直接清除 AI 推荐内容
-// 保留 SSE 事件结构、常去地点及结束标记
+// 高德地图：过滤 AI 推荐卡片
+// 保留常去地点、备注名称及 SSE 结束事件
 
 (() => {
     const raw = $response?.body;
     if (!raw) return $done({});
 
     try {
+        // 保留 SSE 事件之间原有的换行分隔符
         const parts = raw.split(/(\r?\n\r?\n)/);
         let output = "";
-        let changed = 0;
+        let removedDoubleFeed = 0;
+        let removedContentFeed = 0;
 
         for (let i = 0; i < parts.length; i += 2) {
-            let event = parts[i] || "";
+            const event = parts[i] || "";
             const separator = parts[i + 1] || "";
 
             if (!event.trim()) {
@@ -20,8 +22,8 @@
                 continue;
             }
 
-            const lines = event.split(/\r?\n/);
-            const dataLines = lines
+            const dataLines = event
+                .split(/\r?\n/)
                 .filter(line => line.startsWith("data:"))
                 .map(line => line.slice(5).trim());
 
@@ -30,46 +32,34 @@
                 continue;
             }
 
+            let obj;
             try {
-                const obj = JSON.parse(dataLines.join("\n"));
-                const componentData = obj.component?.data;
-                const subtype = componentData?.sub_type;
-
-                // 只清空 AI 推荐信息流，不删除整个 SSE 事件
-                if (subtype === "content_center_feed") {
-                    const modules = componentData?.data?.data?.modules;
-
-                    if (modules && typeof modules === "object") {
-                        for (const module of Object.values(modules)) {
-                            if (Array.isArray(module?.data?.list)) {
-                                module.data.list = [];
-                                changed++;
-                            }
-                        }
-                    }
-                }
-
-                // 保留 local_card、think 及所有结束控制事件
-                const json = JSON.stringify(obj);
-                let replaced = false;
-
-                event = lines.map(line => {
-                    if (line.startsWith("data:")) {
-                        if (replaced) return null;
-                        replaced = true;
-                        return "data: " + json;
-                    }
-                    return line;
-                }).filter(line => line !== null).join("\n");
-
+                obj = JSON.parse(dataLines.join("\n"));
             } catch {
-                // 无法解析的事件原样保留
+                output += event + separator;
+                continue;
             }
 
+            const subtype = obj.component?.data?.sub_type;
+
+            // 删除真正承载 AI 推荐卡片的事件
+            if (subtype === "double_feed") {
+                removedDoubleFeed++;
+                continue;
+            }
+
+            if (subtype === "content_center_feed") {
+                removedContentFeed++;
+                continue;
+            }
+
+            // local_card、常去地点、备注及结束事件全部保留
             output += event + separator;
         }
 
-        console.log(`高德 AI 推荐过滤：清空 ${changed} 个推荐列表`);
+        console.log(
+            `高德 AI 过滤：double_feed=${removedDoubleFeed}, content_center_feed=${removedContentFeed}`
+        );
 
         $done({ body: output });
 
