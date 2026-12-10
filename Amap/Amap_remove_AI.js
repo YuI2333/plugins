@@ -7,7 +7,7 @@
 
     try {
         // ========================================
-        // 1. 移除主页图文视频及分类导航
+        // 1. 主页信息流：删除图文视频和分类导航
         // ========================================
         if (url.includes("/ws/info_bff/contentFeed")) {
             const obj = JSON.parse(raw);
@@ -21,23 +21,36 @@
             if (data?.regions) {
                 delete data.regions.waterfall;
                 delete data.regions.header;
+
+                // 同时清理区域列表中的模块引用
+                for (const region of Object.values(data.regions)) {
+                    if (Array.isArray(region)) {
+                        for (let i = region.length - 1; i >= 0; i--) {
+                            if (
+                                region[i] === "waterfall" ||
+                                region[i] === "header"
+                            ) {
+                                region.splice(i, 1);
+                            }
+                        }
+                    }
+                }
             }
 
             console.log("高德主页：已移除信息流及分类导航");
-
-            return $done({
-                body: JSON.stringify(obj)
-            });
+            return $done({ body: JSON.stringify(obj) });
         }
 
         // ========================================
-        // 2. 过滤 AI 首页推荐 SSE
+        // 2. AI 首页推荐：SSE 响应过滤
         // ========================================
         if (url.includes("/v1/ai_rec/home_qs")) {
             const parts = raw.split(/(\r?\n\r?\n)/);
             let output = "";
+
             let thinkCleared = 0;
             let feedCleared = 0;
+            let destinationRemoved = 0;
 
             for (let i = 0; i < parts.length; i += 2) {
                 let event = parts[i] || "";
@@ -70,61 +83,96 @@
                     const obj = JSON.parse(jsonText);
                     const cd = obj.component?.data;
 
-                    // 识别不同层级的事件类型
-                    const subtype =
-                        cd?.data?.data?.sub_type ||
-                        cd?.data?.sub_type ||
-                        cd?.sub_type;
-
-                    // --------------------------------
-                    // 清空 AI 思考内容
-                    // 实际 title/content 位于 cd.data
-                    // --------------------------------
-                    if (subtype === "think") {
-                        const thinkData = cd?.data;
+                    if (cd) {
+                        // --------------------------------
+                        // A. 清空 AI 思考内容
+                        // --------------------------------
+                        const thinkData =
+                            cd.data?.sub_type === "think"
+                                ? cd.data
+                                : cd.data?.data?.sub_type === "think"
+                                    ? cd.data.data
+                                    : cd.sub_type === "think"
+                                        ? cd
+                                        : null;
 
                         if (thinkData) {
                             thinkData.title = "";
                             thinkData.content = "";
+                            thinkCleared++;
                         }
 
-                        thinkCleared++;
-                    }
+                        // --------------------------------
+                        // B. 识别真正的「你要去 XXX」推荐卡片
+                        // 根据 HAR 中的实际 dy_schema_id
+                        // --------------------------------
+                        const payload = cd.data?.data;
+                        const modules = payload?.modules;
 
-                    // --------------------------------
-                    // 清空 AI 推荐信息流
-                    // 保留 SSE 事件外壳
-                    // --------------------------------
-                    if (
-                        subtype === "double_feed" ||
-                        subtype === "content_center_feed"
-                    ) {
-                        const modules =
-                            cd?.data?.data?.modules ||
-                            cd?.data?.modules;
+                        const aiCard = modules?.AiCardContainer_0;
+                        const cardData = aiCard?.data;
+                        const cardMeta = cardData?.meta;
 
-                        if (modules && typeof modules === "object") {
-                            for (const module of Object.values(modules)) {
-                                if (Array.isArray(module?.data?.list)) {
-                                    module.data.list = [];
+                        const schemaId = cardMeta?.dy_schema_id;
+
+                        if (
+                            schemaId ===
+                            "VO_3TG6YIWC_CARD_SHDHIDHR_V1"
+                        ) {
+                            // 删除推荐卡片模块，保留 SSE 事件及序号
+                            delete modules.AiCardContainer_0;
+
+                            if (Array.isArray(payload.regions?.content)) {
+                                payload.regions.content =
+                                    payload.regions.content.filter(
+                                        name => name !== "AiCardContainer_0"
+                                    );
+                            }
+
+                            destinationRemoved++;
+                        }
+
+                        // --------------------------------
+                        // C. 清空 AI 推荐信息流
+                        // --------------------------------
+                        const subtype =
+                            cd.data?.sub_type ||
+                            cd.data?.data?.sub_type ||
+                            cd.sub_type;
+
+                        if (
+                            subtype === "double_feed" ||
+                            subtype === "content_center_feed"
+                        ) {
+                            const feedModules =
+                                cd.data?.data?.modules ||
+                                cd.data?.modules;
+
+                            if (
+                                feedModules &&
+                                typeof feedModules === "object"
+                            ) {
+                                for (const module of Object.values(feedModules)) {
+                                    if (Array.isArray(module?.data?.list)) {
+                                        module.data.list = [];
+                                    }
                                 }
                             }
-                        }
 
-                        if (subtype === "double_feed") {
-                            const payload = cd?.data?.data;
-
-                            if (payload) {
-                                payload.title = "";
-                                payload.content = "";
+                            if (subtype === "double_feed") {
+                                const feedPayload = cd.data?.data;
+                                if (feedPayload) {
+                                    feedPayload.title = "";
+                                    feedPayload.content = "";
+                                }
                             }
-                        }
 
-                        feedCleared++;
+                            feedCleared++;
+                        }
                     }
 
                     // --------------------------------
-                    // 重新写入 SSE JSON
+                    // D. 写回修改后的 SSE 数据
                     // --------------------------------
                     const newData = JSON.stringify(obj);
 
@@ -137,14 +185,14 @@
                     event = lines.filter(Boolean).join("\n");
 
                 } catch (e) {
-                    // 单个事件解析失败，原样保留
+                    // 解析失败的事件原样保留
                 }
 
                 output += event + separator;
             }
 
             console.log(
-                `高德 AI 过滤：think=${thinkCleared}, feed=${feedCleared}`
+                `高德过滤：think=${thinkCleared}, feed=${feedCleared}, 地点推荐=${destinationRemoved}`
             );
 
             return $done({ body: output });
@@ -154,7 +202,7 @@
         $done({});
 
     } catch (e) {
-        console.log(`高德过滤异常：${e}`);
+        console.log(`高德响应过滤异常：${e}`);
         $done({});
     }
 })();
