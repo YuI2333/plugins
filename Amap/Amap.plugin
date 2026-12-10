@@ -59,7 +59,9 @@ response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/smartui\/near_recommend\?/i
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured\?/i then reject_dict(200)
 
 [Script]
-response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs\?/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_remove_AI.js") with tag="高德AI推荐过滤", requires_body=true
+response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs\?/i then script("你的脚本地址/Amap_remove_AI.js") with tag="高德AI推荐过滤", requires_body=true
+
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/info_bff\/contentFeed\?/i then script("你的脚本地址/Amap_remove_AI.js") with tag="高德主页信息流过滤", requires_body=true
 
 [MitM]
 hostname=m5.amap.com, ai.amap.com, m5-zb.amap.com, center.amap.com, sns.amap.com, info.amap.com
