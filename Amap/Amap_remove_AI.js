@@ -1,29 +1,33 @@
 
 // 高德地图：过滤 AI 推荐，保留常去地点
-// 根据 home_qs SSE 响应结构过滤
+// 根据实际 home_qs SSE 响应结构过滤
 
 (() => {
     const raw = $response?.body;
     if (!raw) return $done({});
 
     try {
-        const events = raw.split(/\r?\n\r?\n/);
-        const result = [];
+        // 保留 SSE 原始分隔符，避免改变事件格式
+        const parts = raw.split(/(\r?\n\r?\n)/);
+        let output = "";
         let removed = 0;
 
-        for (const event of events) {
+        for (let i = 0; i < parts.length; i += 2) {
+            const event = parts[i] || "";
+            const separator = parts[i + 1] || "";
+
             if (!event.trim()) {
-                result.push(event);
+                output += event + separator;
                 continue;
             }
 
-            const lines = event.split(/\r?\n/);
-            const dataLines = lines
+            const dataLines = event
+                .split(/\r?\n/)
                 .filter(line => line.startsWith("data:"))
                 .map(line => line.slice(5).trim());
 
             if (!dataLines.length) {
-                result.push(event);
+                output += event + separator;
                 continue;
             }
 
@@ -32,35 +36,37 @@
             try {
                 obj = JSON.parse(dataLines.join("\n"));
             } catch {
-                result.push(event);
+                output += event + separator;
                 continue;
             }
 
             const componentData = obj.component?.data;
             const nestedData = componentData?.data;
 
-            // AI 思考过程
-            const isThink =
-                nestedData?.sub_type === "think";
+            const types = [
+                componentData?.sub_type,
+                nestedData?.sub_type
+            ];
 
-            // AI 推荐信息流卡片
-            const isDoubleFeed =
-                componentData?.sub_type === "double_feed";
+            // 过滤 AI 思考过程及 AI 推荐信息流
+            const shouldRemove = types.some(type =>
+                type === "think" ||
+                type === "double_feed" ||
+                type === "content_center_feed"
+            );
 
-            if (isThink || isDoubleFeed) {
+            if (shouldRemove) {
                 removed++;
                 continue;
             }
 
-            // local_card 常去地点保留
-            result.push(event);
+            // local_card 等正常内容原样保留
+            output += event + separator;
         }
 
         console.log(`高德 AI 推荐过滤：移除 ${removed} 个事件`);
 
-        $done({
-            body: result.join("\n\n")
-        });
+        $done({ body: output });
 
     } catch (e) {
         console.log(`高德 AI 过滤异常：${e}`);
