@@ -1,6 +1,6 @@
 #!name = 京东补充规则
-#!desc = 隐藏商品页直播讲解按钮，详情页增加历史价格。
-#!author = admin
+#!desc = 隐藏商品页直播讲解按钮，详情页增加历史价格
+#!author = 热心网友
 #!homepage = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/JDLiveHide.plugin
 #!tag = 去广告
 #!loon_version = 3.5.1(983)
