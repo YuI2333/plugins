@@ -1,0 +1,12 @@
+# 更新日期：2026-12-11 11:12:00
+#!name=布丁扫描
+#!desc=屏蔽布丁扫描检查更新及顶部横幅。
+#!tag=去广告
+#!date=2026-12-11 11:12:00
+
+[Rewrite]
+# 布丁扫描屏蔽更新和顶部横幅
+request if ${url} ~= /^https?:\/\/www\.budingscan\.com\/server\/(check_update|get_dynamic_config|backend\/dashboardBanner\/online_banners)$/i then reject_dict(200)
+
+[MitM]
+hostname = www.budingscan.com
