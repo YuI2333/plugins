@@ -1,4 +1,4 @@
-# 更新日期：2026-12-11 09:51:00
+# 更新日期：2026-12-11 09:57:00
 #!name=哔哩哔哩国际版
 #!desc=移除bilibili国际版广告，支持网页端视频、番剧、直播及UP主空间跳转至客户端。
 #!author=ccyykk666[https://github.com/ccyykk666]
@@ -7,7 +7,7 @@
 #!loon_version=3.5.1(978)
 #!homepage=https://raw.githubusercontent.com/ccyykk666/Loon-Plugin/refs/heads/main/plugins/bilibili-international/bilibili_international_ad.lpx
 #!icon=https://raw.githubusercontent.com/ccyykk666/Loon-Plugin/main/plugins/bilibili-international/icon.jpg
-#!date=2026-12-11 09:51:00
+#!date=2026-12-11 09:57:00
 
 [Argument]
 FollowingTab = switch, true, tag=[底栏] 关注
@@ -23,12 +23,12 @@ response if ${MessageTab} == false && ${url} ~= /^https:\/\/app\.bilibili\.com\/
 response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/account\/mine(?:\?.*)?$/ && ${response.status} == 200 then response.json.replace(["data.show_videoup", "data.show_creative"], [0, 0]) | response.json.jq("(.data.sections_v2? | arrays) |= map(select(.title != \"创作中心\" and all(.items[]?; .id != 3991 and .id != 3992)))")
 
 # 网页端跳转客户端
-request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/video\/(BV[a-zA-Z0-9]+).*/i then redirect("bilibili://video/$1", 302)
-request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/video\/av([0-9]+).*/i then redirect("bilibili://video/$1", 302)
-request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/bangumi\/play\/ss([0-9]+).*/i then redirect("bilibili://bangumi/season/$1", 302)
-request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/bangumi\/play\/ep([0-9]+).*/i then redirect("bilibili://pgc/season/ep/$1", 302)
-request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m\.bilibili\.com\/space|space\.bilibili\.com)\/([0-9]+).*/i then redirect("bilibili://space/$1", 302)
-request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/live\.bilibili\.com\/(?:h5\/|m\/)?([0-9]+).*/i then redirect("bilibili://live/$1", 302)
+request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/video\/(BV[a-zA-Z0-9]+).*/i then redirect(${url}.replace(/^https?:\/\/(?:m|www)\.bilibili\.com\/video\/(BV[a-zA-Z0-9]+).*/i, "bilibili://video/$1"), 302)
+request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/video\/av([0-9]+).*/i then redirect(${url}.replace(/^https?:\/\/(?:m|www)\.bilibili\.com\/video\/av([0-9]+).*/i, "bilibili://video/$1"), 302)
+request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/bangumi\/play\/ss([0-9]+).*/i then redirect(${url}.replace(/^https?:\/\/(?:m|www)\.bilibili\.com\/bangumi\/play\/ss([0-9]+).*/i, "bilibili://bangumi/season/$1"), 302)
+request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m|www)\.bilibili\.com\/bangumi\/play\/ep([0-9]+).*/i then redirect(${url}.replace(/^https?:\/\/(?:m|www)\.bilibili\.com\/bangumi\/play\/ep([0-9]+).*/i, "bilibili://pgc/season/ep/$1"), 302)
+request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/(?:m\.bilibili\.com\/space|space\.bilibili\.com)\/([0-9]+).*/i then redirect(${url}.replace(/^https?:\/\/(?:m\.bilibili\.com\/space|space\.bilibili\.com)\/([0-9]+).*/i, "bilibili://space/$1"), 302)
+request if ${RedirectApp} == true && ${url} ~= /^https?:\/\/live\.bilibili\.com\/(?:h5\/|m\/)?([0-9]+).*/i then redirect(${url}.replace(/^https?:\/\/live\.bilibili\.com\/(?:h5\/|m\/)?([0-9]+).*/i, "bilibili://live/$1"), 302)
 
 [MitM]
 hostname = app.bilibili.com, m.bilibili.com, www.bilibili.com, space.bilibili.com, live.bilibili.com
