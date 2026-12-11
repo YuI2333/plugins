@@ -35,10 +35,12 @@
         // ========================================
         if (url.includes("/v1/ai_rec/home_qs")) {
             const parts = raw.split(/(\r?\n\r?\n)/);
+
             let output = "";
             let thinkCleared = 0;
             let feedCleared = 0;
             let destinationRemoved = 0;
+            let tabRemoved = 0;
 
             for (let i = 0; i < parts.length; i += 2) {
                 let event = parts[i] || "";
@@ -72,21 +74,39 @@
                     const cd = obj.component?.data;
 
                     // =================================
-                    // 新增：只删除指定的推荐地点卡片
-                    // 不删除常去地点及备注
+                    // 3. 移除底部信息流分类导航 FeedTab
+                    // =================================
+                    const aiRegions = cd?.data?.regions;
+
+                    if (Array.isArray(aiRegions?.content)) {
+                        const oldLength = aiRegions.content.length;
+
+                        aiRegions.content = aiRegions.content.filter(
+                            name => name !== "FeedTab"
+                        );
+
+                        if (aiRegions.content.length !== oldLength) {
+                            tabRemoved++;
+                        }
+                    }
+
+                    // =================================
+                    // 4. 删除指定的推荐地点卡片
+                    // 兼容新旧 schema
+                    // 不影响常去地点及备注
                     // =================================
                     const modules = cd?.data?.modules;
                     const aiCard = modules?.AiCardContainer_0;
+
                     const schemaId =
                         aiCard?.data?.meta?.dy_schema_id;
 
                     if (
-                        schemaId ===
-                        "VO_3TG6YIWC_CARD_SHDHIDHR_V1"
+                        schemaId === "VO_3TG6YIWC_CARD_SHDHIDHR_V1" ||
+                        schemaId === "VO_KHYZDF9G_CARD_OC67DFOU_V1"
                     ) {
                         delete modules.AiCardContainer_0;
 
-                        // 同步清理区域引用
                         const regions = cd?.data?.regions;
 
                         if (Array.isArray(regions?.content)) {
@@ -99,7 +119,7 @@
                     }
 
                     // =================================
-                    // 原有逻辑：兼容不同层级的 subtype
+                    // 5. 兼容不同层级的 subtype
                     // =================================
                     const subtype =
                         cd?.data?.data?.sub_type ||
@@ -107,7 +127,7 @@
                         cd?.sub_type;
 
                     // =================================
-                    // 原有逻辑：清空 AI 思考内容
+                    // 6. 清空 AI 思考内容
                     // =================================
                     if (subtype === "think") {
                         const thinkData = cd?.data?.data;
@@ -121,7 +141,7 @@
                     }
 
                     // =================================
-                    // 原有逻辑：清空 AI 推荐信息流
+                    // 7. 清空 AI 推荐信息流
                     // =================================
                     if (
                         subtype === "double_feed" ||
@@ -155,7 +175,7 @@
                     }
 
                     // =================================
-                    // 原有逻辑：写回 SSE JSON
+                    // 8. 写回 SSE JSON
                     // =================================
                     const newData = JSON.stringify(obj);
 
@@ -168,20 +188,24 @@
                     event = lines.filter(Boolean).join("\n");
 
                 } catch (e) {
-                    // 单个事件解析失败时保留原始内容
+                    console.log(`高德 SSE 单事件处理异常：${e}`);
                 }
 
                 output += event + separator;
             }
 
             console.log(
-                `高德过滤：think=${thinkCleared}, feed=${feedCleared}, 地点推荐=${destinationRemoved}`
+                `高德AI过滤：思考=${thinkCleared}, 信息流=${feedCleared}, 分类导航=${tabRemoved}, 地点推荐=${destinationRemoved}`
             );
 
-            return $done({ body: output });
+            return $done({
+                body: output
+            });
         }
 
+        // ========================================
         // 其他接口不修改
+        // ========================================
         $done({});
 
     } catch (e) {
