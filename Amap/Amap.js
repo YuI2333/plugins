@@ -1,286 +1,188 @@
-
+// 更新日期：2026-12-11 17:08:00
 (() => {
     const raw = $response?.body;
     if (!raw) return $done({});
 
     const url = $request?.url || "";
 
+    // 白名单：仅放行需要保留的 AI 首页卡片
+    const ALLOW_CARD_NAMES = new Set([
+        "frequentLocations"
+    ]);
+    const ALLOW_SCHEMA_PREFIXES = [
+        "VO_KHYZDF9G_CARD_OC67DFOU"
+    ];
+
+    const isAllowedCard = (obj) => {
+        const comp = obj?.component;
+        if (!comp || typeof comp !== "object") return false;
+
+        const cardName = comp.extra_info?.cardName || "";
+        if (ALLOW_CARD_NAMES.has(cardName)) return true;
+
+        const schemaId = comp.data?.data?.modules?.AiCardContainer_0?.data?.meta?.dy_schema_id || "";
+        if (schemaId && ALLOW_SCHEMA_PREFIXES.some((prefix) => schemaId.startsWith(prefix))) {
+            return true;
+        }
+
+        const topic = comp.extra_info?.topic || comp.log_param?.__agent__topic || "";
+        return topic === "常去地点";
+    };
+
+    const getDropTag = (obj) => {
+        const comp = obj?.component;
+        return (
+            comp?.extra_info?.cardName ||
+            comp?.data?.data?.sub_type ||
+            comp?.data?.sub_type ||
+            comp?.type ||
+            "unknown"
+        );
+    };
+
+    const cleanAllowedCard = (obj) => {
+        const regions = obj?.component?.data?.data?.regions;
+        if (Array.isArray(regions?.content)) {
+            regions.content = regions.content.filter((name) => name !== "FeedTab");
+        }
+    };
+
     try {
-        // ========================================
-        // 1. 普通主页信息流及分类导航过滤
-        // ========================================
+        // 1. 普通主页信息流过滤
         if (url.includes("/ws/info_bff/contentFeed")) {
             const obj = JSON.parse(raw);
-            const data = obj.data;
+            const data = obj?.data;
 
-            if (data?.modules) {
-                delete data.modules.waterfall;
-                delete data.modules.header;
-            }
-
-            if (data?.regions) {
-                delete data.regions.waterfall;
-                delete data.regions.header;
-
-                // 兼容 regions.content 数组结构
-                if (Array.isArray(data.regions.content)) {
-                    data.regions.content =
-                        data.regions.content.filter(
-                            name =>
-                                name !== "waterfall" &&
-                                name !== "header"
+            if (data && typeof data === "object") {
+                if (data.modules && typeof data.modules === "object") {
+                    delete data.modules.waterfall;
+                    delete data.modules.header;
+                }
+                if (data.regions && typeof data.regions === "object") {
+                    delete data.regions.waterfall;
+                    delete data.regions.header;
+                    if (Array.isArray(data.regions.content)) {
+                        data.regions.content = data.regions.content.filter(
+                            (name) => name !== "waterfall" && name !== "header"
                         );
+                    }
                 }
+                if ("has_more" in data) data.has_more = false;
+                if ("hasMore" in data) data.hasMore = false;
             }
 
-            console.log("高德主页：普通信息流过滤完成");
-
-            return $done({
-                body: JSON.stringify(obj)
-            });
+            console.log("高德主页：普通信息流已过滤");
+            return $done({ body: JSON.stringify(obj) });
         }
 
-        // ========================================
-        // 2. AI 首页推荐 SSE 过滤
-        // ========================================
+        // 2. AI 首页推荐 SSE 白名单过滤
         if (url.includes("/v1/ai_rec/home_qs")) {
-            const parts = raw.split(/(\r?\n\r?\n)/);
+            const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+            const blocks = raw.split(/\r?\n\r?\n/);
+            const keptBlocks = [];
+            const droppedMap = new Map();
 
-            let output = "";
+            let savedCommonLog = null;
+            let commonLogAttached = false;
+            let keptCards = 0;
+            let droppedCount = 0;
+            let seqNo = 1;
 
-            let thinkCleared = 0;
-            let feedCleared = 0;
-            let tabRemoved = 0;
-            let destinationRemoved = 0;
+            for (const block of blocks) {
+                if (!block.trim()) continue;
 
-            for (let i = 0; i < parts.length; i += 2) {
-                let event = parts[i] || "";
-                const separator = parts[i + 1] || "";
+                const lines = block.split(/\r?\n/);
+                const eventLine = lines.find((line) => line.startsWith("event:"));
+                const eventType = eventLine ? eventLine.slice(6).trim() : "";
 
-                if (!event.trim()) {
-                    output += event + separator;
+                // 放行非 data 控制事件（如 event: COMPLETE）
+                if (eventType && eventType !== "data") {
+                    keptBlocks.push(block);
                     continue;
                 }
 
-                const lines = event.split(/\r?\n/);
-                const dataIndexes = [];
-
-                lines.forEach((line, index) => {
-                    if (line.startsWith("data:")) {
-                        dataIndexes.push(index);
-                    }
-                });
-
-                if (!dataIndexes.length) {
-                    output += event + separator;
+                const dataLines = lines.filter((line) => line.startsWith("data:"));
+                if (!dataLines.length) {
+                    keptBlocks.push(block);
                     continue;
                 }
 
+                const jsonText = dataLines
+                    .map((line) => line.replace(/^data:\s?/, ""))
+                    .join("\n");
+
+                let obj;
                 try {
-                    const jsonText = dataIndexes
-                        .map(index => lines[index].slice(5).trim())
-                        .join("\n");
-
-                    const obj = JSON.parse(jsonText);
-
-                    const cd = obj.component?.data;
-
-                    if (!cd || typeof cd !== "object") {
-                        output += event + separator;
-                        continue;
-                    }
-
-                    // =================================
-                    // 3. 识别不同层级的 subtype
-                    // =================================
-                    const subtype =
-                        cd.sub_type ||
-                        cd.data?.sub_type ||
-                        cd.data?.data?.sub_type;
-
-                    // =================================
-                    // 4. 删除指定推荐地点卡片
-                    // 保留原有 schema 兼容逻辑
-                    // =================================
-                    const modules = cd.data?.modules;
-
-                    const aiCard =
-                        modules?.AiCardContainer_0;
-
-                    const schemaId =
-                        aiCard?.data?.meta?.dy_schema_id;
-
-                    if (
-                        schemaId ===
-                            "VO_3TG6YIWC_CARD_SHDHIDHR_V1" ||
-                        schemaId ===
-                            "VO_KHYZDF9G_CARD_OC67DFOU_V1"
-                    ) {
-                        delete modules.AiCardContainer_0;
-
-                        const regions = cd.data?.regions;
-
-                        if (Array.isArray(regions?.content)) {
-                            regions.content =
-                                regions.content.filter(
-                                    name =>
-                                        name !== "AiCardContainer_0"
-                                );
-                        }
-
-                        destinationRemoved++;
-                    }
-
-                    // =================================
-                    // 5. 清空 AI 思考内容
-                    // 修正原脚本的数据层级
-                    // =================================
-                    if (subtype === "think") {
-                        let thinkData = null;
-
-                        if (cd.data?.sub_type === "think") {
-                            thinkData = cd.data;
-                        } else if (
-                            cd.data?.data?.sub_type === "think"
-                        ) {
-                            thinkData = cd.data.data;
-                        }
-
-                        if (thinkData) {
-                            thinkData.title = "";
-                            thinkData.content = "";
-
-                            thinkCleared++;
-                        }
-                    }
-
-                    // =================================
-                    // 6. 删除 AI 推荐信息流
-                    // 根据实际 card_id 精确识别
-                    // =================================
-                    if (
-                        subtype === "double_feed" ||
-                        subtype === "content_center_feed"
-                    ) {
-                        // 实际抓包结构：
-                        // component.data.data.modules
-                        const payload = cd.data;
-
-                        const feedModules =
-                            payload?.modules ||
-                            payload?.data?.modules;
-
-                        const removedKeys = [];
-
-                        if (
-                            feedModules &&
-                            typeof feedModules === "object"
-                        ) {
-                            for (
-                                const [key, module]
-                                of Object.entries(feedModules)
-                            ) {
-                                const cardId =
-                                    module?.card_id ||
-                                    module?.data?.card_id;
-
-                                if (
-                                    cardId === "WaterfallContainer"
-                                ) {
-                                    delete feedModules[key];
-                                    removedKeys.push(key);
-                                }
-                            }
-                        }
-
-                        // =================================
-                        // 7. 同步清理信息流区域引用
-                        // 避免留下空白容器
-                        // =================================
-                        const regions = payload?.regions;
-
-                        if (Array.isArray(regions?.content)) {
-                            const oldLength =
-                                regions.content.length;
-
-                            regions.content =
-                                regions.content.filter(name => {
-                                    // 删除已经移除的信息流模块引用
-                                    if (removedKeys.includes(name)) {
-                                        return false;
-                                    }
-
-                                    // 兼容底部信息流分类导航
-                                    if (name === "FeedTab") {
-                                        return false;
-                                    }
-
-                                    return true;
-                                });
-
-                            if (
-                                regions.content.length < oldLength
-                            ) {
-                                tabRemoved +=
-                                    oldLength -
-                                    regions.content.length -
-                                    removedKeys.length;
-                            }
-                        }
-
-                        feedCleared += removedKeys.length;
-                    }
-
-                    // =================================
-                    // 8. 写回 SSE JSON
-                    // =================================
-                    const newData = JSON.stringify(obj);
-
-                    lines[dataIndexes[0]] =
-                        "data: " + newData;
-
-                    for (
-                        let j = 1;
-                        j < dataIndexes.length;
-                        j++
-                    ) {
-                        lines[dataIndexes[j]] = "";
-                    }
-
-                    event = lines.filter(Boolean).join("\n");
-
+                    obj = JSON.parse(jsonText);
                 } catch (e) {
-                    // 单个事件解析失败时保留原始内容
-                    console.log(
-                        `高德 SSE 单事件处理异常：${e}`
-                    );
+                    keptBlocks.push(block);
+                    continue;
                 }
 
-                output += event + separator;
+                if (!savedCommonLog && obj.common_log_params) {
+                    savedCommonLog = obj.common_log_params;
+                }
+
+                let shouldKeep = false;
+
+                if (obj.is_done === true) {
+                    // 保留结束帧，强制关闭翻页防止拉取第 2 页
+                    obj.has_more = false;
+                    delete obj.next_page_num;
+                    if (obj.component?.type === "markdown") {
+                        obj.component.text = "";
+                        obj.component.displayText = "";
+                    }
+                    shouldKeep = true;
+                } else if (isAllowedCard(obj)) {
+                    cleanAllowedCard(obj);
+                    keptCards++;
+                    shouldKeep = true;
+                } else {
+                    const tag = getDropTag(obj);
+                    droppedMap.set(tag, (droppedMap.get(tag) || 0) + 1);
+                    droppedCount++;
+                }
+
+                if (!shouldKeep) continue;
+
+                if (!commonLogAttached && savedCommonLog && !obj.common_log_params) {
+                    obj.common_log_params = savedCommonLog;
+                    commonLogAttached = true;
+                } else if (obj.common_log_params) {
+                    commonLogAttached = true;
+                }
+
+                if ("seq" in obj) {
+                    obj.seq = String(seqNo++);
+                }
+
+                const outLines = [];
+                let dataWritten = false;
+                for (const line of lines) {
+                    if (line.startsWith("data:")) {
+                        if (!dataWritten) {
+                            outLines.push(`data: ${JSON.stringify(obj)}`);
+                            dataWritten = true;
+                        }
+                    } else {
+                        outLines.push(line);
+                    }
+                }
+                keptBlocks.push(outLines.join(eol));
             }
 
-            // ========================================
-            // 9. 过滤日志
-            // ========================================
-            console.log(
-                `高德AI过滤：think=${thinkCleared}, ` +
-                `feed=${feedCleared}, ` +
-                `分类导航=${tabRemoved}, ` +
-                `地点推荐=${destinationRemoved}`
-            );
+            const summary = Array.from(droppedMap.entries())
+                .map(([name, count]) => (count > 1 ? `${name}*${count}` : name))
+                .join(", ");
 
-            return $done({
-                body: output
-            });
+            console.log(`高德AI白名单：保留=${keptCards}, 拦截=${droppedCount}${summary ? ` [${summary}]` : ""}`);
+            return $done({ body: keptBlocks.join(eol + eol) + eol + eol });
         }
 
-        // ========================================
-        // 10. 其他接口不修改
-        // ========================================
         $done({});
-
     } catch (e) {
-        console.log(`高德响应处理异常：${e}`);
+        console.log(`高德脚本异常：${e}`);
         $done({});
     }
 })();
