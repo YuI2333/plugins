@@ -1,4 +1,4 @@
-// 更新日期：2026-12-11 17:08:00
+// 更新日期：2026-12-11 17:24:00
 (() => {
     const raw = $response?.body;
     if (!raw) return $done({});
@@ -53,7 +53,7 @@
             const obj = JSON.parse(raw);
             const data = obj?.data;
 
-            if (data && typeof data === "object") {
+            if (data && typeof data === "object" && !Array.isArray(data)) {
                 if (data.modules && typeof data.modules === "object") {
                     delete data.modules.waterfall;
                     delete data.modules.header;
@@ -77,8 +77,15 @@
 
         // 2. AI 首页推荐 SSE 白名单过滤
         if (url.includes("/v1/ai_rec/home_qs")) {
-            const eol = raw.includes("\r\n") ? "\r\n" : "\n";
-            const blocks = raw.split(/\r?\n\r?\n/);
+            const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+
+            // 非 SSE 异常响应（如限流或 JSON 报错）直接原样透传
+            if (!/^(?:event|data):/m.test(text)) {
+                return $done({});
+            }
+
+            const eol = text.includes("\r\n") ? "\r\n" : "\n";
+            const blocks = text.split(/\r?\n\r?\n/);
             const keptBlocks = [];
             const droppedMap = new Map();
 
@@ -126,12 +133,31 @@
                 let shouldKeep = false;
 
                 if (obj.is_done === true) {
-                    // 保留结束帧，强制关闭翻页防止拉取第 2 页
+                    // 结束帧：强制阻断翻页，同时防止非白名单卡片借结束帧漏网
                     obj.has_more = false;
                     delete obj.next_page_num;
-                    if (obj.component?.type === "markdown") {
-                        obj.component.text = "";
-                        obj.component.displayText = "";
+
+                    if (isAllowedCard(obj)) {
+                        cleanAllowedCard(obj);
+                        keptCards++;
+                    } else if (obj.component && typeof obj.component === "object") {
+                        if (obj.component.type === "markdown") {
+                            obj.component.text = "";
+                            obj.component.displayText = "";
+                        } else {
+                            const tag = getDropTag(obj);
+                            droppedMap.set(tag, (droppedMap.get(tag) || 0) + 1);
+                            droppedCount++;
+                            obj.component = {
+                                displayText: "",
+                                is_done: true,
+                                log_param: {},
+                                tts_package_id: "",
+                                type: "markdown",
+                                extra_info: { fallback_scene: "" },
+                                text: ""
+                            };
+                        }
                     }
                     shouldKeep = true;
                 } else if (isAllowedCard(obj)) {
@@ -170,6 +196,10 @@
                     }
                 }
                 keptBlocks.push(outLines.join(eol));
+            }
+
+            if (!keptBlocks.length) {
+                return $done({});
             }
 
             const summary = Array.from(droppedMap.entries())
