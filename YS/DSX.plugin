@@ -15,6 +15,16 @@ DOMAIN-SUFFIX,fttv.top,DIRECT
 DOMAIN,taobao.fttv.app,DIRECT
 
 # === 大师兄影视 ===
+DOMAIN-SUFFIX,ddbbffcdn.com,DIRECT
+DOMAIN-SUFFIX,rrcdnbf6.com,DIRECT
+DOMAIN-SUFFIX,shenhua7.vip,DIRECT
+DOMAIN-SUFFIX,sf16-sg-default.akamaized.net,DIRECT
+DOMAIN-SUFFIX,v16-tiktokcdn-com.akamaized.net,DIRECT
+DOMAIN-SUFFIX,v16m-default.akamaized.net,DIRECT
+DOMAIN-SUFFIX,jimxtc.com,DIRECT
+DOMAIN-SUFFIX,xiguazypic.com,DIRECT
+DOMAIN-SUFFIX,alililibaba.uk,DIRECT
+DOMAIN-SUFFIX,hifini.net,DIRECT
 DOMAIN-SUFFIX,ry-pic.com,DIRECT
 DOMAIN-SUFFIX,bfzypic.com,DIRECT
 DOMAIN-KEYWORD,ryplay,DIRECT
