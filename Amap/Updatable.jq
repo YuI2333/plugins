@@ -1,4 +1,3 @@
-# 更新日期：2026-12-12 23:06:00
 # 高德运动 data.sportsGroupConfig / data.sportsRouteConfig
 def on_path($p; $t; f):
   if (try (getpath($p) | type == $t) catch false)
@@ -60,7 +59,7 @@ on_path(["data", "sportsGroupConfig", "value"]; "string"; strip_group_banner)
       else $raw end
   )
 
-# 开屏、抽奖、弹窗、积分兑换、3D 地球视图等 data.amap_basemap_config
+# 开屏、抽奖、弹窗、积分兑换等 data.amap_basemap_config
 | .data.amap_basemap_config.value as $v
 | if ($v | type) == "string" and ($v | try fromjson catch null | type) == "object"
   then .data.amap_basemap_config.value = (
@@ -90,7 +89,6 @@ on_path(["data", "sportsGroupConfig", "value"]; "string"; strip_group_banner)
               .level_page_slide, .level_page_tips, .garage_top_button,
               .ThemeSquareSwiperCanJumpUrlList
             )
-            | ."3dglbswitch" = 0
             | tojson
        )
   else . end
@@ -244,39 +242,3 @@ then .data.WIA.value
               | tojson)
         else $raw end)
 else . end
-
-# 主页右上角 3D / 卫星立体视图图标 data.3D_icon / data.3D_icon_satellite
-| on_path(["data", "3D_icon"]; "object";
-    ([.value | select(type == "string" and length > 0) | try fromjson catch empty][0]) as $o
-    | (if ($o | type) == "object"
-       then ($o | .is_open = 0 | tojson)
-       else "{\"default_angle\":\"55\",\"is_open\":0,\"default_level\":16}" end) as $nv
-    | .status = 1
-    | .version = "00000000000000000000000000000001"
-    | .value = $nv
-  )
-| on_path(["data", "3D_icon_satellite"]; "object";
-    ([.value | select(type == "string" and length > 0) | try fromjson catch empty][0]) as $o
-    | (if ($o | type) == "object"
-       then ($o | .is_open = 0 | tojson)
-       else "{\"default_angle\":30,\"angles\":[{\"level\":\"17\",\"angle\":\"40\"},{\"level\":\"18\",\"angle\":\"50\"},{\"level\":\"19,20\",\"angle\":\"60\"}],\"is_open\":0,\"default_level\":11}" end) as $nv
-    | .status = 1
-    | .version = "00000000000000000000000000000001"
-    | .value = $nv
-  )
-
-# 剔除 3D 卫星地球 AB 实验分桶 data._testmark_info
-| on_path(["data", "_testmark_info", "value"]; "string";
-    . as $raw
-    | ([select(length > 0) | try fromjson catch empty][0]) as $o
-    | if ($o | type) == "object"
-      then (
-        reduce ("config_id", "filter_id", "test_info", "testmark_id") as $k (
-          $o;
-          if (.[$k] | type) == "string"
-          then .[$k] |= (split("|") | map(select(startswith("satellite3dearth") | not)) | join("|"))
-          else . end
-        ) | tojson
-      )
-      else $raw end
-  )
