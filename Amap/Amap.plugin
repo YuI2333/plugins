@@ -24,19 +24,19 @@ request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/pro
 
 # 导航与路线推广拦截（以下4条来自树先生）
 # 导航路线详情底部的附近推荐
-request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/nav_start(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/nav_start(\?|$)/i then reject_dict(200)
 # 驾车导航路线打车推广（驾车导流）
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/driving(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/driving(\?|$)/i then reject_dict(200)
 # 驾车导航路线打车推广（公共出行路线推荐）
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan(\?|$)/i then reject_dict(200)
 # 公共交通导航路线列表的顺风车推广
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/bus_only_refresh(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/bus_only_refresh(\?|$)/i then reject_dict(200)
 
 # 全局配置下发净化
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1\?/i then response.json.delete(["data.adStatementConfig", "data.adCustomerRetainArchitecture", "data.adImEntryConfig", "data.adVenueConfig", "data.adPerfSwitch", "data.EndNaviC3AdCard", "data.infoCpcReport", "data.hotsaleConfig", "data.marketing_resource_config", "data.coupon_risk_asac", "data.commonCouponSceneLog", "data.sug_coupon_opt", "data.giftEntryConfig", "data.splashscreen", "data.SplashScreenControl", "data.splashview_config", "data.feedback_banner", "data.TrainOrderBanner", "data.nearby_business_popup", "data.shortcut_popup_frequency", "data.tel_retention_popup", "data.hotel_activity", "data.taxi_activity", "data.hotel_privilege", "data.sportsActivityConfig", "data.activity_qingke_contry_control", "data.920bestwishes", "data.custom_consult", "data.widget_guide", "data.free_ride", "data.homepage_resource_config", "data.home_message_guide", "data.hotel_tipsicon", "data.sur_bar", "data.nearby_map_entry_guide", "data.comment_info", "data.small_biz_index", "data.small_biz_fun", "data.setpagesearch", "data.wallet"]) | response.json.jq_file("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Updatable.jq")
 
 # 首页信息流、工具栏与搜索页净化
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/info_bff\/contentFeed(\?\vert{}$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= ((if (.modules | type) == \"object\" then .modules |= del(.waterfall, .header) else . end) | (if (.regions | type) == \"object\" then .regions |= (del(.waterfall, .header) | (if (.content | type) == \"array\" then .content |= map(select(. != \"waterfall\" and . != \"header\")) else . end)) else . end) | (if has(\"has_more\") then .has_more = false else . end) | (if has(\"hasMore\") then .hasMore = false else . end)) else . end")
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/info_bff\/contentFeed(\?|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= ((if (.modules | type) == \"object\" then .modules |= del(.waterfall, .header) else . end) | (if (.regions | type) == \"object\" then .regions |= (del(.waterfall, .header) | (if (.content | type) == \"array\" then .content |= map(select(. != \"waterfall\" and . != \"header\")) else . end)) else . end) | (if has(\"has_more\") then .has_more = false else . end) | (if has(\"hasMore\") then .hasMore = false else . end)) else . end")
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend\?/i then response.json.jq("(if (try (.data.toolsRecommend.data.default | type == \"array\") catch false) then .data.toolsRecommend.data.default |= map(select(type == \"object\" and (.id == 102 or .id == 103 or .id == 106 or .id == 151))) else . end) | (if (try (.data.shadingWords.data.regions.content | type == \"array\") catch false) then .data.shadingWords.data.regions.content |= map(select(IN(\"quickLink\",\"history\",\"searchFind\"))) else . end) | (if (try (.data.shadingWords.data.modules | type == \"object\") catch false) then .data.shadingWords.data.modules |= with_entries(select(.key == \"searchFind\")) else . end)")
 response if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/opc\/tools\/list\?/i then response.json.jq("(if (type == \"object\") and ((.data | type) == \"object\") and ((.data.category | type) == \"array\") then (.data.category[] | select(type == \"object\") | .tools | select(type == \"array\") | .[] | select(type == \"object\")) |= del(.tips) else . end) | (if (type == \"object\") and ((.data | type) == \"object\") and ((.data.category | type) == \"array\") then (.data.category[] | select(type == \"object\") | .tools | select(type == \"array\")) |= map(select(if type == \"object\" then (((.id | type) == \"string\" and .id == \"547\") or ((.id | type) == \"number\" and .id == 547)) | not else true end)) else . end)")
 response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/c3frontend\/af-search\/search\?/i then response.json.jq("if (try (.data.modules.quickLink.data.list | type) catch null) == \"array\" then .data.modules.quickLink.data.list |= map(if type == \"object\" and (.badge | type) == \"object\" and (.badge | has(\"text\")) then .badge.text = \"\" else . end) else . end")
@@ -49,11 +49,21 @@ response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/rais
 
 # 打车订单页详情净化（以下3条来自树先生）
 # 订单页详情打车服务评价
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/remark\/satisfactionConf(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/remark\/satisfactionConf(\?|$)/i then reject_dict(200)
 # 订单页详情底部支付宝推广横幅
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/pay\/web\/paySuccess\/info\/request(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/pay\/web\/paySuccess\/info\/request(\?|$)/i then reject_dict(200)
 # 订单页详情底部问题反馈
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/feedback\/get_card_questions(\?\vert{}$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/feedback\/get_card_questions(\?|$)/i then reject_dict(200)
 
 # 打车与顺风车页面净化
-response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info\?/i then response.json.jq("def on_path($p; $t; f): if (try (getpath($p) | type == $t) catch false) then getpath($p) |= f else . end; (if (try (.data.lubanData | type == \"object\") catch false) then del(.data.lubanData.skin, .data.lubanData.kingToolBoxBubble, .data.lubanData.popup) else . end) | on_path([\"data\",\"lubanData\",\"kingToolSort\",\"dataList\"]; \"array\"; map(if type == \"object\" then (if ((try (.biz | type) catch null) == \"object\" and (.biz | has(\"kingToolIdList\"))) then (.biz.kingToolIdList |= (if type == \"array\" then map(select(IN(\"dache_toolbox_GDIntercity\",\"dache_toolbox_hitch\",\"dache_toolbox_chauffeur\",\"dache_toolbox_quality\",\"dache_toolbox_charterCar\"))) else . end)) else . end) else . end)) | on_path([\"data\",\"lubanData\",\"kingToolBox\",\"dataList\"]; \"array\"; map(select(if type == \"object\" then ((try (.biz | type) catch null) == \"object\" and (try (.biz.id | IN(\"dache_toolbox_GDIntercity\",\"dache_toolbox_hitch\",\"dache_toolbox_chauffeur\",\"dache_toolbox_quality\",\"dache_toolbox_char
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info\?/i then response.json.jq("def on_path($p; $t; f): if (try (getpath($p) | type == $t) catch false) then getpath($p) |= f else . end; (if (try (.data.lubanData | type == \"object\") catch false) then del(.data.lubanData.skin, .data.lubanData.kingToolBoxBubble, .data.lubanData.popup) else . end) | on_path([\"data\",\"lubanData\",\"kingToolSort\",\"dataList\"]; \"array\"; map(if type == \"object\" then (if ((try (.biz | type) catch null) == \"object\" and (.biz | has(\"kingToolIdList\"))) then (.biz.kingToolIdList |= (if type == \"array\" then map(select(IN(\"dache_toolbox_GDIntercity\",\"dache_toolbox_hitch\",\"dache_toolbox_chauffeur\",\"dache_toolbox_quality\",\"dache_toolbox_charterCar\"))) else . end)) else . end) else . end)) | on_path([\"data\",\"lubanData\",\"kingToolBox\",\"dataList\"]; \"array\"; map(select(if type == \"object\" then ((try (.biz | type) catch null) == \"object\" and (try (.biz.id | IN(\"dache_toolbox_GDIntercity\",\"dache_toolbox_hitch\",\"dache_toolbox_chauffeur\",\"dache_toolbox_quality\",\"dache_toolbox_charterCar\")) catch false)) else false end)))")
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/content_info\?/i then response.json.delete("data.lubanData.banner")
+
+# 地点详情页净化（保留团购）
+response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search\/poi\/detail\?/i then response.json.delete(["data.modules.combineReviews.data.write_comment.btnRightTag", "data.modules.combineReviews.data.write_comment.title"]) | response.json.jq_file("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/search_poi_detail.jq")
+
+[Script]
+response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs(\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.js") with tag="高德AI推荐过滤", requires_body=true
+
+[MitM]
+hostname = m5.amap.com, ai.amap.com, m5-zb.amap.com, center.amap.com, sns.amap.com, info.amap.com
