@@ -24,13 +24,13 @@ request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/pro
 
 # 导航与路线推广拦截（以下4条来自树先生）
 # 导航路线详情底部的附近推荐
-request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/nav_start(\?|$)/i then reject_dict(200)
+#request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/nav_start(\?|$)/i then reject_dict(200)
 # 驾车导航路线打车推广（驾车导流）
 request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/driving(\?|$)/i then reject_dict(200)
 # 驾车导航路线打车推广（公共出行路线推荐）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan(\?|$)/i then reject_dict(200)
 # 公共交通导航路线列表的顺风车推广
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/bus_only_refresh(\?|$)/i then reject_dict(200)
+#request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/bus_only_refresh(\?|$)/i then reject_dict(200)
 
 # 全局配置下发净化
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1\?/i then response.json.delete(["data.adStatementConfig", "data.adCustomerRetainArchitecture", "data.adImEntryConfig", "data.adVenueConfig", "data.adPerfSwitch", "data.EndNaviC3AdCard", "data.infoCpcReport", "data.hotsaleConfig", "data.marketing_resource_config", "data.coupon_risk_asac", "data.commonCouponSceneLog", "data.sug_coupon_opt", "data.giftEntryConfig", "data.splashscreen", "data.SplashScreenControl", "data.splashview_config", "data.feedback_banner", "data.TrainOrderBanner", "data.nearby_business_popup", "data.shortcut_popup_frequency", "data.tel_retention_popup", "data.hotel_activity", "data.taxi_activity", "data.hotel_privilege", "data.sportsActivityConfig", "data.activity_qingke_contry_control", "data.920bestwishes", "data.custom_consult", "data.widget_guide", "data.free_ride", "data.homepage_resource_config", "data.home_message_guide", "data.hotel_tipsicon", "data.sur_bar", "data.nearby_map_entry_guide", "data.comment_info", "data.small_biz_index", "data.small_biz_fun", "data.setpagesearch", "data.wallet"]) | response.json.jq_file("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Updatable.jq")
