@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(983)
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-14 22:59:00
+#!date=2026-12-14 23:15:00
 
 [Rewrite]
 # 开屏广告
@@ -26,8 +26,8 @@ response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/homepag
 response if ${url} ~= /^https:\/\/(?:info|m5)\.amap\.com\/ws\/shield\/search\/common\/coupon\/info(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and (.data != null) then .data = {} else . end")
 # 旧版搜索联想词去广（原生 jq 免唤醒 JS，tip_list 与 city_list 统一拦截 sp）
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/sug(?:[\/?]|$)/i then response.json.jq("def keep_tip: if (type == \"object\") and ((.tip | type) == \"object\") then ((.tip.datatype_spec == \"12\") or (.tip.result_type | IN(\"ad\",\"poi_ad\",\"toplist\")) or (.tip.task_tag | IN(\"ad\",\"exct_query_sug_merge_theme\",\"query_sug_merge_theme\",\"sp\"))) | not else true end; if type == \"object\" then (if (.tip_list | type) == \"array\" then .tip_list |= map(select(keep_tip)) else . end) | (if (.city_list | type) == \"array\" then .city_list |= map(if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(keep_tip)) else . end) else . end) else . end")
-# 新版搜索联想词去广（来自可莉，原生 jq 免唤醒 JS，统一拦截 sp）
-response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(type == \"object\" and (.tip | type) == \"object\" and .tip.task_tag == \"common_content_general\")) else . end")
+# 新版搜索联想词去广（原生 jq 精准黑名单，保留真实地址与通用联想词）
+response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(if (type == \"object\") and ((.tip | type) == \"object\") then ((.tip.task_tag | IN(\"meta_special\",\"ad\",\"exct_query_sug_merge_theme\",\"query_sug_merge_theme\")) or (.tip.service_source == \"meta_special\") or (((.tip.datatype_icon | type) == \"string\") and (.tip.datatype_icon | contains(\"optimus-ads\"))) or (.tip.datatype_spec == \"12\") or (.tip.result_type | IN(\"ad\",\"poi_ad\",\"toplist\"))) | not else true end)) else . end")
 # 搜索页底部结果上方窄横幅（原生删除免唤醒 JS）
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_operation_location(?:[\/?]|$)/i then response.json.delete(["data.coupon", "data.modules.belt", "data.modules.common_float_bar", "data.modules.common_image_banner", "data.modules.coupon_discount_float_bar", "data.modules.coupon_float_bar", "data.modules.discount_coupon", "data.modules.image_cover_bar", "data.modules.mood_coupon_banner", "data.modules.operation_brand", "data.modules.promotion_wrap_card", "data.modules.tips_top_banner"])
 # 酒店/民宿/门票主页推广（原生删除免唤醒 JS）
