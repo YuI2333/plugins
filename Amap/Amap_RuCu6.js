@@ -1,4 +1,4 @@
-// 更新日期：2026-12-14 22:22:00
+// 更新日期：2026-12-14 22:31:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -230,8 +230,6 @@
           }
         }
       }
-    } else if (url.includes("/shield/search/common/coupon/info")) {
-      clearObj(obj, "data");
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
       // 附近页面
       const items = ["head", "search_hot_words", "feed_rec"];
@@ -488,51 +486,6 @@
         }
         // brandAdCard广告卡片 toplist_al人气榜单 高德指南
         filterArr(obj.data.modules.list_data?.data, "content", (i) => !["brandAdCard", "toplist_al"].includes(i?.item_type));
-      }
-    } else if (url.includes("/shield/search_poi/sug")) {
-      if (Array.isArray(obj?.tip_list)) {
-        filterArr(obj, "tip_list", (item) => {
-          const tip = item?.tip;
-          return !(
-            ["12"].includes(tip?.datatype_spec) ||
-            ["ad", "poi_ad", "toplist"].includes(tip?.result_type) ||
-            ["ad", "exct_query_sug_merge_theme", "query_sug_merge_theme", "sp"].includes(tip?.task_tag)
-          );
-        });
-      } else if (Array.isArray(obj?.city_list)) {
-        for (const item of obj.city_list) {
-          filterArr(item, "tip_list", (ii) => {
-            const tip = ii?.tip;
-            return !(
-              ["12"].includes(tip?.datatype_spec) ||
-              ["ad", "poi_ad"].includes(tip?.result_type)
-            );
-          });
-        }
-      }
-    } else if (url.includes("/valueadded/alimama/splash_screen")) {
-      // 开屏广告
-      if (Array.isArray(obj?.data?.ad)) {
-        for (const item of obj.data.ad) {
-          if (item?.set?.setting && item.set.setting.display_time !== 0) {
-            item.set.setting.display_time = 0;
-            modified = true;
-          }
-          if (Array.isArray(item?.creative)) {
-            for (const c of item.creative) {
-              if (c && typeof c === "object") {
-                if (c.start_time !== 3818332800) {
-                  c.start_time = 3818332800; // 2090-12-31 00:00:00
-                  modified = true;
-                }
-                if (c.end_time !== 3818419199) {
-                  c.end_time = 3818419199; // 2090-12-31 23:59:59
-                  modified = true;
-                }
-              }
-            }
-          }
-        }
       }
     }
 
