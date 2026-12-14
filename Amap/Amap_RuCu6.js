@@ -1,4 +1,4 @@
-// 更新日期：2026-12-14 21:47:00
+// 更新日期：2026-12-14 22:22:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -12,44 +12,63 @@
   }
   if (!obj || typeof obj !== "object") return $done({});
 
+  let modified = false;
+
+  const delKey = (target, key) => {
+    if (target && typeof target === "object" && Object.prototype.hasOwnProperty.call(target, key)) {
+      delete target[key];
+      modified = true;
+    }
+  };
+
+  const delKeys = (target, keys) => {
+    if (!target || typeof target !== "object") return;
+    for (const key of keys) {
+      if (Object.prototype.hasOwnProperty.call(target, key)) {
+        delete target[key];
+        modified = true;
+      }
+    }
+  };
+
+  const clearArr = (target, key) => {
+    if (Array.isArray(target?.[key]) && target[key].length > 0) {
+      target[key] = [];
+      modified = true;
+    }
+  };
+
+  const clearObj = (target, key) => {
+    const val = target?.[key];
+    if (val && typeof val === "object" && (Array.isArray(val) || Object.keys(val).length > 0)) {
+      target[key] = {};
+      modified = true;
+    }
+  };
+
+  const filterArr = (target, key, predicate) => {
+    if (!Array.isArray(target?.[key]) || target[key].length === 0) return;
+    const next = target[key].filter(predicate);
+    if (next.length !== target[key].length) {
+      target[key] = next;
+      modified = true;
+    }
+  };
+
   try {
     if (url.includes("/aos/perception/publicTravel/beforeNavi")) {
-      if (obj?.data?.common_data?.bus_plan_bottom_event?.data?.length > 0) {
-        // 公交出行 底部卡路里数值
-        obj.data.common_data.bus_plan_bottom_event.data = [];
-      }
-      if (obj?.data?.common_data?.bus_plan_bottom_tips?.data?.length > 0) {
-        // 公交出行 底部营商推广
-        obj.data.common_data.bus_plan_bottom_tips.data = [];
-      }
-      if (obj?.data?.common_data?.bus_plan_segment_event?.data?.length > 0) {
-        // 公交出行 中转站 卡路里数值
-        obj.data.common_data.bus_plan_segment_event.data = [];
-      }
-      if (obj?.data?.front_end?.assistant?.length > 0) {
-        // 导航选择路线页面 左上角动图
-        obj.data.front_end.assistant = [];
-      }
+      clearArr(obj?.data?.common_data?.bus_plan_bottom_event, "data"); // 公交出行 底部卡路里数值
+      clearArr(obj?.data?.common_data?.bus_plan_bottom_tips, "data"); // 公交出行 底部营商推广
+      clearArr(obj?.data?.common_data?.bus_plan_segment_event, "data"); // 公交出行 中转站 卡路里数值
+      clearArr(obj?.data?.front_end, "assistant"); // 导航选择路线页面 左上角动图
     } else if (url.includes("/boss/car/order/content_info")) {
       // 打车页面
       const luban = obj?.data?.lubanData;
       if (luban && typeof luban === "object") {
-        if (luban.benefitsCard?.dataList?.length > 0) {
-          // 打车权益
-          luban.benefitsCard.dataList = [];
-        }
-        if (luban.popup?.dataList?.length > 0) {
-          // 优惠弹窗
-          luban.popup.dataList = [];
-        }
-        if (luban.skin?.dataList?.length > 0) {
-          // oss营销皮肤
-          luban.skin.dataList = [];
-        }
-        if ("kingToolBoxBubble" in luban) {
-          // 金刚位气泡提示（来自可莉）
-          delete luban.kingToolBoxBubble;
-        }
+        clearArr(luban.benefitsCard, "dataList"); // 打车权益
+        clearArr(luban.popup, "dataList"); // 优惠弹窗
+        clearArr(luban.skin, "dataList"); // oss营销皮肤
+        delKey(luban, "kingToolBoxBubble"); // 金刚位气泡提示（来自可莉）
         const keepTools = new Set([
           "dache_toolbox_GDIntercity",
           "dache_toolbox_hitch",
@@ -60,187 +79,90 @@
         if (Array.isArray(luban.kingToolSort?.dataList)) {
           // 金刚位排序白名单（来自可莉）
           for (const item of luban.kingToolSort.dataList) {
-            if (Array.isArray(item?.biz?.kingToolIdList)) {
-              item.biz.kingToolIdList = item.biz.kingToolIdList.filter((id) => keepTools.has(id));
-            }
+            filterArr(item?.biz, "kingToolIdList", (id) => keepTools.has(id));
           }
         }
-        if (Array.isArray(luban.kingToolBox?.dataList)) {
-          // 金刚位工具箱白名单（来自可莉）
-          luban.kingToolBox.dataList = luban.kingToolBox.dataList.filter(
-            (item) => item?.biz && keepTools.has(item.biz.id)
-          );
-        }
+        // 金刚位工具箱白名单（来自可莉）
+        filterArr(luban.kingToolBox, "dataList", (item) => Boolean(item?.biz && keepTools.has(item.biz.id)));
       }
-      if (obj?.data?.matrixData?.c3DiversionCard?.dataList?.length > 0) {
-        // 打车订单附近景点推荐列表
-        obj.data.matrixData.c3DiversionCard.dataList = [];
-      }
-      if (obj?.data?.matrixData?.DiversionCard?.dataList?.length > 0) {
-        // 打车订单附近景点推荐列表
-        obj.data.matrixData.DiversionCard.dataList = [];
-      }
+      clearArr(obj?.data?.matrixData?.c3DiversionCard, "dataList"); // 打车订单附近景点推荐列表
+      clearArr(obj?.data?.matrixData?.DiversionCard, "dataList"); // 打车订单附近景点推荐列表
     } else if (url.includes("/boss/order_web/friendly_information")) {
       // 打车页面
-      const items = ["banners", "carouselTips", "integratedBanners", "integratedTips", "skins", "skinAndTips", "tips"];
-      if (obj?.data?.["105"]) {
-        for (const i of items) {
-          delete obj.data["105"][i];
-        }
-      }
+      delKeys(obj?.data?.["105"], [
+        "banners",
+        "carouselTips",
+        "integratedBanners",
+        "integratedTips",
+        "skins",
+        "skinAndTips",
+        "tips"
+      ]);
     } else if (url.includes("/bus/plan/integrate")) {
       // 公交列表
-      if (obj?.data?.banner_lists?.data?.length > 0) {
-        // 公交列表 顶部滚动横图
-        obj.data.banner_lists.data = [];
-      }
-      if (obj?.data?.banner_lists?.tips?.length > 0) {
-        obj.data.banner_lists.tips = [];
-      }
-      if (obj?.data?.mixed_plans?.data?.taxiPlans?.length > 0) {
-        // 公交列表 推广打车出行
-        obj.data.mixed_plans.data.taxiPlans = [];
-      }
-    } else if (url.includes("/c3frontend/af-hotel/page/main")) {
-      // 酒店/民宿 景区门票 火车/飞机
-      if (obj?.data?.modules) {
-        delete obj.data.modules.CouponPortalCard; // 横幅推广
-        delete obj.data.modules.CouponWidget; // 右下角活动悬浮窗
-        delete obj.data.modules.recommended_list; // 高德建议
-        const filterData = obj.data.modules.user_filter_card?.data;
-        if (filterData) {
-          if (filterData.search_button_data?.rightbgText) {
-            delete filterData.search_button_data.rightbgText; // 查询按钮右上角角标
-          }
-          const items = [
-            "banner", // 大横幅
-            "bannerList", // 滚动横幅推广
-            "service_data", // 全网比价 退订便捷 入住保障 资质规则
-            "sug_items_data" // 高德建议
-          ];
-          for (const i of items) {
-            delete filterData[i];
-          }
-        }
-      }
+      clearArr(obj?.data?.banner_lists, "data"); // 顶部滚动横图
+      clearArr(obj?.data?.banner_lists, "tips");
+      clearArr(obj?.data?.mixed_plans?.data, "taxiPlans"); // 推广打车出行
     } else if (url.includes("/c3frontend/af-launch/page/main")) {
       // 步行导航结束推广卡片
-      if (obj?.data?.modules?.C1EndNaviEngine?.data) {
-        obj.data.modules.C1EndNaviEngine.data = {};
-      }
+      clearObj(obj?.data?.modules?.C1EndNaviEngine, "data");
     } else if (url.includes("/c3frontend/af-nearby/nearby")) {
       // 附近页面
-      if (obj?.data?.modules?.banner) {
-        obj.data.modules.banner = {}; // 横版推广图片
-      }
-      if (obj?.data?.modules?.contentPoster) {
-        obj.data.modules.contentPoster = {}; // 写笔记
-      }
+      clearObj(obj?.data?.modules, "banner"); // 横版推广图片
+      clearObj(obj?.data?.modules, "contentPoster"); // 写笔记
     } else if (url.includes("/faas/amap-navigation/card-service-plan-home")) {
-      // 路线规划页
-      if (Array.isArray(obj?.data?.children) && obj.data.children.length > 0) {
-        // 有schema参数的为推广
-        obj.data.children = obj.data.children.filter(
-          (i) => i && !Object.prototype.hasOwnProperty.call(i, "schema")
-        );
-      }
+      // 路线规划页：有 schema 参数的为推广
+      filterArr(obj?.data, "children", (i) => i && !Object.prototype.hasOwnProperty.call(i, "schema"));
     } else if (url.includes("/faas/amap-navigation/main-page")) {
       // 首页底部卡片
-      if (Array.isArray(obj?.data?.cardList) && obj.data.cardList.length > 0) {
-        obj.data.cardList = obj.data.cardList.filter(
-          (i) =>
-            i?.dataKey === "ContinueNavigationCard" || // 继续导航
-            i?.dataKey === "FrequentLocation" || // 常去地点
-            i?.dataKey === "LoginCard" // 登录卡片
-        );
-      }
-      if (Array.isArray(obj?.data?.mapBizList) && obj.data.mapBizList.length > 0) {
-        obj.data.mapBizList = obj.data.mapBizList.filter(
-          (i) => i?.dataKey === "FindCarVirtualCard" // 显示关联车辆位置
-        );
-      }
+      filterArr(
+        obj?.data,
+        "cardList",
+        (i) =>
+          i?.dataKey === "ContinueNavigationCard" || // 继续导航
+          i?.dataKey === "FrequentLocation" || // 常去地点
+          i?.dataKey === "LoginCard" // 登录卡片
+      );
+      filterArr(
+        obj?.data,
+        "mapBizList",
+        (i) => i?.dataKey === "FindCarVirtualCard" // 显示关联车辆位置
+      );
     } else if (url.includes("/opc/tools/list")) {
       // 工具箱列表去红点与推广项（来自可莉）
       if (Array.isArray(obj?.data?.category)) {
         for (const cat of obj.data.category) {
-          if (Array.isArray(cat?.tools)) {
-            cat.tools = cat.tools.filter((tool) => {
-              if (tool && typeof tool === "object") {
-                if (String(tool.id) === "547") return false;
-                delete tool.tips;
-              }
-              return true;
-            });
+          if (!Array.isArray(cat?.tools)) continue;
+          filterArr(cat, "tools", (tool) => !(tool && typeof tool === "object" && String(tool.id) === "547"));
+          for (const tool of cat.tools) {
+            delKey(tool, "tips");
           }
         }
       }
     } else if (url.includes("/perception/drive/routeInfo")) {
       // 导航详情页
-      if (Array.isArray(obj?.data?.tbt?.event) && obj.data.tbt.event.length > 0) {
-        obj.data.tbt.event = obj.data.tbt.event.filter((i) => !/ads-\d+/.test(i?.dynamic_id_s));
-      }
-      if (obj?.data?.front_end) {
-        delete obj.data.front_end.assistant; // 助手皮肤
-        if (Array.isArray(obj.data.front_end.guide_tips) && obj.data.front_end.guide_tips.length > 0) {
-          // 音乐底栏
-          obj.data.front_end.guide_tips = obj.data.front_end.guide_tips.filter((i) => i?.biz_type !== "music");
-        }
-        if (Array.isArray(obj.data.front_end.download) && obj.data.front_end.download.length > 0) {
-          // 导航插播语音广告
-          obj.data.front_end.download = obj.data.front_end.download.filter((i) => !/ads-\d+/.test(i?.dynamic_id_s));
-        }
-      }
+      filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s));
+      delKey(obj?.data?.front_end, "assistant"); // 助手皮肤
+      filterArr(obj?.data?.front_end, "guide_tips", (i) => i?.biz_type !== "music"); // 音乐底栏
+      filterArr(obj?.data?.front_end, "download", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
     } else if (url.includes("/perception/drive/routePlan")) {
       // 路线规划页
-      const items = [
+      delKeys(obj?.data?.front_end, [
         "assistant", // 左上角悬浮动图
         "global_guide_data",
         "route_search",
         "start_button_tips" // 开始导航 悬浮提示 全国车道级
-      ];
-      if (obj?.data?.front_end) {
-        for (const i of items) {
-          delete obj.data.front_end[i];
-        }
-      }
-      if (Array.isArray(obj?.data?.tbt?.event) && obj.data.tbt.event.length > 0) {
-        // 导航插播语音广告
-        obj.data.tbt.event = obj.data.tbt.event.filter((i) => !/ads-\d+/.test(i?.dynamic_id_s));
-      }
-      if (Array.isArray(obj?.data?.front_end?.download) && obj.data.front_end.download.length > 0) {
-        // 导航插播语音广告
-        obj.data.front_end.download = obj.data.front_end.download.filter((i) => !/ads-\d+/.test(i?.dynamic_id_s));
-      }
-    } else if (url.includes("/promotion-web/resource")) {
-      // 打车页面
-      const items = [
-        "alpha", // 出行优惠套餐
-        "banner",
-        "bravo", // 第三方推广 喜马拉雅月卡
-        "bubble",
-        "charlie", // 横版推广 单单立减 领专属优惠 体验问卷
-        "icon",
-        "other",
-        "popup",
-        "push", // 顶部通知 发单立享优惠
-        "tips"
-      ];
-      if (obj?.data) {
-        for (const i of items) {
-          delete obj.data[i];
-        }
-      }
+      ]);
+      filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
+      filterArr(obj?.data?.front_end, "download", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
     } else if (url.includes("/shield/dsp/profile/index/nodefaasv3")) {
       // 我的页面
-      if (obj?.data) {
-        delete obj.data.tipData;
-        // delete obj.data.footPrintV2; // 足迹
-        delete obj.data.memberInfo; // 成就勋章 lv1见习达人
-        delete obj.data.topMixedCard; // 顶部足迹、贡献卡片
-        if (Array.isArray(obj.data.cardList) && obj.data.cardList.length > 0) {
-          obj.data.cardList = obj.data.cardList.filter((i) => i?.dataKey === "MyOrderCard");
-        }
-      }
+      delKeys(obj?.data, [
+        "tipData",
+        "memberInfo", // 成就勋章
+        "topMixedCard" // 顶部足迹、贡献卡片
+      ]);
+      filterArr(obj?.data, "cardList", (i) => i?.dataKey === "MyOrderCard");
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
       // 整体图层
       const items = [
@@ -299,23 +221,21 @@
         "tips_bar_black_list",
         "vip"
       ];
-      if (obj?.data) {
+      if (obj?.data && typeof obj.data === "object") {
         for (const i of items) {
-          if (obj.data[i]) {
+          const cur = obj.data[i];
+          if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
             obj.data[i] = { status: 1, version: "", value: "" };
+            modified = true;
           }
         }
       }
     } else if (url.includes("/shield/search/common/coupon/info")) {
-      if (obj?.data) {
-        obj.data = {};
-      }
+      clearObj(obj, "data");
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
       // 附近页面
       const items = ["head", "search_hot_words", "feed_rec"];
-      if (Array.isArray(obj?.data?.modules) && obj.data.modules.length > 0) {
-        obj.data.modules = obj.data.modules.filter((i) => items.includes(i));
-      }
+      filterArr(obj?.data, "modules", (i) => items.includes(i));
     } else if (url.includes("/shield/search/poi/detail")) {
       // 搜索结果 模块详情（保留 commonGoodsShelf 恢复团购）
       const items = [
@@ -528,78 +448,50 @@
         "waterFallFeedTitle", // 更多人气好去处
         "yellowPageAdRecommendModule" // 淘宝商品推荐
       ];
-      if (obj?.data?.modules) {
-        if (obj.data.modules.combineReviews?.data?.write_comment) {
-          // 写评论赢奖励
-          delete obj.data.modules.combineReviews.data.write_comment;
-        }
-        for (const i of items) {
-          delete obj.data.modules[i];
-        }
-      }
+      delKey(obj?.data?.modules?.combineReviews?.data, "write_comment"); // 写评论赢奖励
+      delKeys(obj?.data?.modules, items);
     } else if (url.includes("/shield/search_bff/hotword")) {
       // 搜索框 热榜logo
-      if (obj?.data?.headerHotWord?.length > 0) {
-        obj.data.headerHotWord = [];
-      }
+      clearArr(obj?.data, "headerHotWord");
     } else if (url.includes("/shield/search_poi/search/sp") || url.includes("/shield/search_poi/mps")) {
       if (obj?.data?.list_data) {
         const list = obj.data.list_data.content?.[0];
         if (list) {
-          // 详情页 底部 房产推广
-          if (list.hookInfo?.data) {
-            delete list.hookInfo.data.header;
-            delete list.hookInfo.data.house_info;
-          }
-          // 详情页 底部 订酒店
-          if (list.map_bottom_bar?.hotel) delete list.map_bottom_bar.hotel;
-          if (list.poi?.item_info?.tips_bottombar_button?.hotel) {
-            delete list.poi.item_info.tips_bottombar_button.hotel;
-          }
-          delete list.tips_operation_info;
-          if (list.bottom?.bottombar_button?.hotel) delete list.bottom.bottombar_button.hotel;
-          // 搜索页 顶部卡片
+          delKeys(list.hookInfo?.data, ["header", "house_info"]); // 详情页底部房产推广
+          delKey(list.map_bottom_bar, "hotel"); // 详情页底部订酒店
+          delKey(list.poi?.item_info?.tips_bottombar_button, "hotel");
+          delKey(list, "tips_operation_info");
+          delKey(list.bottom?.bottombar_button, "hotel");
           if (
             (list.card?.card_id === "SearchCardBrand" && list.item_type === "brandAdCard") ||
             (list.card?.card_id === "NearbyGroupBuy" && list.item_type === "toplist") ||
             (list.card?.card_id === "ImageBanner" && list.item_type === "ImageBanner")
           ) {
-            delete list.card;
+            delKey(list, "card"); // 搜索页顶部卡片
           }
         }
       } else if (obj?.data?.district?.poi_list) {
         // 搜索列表详情页
         const poi = obj.data.district.poi_list?.[0];
-        if (poi) {
-          delete poi.transportation; // 订票横幅
-          delete poi.feed_rec_tab; // 景点门票 酒店特惠 特色美食 休闲玩乐
-        }
+        delKeys(poi, [
+          "transportation", // 订票横幅
+          "feed_rec_tab" // 景点门票 酒店特惠 特色美食 休闲玩乐
+        ]);
       } else if (obj?.data?.modules) {
         const list = obj.data.modules.not_parse_result?.data?.list_data?.content?.[0];
         if (list) {
-          // 详情页 底部 房产推广
-          if (list.hookInfo?.data) {
-            delete list.hookInfo.data.header;
-            delete list.hookInfo.data.house_info;
-          }
-          // 详情页 底部 订酒店
-          if (list.map_bottom_bar?.hotel) delete list.map_bottom_bar.hotel;
-          if (list.poi?.item_info?.tips_bottombar_button?.hotel) {
-            delete list.poi.item_info.tips_bottombar_button.hotel;
-          }
-          // 左上角动图推广
-          delete list.tips_operation_info;
-          if (list.bottom?.bottombar_button?.hotel) delete list.bottom.bottombar_button.hotel;
+          delKeys(list.hookInfo?.data, ["header", "house_info"]); // 详情页底部房产推广
+          delKey(list.map_bottom_bar, "hotel"); // 详情页底部订酒店
+          delKey(list.poi?.item_info?.tips_bottombar_button, "hotel");
+          delKey(list, "tips_operation_info"); // 左上角动图推广
+          delKey(list.bottom?.bottombar_button, "hotel");
         }
-        const listData = obj.data.modules.list_data?.data;
-        if (Array.isArray(listData?.content) && listData.content.length > 0) {
-          // brandAdCard广告卡片 toplist_al人气榜单 高德指南
-          listData.content = listData.content.filter((i) => !["brandAdCard", "toplist_al"].includes(i?.item_type));
-        }
+        // brandAdCard广告卡片 toplist_al人气榜单 高德指南
+        filterArr(obj.data.modules.list_data?.data, "content", (i) => !["brandAdCard", "toplist_al"].includes(i?.item_type));
       }
     } else if (url.includes("/shield/search_poi/sug")) {
-      if (Array.isArray(obj?.tip_list) && obj.tip_list.length > 0) {
-        obj.tip_list = obj.tip_list.filter((item) => {
+      if (Array.isArray(obj?.tip_list)) {
+        filterArr(obj, "tip_list", (item) => {
           const tip = item?.tip;
           return !(
             ["12"].includes(tip?.datatype_spec) ||
@@ -607,52 +499,36 @@
             ["ad", "exct_query_sug_merge_theme", "query_sug_merge_theme", "sp"].includes(tip?.task_tag)
           );
         });
-      } else if (Array.isArray(obj?.city_list) && obj.city_list.length > 0) {
+      } else if (Array.isArray(obj?.city_list)) {
         for (const item of obj.city_list) {
-          if (Array.isArray(item?.tip_list) && item.tip_list.length > 0) {
-            item.tip_list = item.tip_list.filter((ii) => {
-              const tip = ii?.tip;
-              return !(
-                ["12"].includes(tip?.datatype_spec) ||
-                ["ad", "poi_ad"].includes(tip?.result_type)
-              );
-            });
-          }
-        }
-      }
-    } else if (url.includes("/shield/search_poi/tips_operation_location")) {
-      // 搜索页面 底部结果上方窄横幅
-      delete obj?.data?.coupon;
-      const items = [
-        "belt",
-        "common_float_bar",
-        "common_image_banner",
-        "coupon_discount_float_bar",
-        "coupon_float_bar",
-        "discount_coupon",
-        "image_cover_bar",
-        "mood_coupon_banner",
-        "operation_brand",
-        "promotion_wrap_card",
-        "tips_top_banner"
-      ];
-      if (obj?.data?.modules) {
-        for (const i of items) {
-          delete obj.data.modules[i];
+          filterArr(item, "tip_list", (ii) => {
+            const tip = ii?.tip;
+            return !(
+              ["12"].includes(tip?.datatype_spec) ||
+              ["ad", "poi_ad"].includes(tip?.result_type)
+            );
+          });
         }
       }
     } else if (url.includes("/valueadded/alimama/splash_screen")) {
       // 开屏广告
       if (Array.isArray(obj?.data?.ad)) {
         for (const item of obj.data.ad) {
-          if (item?.set?.setting) {
+          if (item?.set?.setting && item.set.setting.display_time !== 0) {
             item.set.setting.display_time = 0;
+            modified = true;
           }
           if (Array.isArray(item?.creative)) {
             for (const c of item.creative) {
               if (c && typeof c === "object") {
-                c.start_time = 3818332800; // 2090-12-31 00:00:00
-                c.end_time = 3818419199; // 2090-12-31 23:59:59
+                if (c.start_time !== 3818332800) {
+                  c.start_time = 3818332800; // 2090-12-31 00:00:00
+                  modified = true;
+                }
+                if (c.end_time !== 3818419199) {
+                  c.end_time = 3818419199; // 2090-12-31 23:59:59
+                  modified = true;
+                }
               }
             }
           }
@@ -660,6 +536,7 @@
       }
     }
 
+    if (!modified) return $done({});
     return $done({ body: JSON.stringify(obj) });
   } catch (e) {
     console.log(`高德RuCu6脚本异常：${e}`);
