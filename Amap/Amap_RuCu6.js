@@ -1,4 +1,4 @@
-// 更新日期：2026-12-14 22:31:00
+// 更新日期：2026-12-14 22:46:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -52,6 +52,26 @@
     if (next.length !== target[key].length) {
       target[key] = next;
       modified = true;
+    }
+  };
+
+  const cleanPoiItems = (content, cleanTopCard) => {
+    if (!Array.isArray(content)) return;
+    for (const list of content) {
+      if (!list || typeof list !== "object") continue;
+      delKeys(list.hookInfo?.data, ["header", "house_info"]); // 详情页底部房产推广
+      delKey(list.map_bottom_bar, "hotel"); // 详情页底部订酒店
+      delKey(list.poi?.item_info?.tips_bottombar_button, "hotel");
+      delKey(list, "tips_operation_info"); // 左上角动图推广
+      delKey(list.bottom?.bottombar_button, "hotel");
+      if (
+        cleanTopCard &&
+        ((list.card?.card_id === "SearchCardBrand" && list.item_type === "brandAdCard") ||
+          (list.card?.card_id === "NearbyGroupBuy" && list.item_type === "toplist") ||
+          (list.card?.card_id === "ImageBanner" && list.item_type === "ImageBanner"))
+      ) {
+        delKey(list, "card"); // 搜索页顶部卡片
+      }
     }
   };
 
@@ -155,14 +175,6 @@
       ]);
       filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
       filterArr(obj?.data?.front_end, "download", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
-    } else if (url.includes("/shield/dsp/profile/index/nodefaasv3")) {
-      // 我的页面
-      delKeys(obj?.data, [
-        "tipData",
-        "memberInfo", // 成就勋章
-        "topMixedCard" // 顶部足迹、贡献卡片
-      ]);
-      filterArr(obj?.data, "cardList", (i) => i?.dataKey === "MyOrderCard");
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
       // 整体图层
       const items = [
@@ -452,38 +464,20 @@
       // 搜索框 热榜logo
       clearArr(obj?.data, "headerHotWord");
     } else if (url.includes("/shield/search_poi/search/sp") || url.includes("/shield/search_poi/mps")) {
-      if (obj?.data?.list_data) {
-        const list = obj.data.list_data.content?.[0];
-        if (list) {
-          delKeys(list.hookInfo?.data, ["header", "house_info"]); // 详情页底部房产推广
-          delKey(list.map_bottom_bar, "hotel"); // 详情页底部订酒店
-          delKey(list.poi?.item_info?.tips_bottombar_button, "hotel");
-          delKey(list, "tips_operation_info");
-          delKey(list.bottom?.bottombar_button, "hotel");
-          if (
-            (list.card?.card_id === "SearchCardBrand" && list.item_type === "brandAdCard") ||
-            (list.card?.card_id === "NearbyGroupBuy" && list.item_type === "toplist") ||
-            (list.card?.card_id === "ImageBanner" && list.item_type === "ImageBanner")
-          ) {
-            delKey(list, "card"); // 搜索页顶部卡片
-          }
-        }
-      } else if (obj?.data?.district?.poi_list) {
+      if (Array.isArray(obj?.data?.list_data?.content)) {
+        cleanPoiItems(obj.data.list_data.content, true);
+      }
+      if (Array.isArray(obj?.data?.district?.poi_list)) {
         // 搜索列表详情页
-        const poi = obj.data.district.poi_list?.[0];
-        delKeys(poi, [
-          "transportation", // 订票横幅
-          "feed_rec_tab" // 景点门票 酒店特惠 特色美食 休闲玩乐
-        ]);
-      } else if (obj?.data?.modules) {
-        const list = obj.data.modules.not_parse_result?.data?.list_data?.content?.[0];
-        if (list) {
-          delKeys(list.hookInfo?.data, ["header", "house_info"]); // 详情页底部房产推广
-          delKey(list.map_bottom_bar, "hotel"); // 详情页底部订酒店
-          delKey(list.poi?.item_info?.tips_bottombar_button, "hotel");
-          delKey(list, "tips_operation_info"); // 左上角动图推广
-          delKey(list.bottom?.bottombar_button, "hotel");
+        for (const poi of obj.data.district.poi_list) {
+          delKeys(poi, [
+            "transportation", // 订票横幅
+            "feed_rec_tab" // 景点门票 酒店特惠 特色美食 休闲玩乐
+          ]);
         }
+      }
+      if (obj?.data?.modules) {
+        cleanPoiItems(obj.data.modules.not_parse_result?.data?.list_data?.content, false);
         // brandAdCard广告卡片 toplist_al人气榜单 高德指南
         filterArr(obj.data.modules.list_data?.data, "content", (i) => !["brandAdCard", "toplist_al"].includes(i?.item_type));
       }
