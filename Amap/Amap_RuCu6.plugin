@@ -1,5 +1,5 @@
 #!name=高德地图
-#!desc=自用，合并自RuCu6和可莉并做如下修改：1、首页AI推荐改用独立白名单脚本保留常去地点与主页备注；2、地点页恢复团购；3、精简MitM域名、高频联想与低开销项迁回原生Rewrite并移除外部jq文件依赖
+#!desc=自用，合并自RuCu6和可莉并做如下修改：1、首页AI推荐改用独立白名单脚本保留常去地点与主页备注；2、地点页恢复团购、我的页沿用可莉布局；3、精简MitM域名、高频联想与低开销项迁回原生Rewrite并移除外部jq文件依赖
 #!openUrl=https://apps.apple.com/app/id461703208
 #!author=RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -7,75 +7,79 @@
 #!system_version=
 #!loon_version=3.5.1(983)
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-14 22:31:00
+#!date=2026-12-14 22:46:00
 
 [Rewrite]
 # 开屏广告
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen(?:\?|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen(?:[/?]|$)/i then reject_dict(200)
 
 # 导航详情页 - 路线规划、地点详情页、搜索详情页、导航结束页
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search\/new_hotword(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/card-service-(?:car-end|route-plan)(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_adv(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/oss\.amap\.com\/ws\/banner\/lists\/?(?:\?|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search\/new_hotword(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/card-service-(?:car-end|route-plan)(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_adv(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/oss\.amap\.com\/ws\/banner\/lists(?:[/?]|$)/i then reject_dict(200)
 # 附近好店榜单卡片（来自可莉）
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/info_bff\/rankingCard(?:\?|$)/i then reject_dict(200)
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured(?:\?|$)/i then response.json.delete(["data.commonMaterial", "data.tipsOperationLocation", "data.resourcePlacement"])
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/homepage(?:\?|$)/i then response.json.delete("history_tags")
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/info_bff\/rankingCard(?:[/?]|$)/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured(?:[/?]|$)/i then response.json.delete(["data.commonMaterial", "data.tipsOperationLocation", "data.resourcePlacement"])
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/homepage(?:[/?]|$)/i then response.json.delete("history_tags")
 # 通用领券信息（原生 jq 免唤醒 JS）
-response if ${url} ~= /^https:\/\/(?:info|m5)\.amap\.com\/ws\/shield\/search\/common\/coupon\/info(?:\?|$)/i then response.json.jq("if (type == \"object\") and (.data != null) then .data = {} else . end")
+response if ${url} ~= /^https:\/\/(?:info|m5)\.amap\.com\/ws\/shield\/search\/common\/coupon\/info(?:[/?]|$)/i then response.json.jq("if (type == \"object\") and (.data != null) then .data = {} else . end")
 # 旧版搜索联想词去广（原生 jq 免唤醒 JS）
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/sug(?:\?|$)/i then response.json.jq("if type == \"object\" then if (.tip_list | type) == \"array\" then .tip_list |= map(select(if (type == \"object\") and ((.tip | type) == \"object\") then ((.tip.datatype_spec == \"12\") or (.tip.result_type | IN(\"ad\",\"poi_ad\",\"toplist\")) or (.tip.task_tag | IN(\"ad\",\"exct_query_sug_merge_theme\",\"query_sug_merge_theme\",\"sp\"))) | not else true end)) elif (.city_list | type) == \"array\" then .city_list |= map(if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(if (type == \"object\") and ((.tip | type) == \"object\") then ((.tip.datatype_spec == \"12\") or (.tip.result_type | IN(\"ad\",\"poi_ad\"))) | not else true end)) else . end) else . end else . end")
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/sug(?:[/?]|$)/i then response.json.jq("if type == \"object\" then (if (.tip_list | type) == \"array\" then .tip_list |= map(select(if (type == \"object\") and ((.tip | type) == \"object\") then ((.tip.datatype_spec == \"12\") or (.tip.result_type | IN(\"ad\",\"poi_ad\",\"toplist\")) or (.tip.task_tag | IN(\"ad\",\"exct_query_sug_merge_theme\",\"query_sug_merge_theme\",\"sp\"))) | not else true end)) else . end) | (if (.city_list | type) == \"array\" then .city_list |= map(if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(if (type == \"object\") and ((.tip | type) == \"object\") then ((.tip.datatype_spec == \"12\") or (.tip.result_type | IN(\"ad\",\"poi_ad\"))) | not else true end)) else . end) else . end) else . end")
 # 新版搜索联想词去广（来自可莉，原生 jq 免唤醒 JS）
-response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug(?:\?|$)/i then response.json.jq("if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(type == \"object\" and (.tip | type) == \"object\" and (.tip.task_tag == \"common_content_general\" or .tip.task_tag == \"sp\"))) else . end")
+response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug(?:[/?]|$)/i then response.json.jq("if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(type == \"object\" and (.tip | type) == \"object\" and (.tip.task_tag == \"common_content_general\" or .tip.task_tag == \"sp\"))) else . end")
 # 搜索页底部结果上方窄横幅（原生删除免唤醒 JS）
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_operation_location(?:\?|$)/i then response.json.delete(["data.coupon", "data.modules.belt", "data.modules.common_float_bar", "data.modules.common_image_banner", "data.modules.coupon_discount_float_bar", "data.modules.coupon_float_bar", "data.modules.discount_coupon", "data.modules.image_cover_bar", "data.modules.mood_coupon_banner", "data.modules.operation_brand", "data.modules.promotion_wrap_card", "data.modules.tips_top_banner"])
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_operation_location(?:[/?]|$)/i then response.json.delete(["data.coupon", "data.modules.belt", "data.modules.common_float_bar", "data.modules.common_image_banner", "data.modules.coupon_discount_float_bar", "data.modules.coupon_float_bar", "data.modules.discount_coupon", "data.modules.image_cover_bar", "data.modules.mood_coupon_banner", "data.modules.operation_brand", "data.modules.promotion_wrap_card", "data.modules.tips_top_banner"])
 # 酒店/民宿/门票主页推广（原生删除免唤醒 JS）
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-hotel\/page\/main(?:\?|$)/i then response.json.delete(["data.modules.CouponPortalCard", "data.modules.CouponWidget", "data.modules.recommended_list", "data.modules.user_filter_card.data.search_button_data.rightbgText", "data.modules.user_filter_card.data.banner", "data.modules.user_filter_card.data.bannerList", "data.modules.user_filter_card.data.service_data", "data.modules.user_filter_card.data.sug_items_data"])
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-hotel\/page\/main(?:[/?]|$)/i then response.json.delete(["data.modules.CouponPortalCard", "data.modules.CouponWidget", "data.modules.recommended_list", "data.modules.user_filter_card.data.search_button_data.rightbgText", "data.modules.user_filter_card.data.banner", "data.modules.user_filter_card.data.bannerList", "data.modules.user_filter_card.data.service_data", "data.modules.user_filter_card.data.sug_items_data"])
 # 附近推荐页运营活动（来自可莉）
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/smartui\/near_recommend(?:\?|$)/i then response.json.delete("data.operation_activity")
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/smartui\/near_recommend(?:[/?]|$)/i then response.json.delete("data.operation_activity")
 
-# 首页 - 推广卡片、红点角标、右上角动图、搜索框热词、左下角天气、消息横幅
+# 首页 - 推广卡片、红点角标、右上角动图、搜索框热词、左下角天气、消息横幅、定位标识路线建议
 # 拦截其余 AI 推荐接口，放行 home_qs 交由 Amap.js 白名单过滤
 request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?!home_qs(?:[/?]|$))/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/main\/page\/product\/list(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:main-page-assets|main-page-location|ridewalk-end-fc|usr-profile-fc\/homeV2)(?:\?|$)/i then reject_dict(200)
+# 首页地图定位标识路线建议
+request if ${url} ~= /^https:\/\/render\.amap\.com\/ws\/render\/api\/data(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/main\/page\/product\/list(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:main-page-assets|main-page-location|ridewalk-end-fc|usr-profile-fc\/homeV2)(?:[/?]|$)/i then reject_dict(200)
 # 首页地图图层推广（来自可莉）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/(?:mapapi\/hint_text\/offline_data|message\/notice\/list)(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:\?|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/(?:mapapi\/hint_text\/offline_data|message\/notice\/list)(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[/?]|$)/i then reject_dict(200)
+
+# 我的页面（来自可莉，原生 jq 免唤醒 JS）
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:[/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.tipData, .wallet) | if (.cardList | type) == \"array\" then .cardList |= map(select(type == \"object\" and (.dataKey == \"MineNewFootprintCard\" or .dataKey == \"MineNewBEntranceCardV4\")) | if .dataKey == \"MineNewBEntranceCardV4\" and (.content | type) == \"object\" then .content |= ((if (.entranceList_1 | type) == \"array\" then .entranceList_1 |= map(select(type == \"object\" and (.id == 7 or .id == 8 or .id == 10 or .id == 17))) else . end) | (if (.entranceList_2 | type) == \"array\" then .entranceList_2 |= map(select(type == \"object\" and (.id == 32 or .id == 4 or .id == 9 or .id == 16 or .id == 14))) else . end)) else . end) else . end) else . end")
 
 # 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-comment\/contentNearbyCard(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization)(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/resource\/driving)(?:\?|$)/i then reject_dict(200)
-response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips(?:\?|$)/i then response.json.delete("data.carTips.data.popupInfo")
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-comment\/contentNearbyCard(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization)(?:[/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/resource\/driving)(?:[/?]|$)/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips(?:[/?]|$)/i then response.json.delete("data.carTips.data.popupInfo")
 # 打车页红点角标、天气图标与横幅推广（原生删除免唤醒 JS）
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource(?:\/home)?(?:\?|$)/i then response.json.delete(["data.alpha", "data.banner", "data.bravo", "data.bubble", "data.charlie", "data.icon", "data.other", "data.popup", "data.push", "data.tips"])
 # 顺风车乘客页顶部横幅（来自可莉）
-response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/content_info(?:\?|$)/i then response.json.delete("data.lubanData.banner")
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/content_info(?:[/?]|$)/i then response.json.delete("data.lubanData.banner")
 
 [Script]
 # 首页 AI 推荐白名单过滤（保留常去地点与主页备注）
-response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.js") with tag="高德AI推荐过滤", requires_body=true
+response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.js") with tag="高德AI推荐过滤", requires_body=true
 
 # RuCu6 底座脚本（已恢复团购，合入工具箱与打车金刚位精简）
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划、导航结束页推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/(?:af-launch\/page\/main|af-nearby\/nearby)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除步行导航结束与附近页推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/perception\/drive\/(?:routeInfo|routePlan)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_bff\/hotword(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除搜索栏推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/(?:mps|search\/sp)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除搜索详情页推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划、导航结束页推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/(?:af-launch\/page\/main|af-nearby\/nearby)(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除步行导航结束与附近页推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/perception\/drive\/(?:routeInfo|routePlan)(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_bff\/hotword(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除搜索栏推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/(?:mps|search\/sp)(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除搜索详情页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:card-service-plan-home|main-page)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除首页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除首页推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除我的页面推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search\/nearbyrec_smart(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除附近页推广", requires_body=true
-response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:car\/order\/content_info|order_web\/friendly_information)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除打车页推广卡片、弹窗", requires_body=true
-response if ${url} ~= /^https:\/\/(?:info|m5)\.amap\.com\/ws\/shield\/search\/poi\/detail(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除地点详情页推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search\/nearbyrec_smart(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除附近页推广", requires_body=true
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:car\/order\/content_info|order_web\/friendly_information)(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除打车页推广卡片、弹窗", requires_body=true
+response if ${url} ~= /^https:\/\/(?:info|m5)\.amap\.com\/ws\/shield\/search\/poi\/detail(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除地点详情页推广", requires_body=true
 # 工具箱列表去红点与推广项（来自可莉）
-response if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/opc\/tools\/list(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除工具箱红点与推广", requires_body=true
+response if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/opc\/tools\/list(?:[/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除工具箱红点与推广", requires_body=true
 
 [MitM]
-hostname = m5.amap.com, m5-zb.amap.com, ai.amap.com, info.amap.com, sns.amap.com, oss.amap.com
+hostname = m5.amap.com, m5-zb.amap.com, ai.amap.com, info.amap.com, sns.amap.com, oss.amap.com, render.amap.com
