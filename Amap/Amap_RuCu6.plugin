@@ -1,5 +1,5 @@
 #!name=高德地图
-#!desc=自用，合并自RuCu6和可莉并做如下修改：1、首页AI推荐改用独立白名单脚本保留常去地点与主页备注；2、地点页恢复团购；3、精简MitM域名、纯删除项迁回原生Rewrite并移除jq依赖
+#!desc=自用，合并自RuCu6和可莉并做如下修改：1、首页AI推荐改用独立白名单脚本保留常去地点与主页备注；2、地点页恢复团购；3、精简MitM域名、低开销项迁回原生Rewrite并移除外部jq文件依赖
 #!openUrl=https://apps.apple.com/app/id461703208
 #!author=RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(983)
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-14 22:19:00
+#!date=2026-12-14 22:22:00
 
 [Rewrite]
 # 导航详情页 - 路线规划、地点详情页、搜索详情页、导航结束页
@@ -19,6 +19,8 @@ request if ${url} ~= /^https:\/\/oss\.amap\.com\/ws\/banner\/lists\/?(?:\?|$)/i 
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/info_bff\/rankingCard(?:\?|$)/i then reject_dict(200)
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured(?:\?|$)/i then response.json.delete(["data.commonMaterial", "data.tipsOperationLocation", "data.resourcePlacement"])
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/homepage(?:\?|$)/i then response.json.delete("history_tags")
+# 新版搜索联想词去广（来自可莉，原生 jq 免唤醒 JS）
+response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug(?:\?|$)/i then response.json.jq("if (type == \"object\") and ((.tip_list | type) == \"array\") then .tip_list |= map(select(type == \"object\" and (.tip | type) == \"object\" and (.tip.task_tag == \"common_content_general\" or .tip.task_tag == \"sp\"))) else . end")
 # 搜索页底部结果上方窄横幅（自脚本迁回原生）
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_operation_location(?:\?|$)/i then response.json.delete(["data.coupon", "data.modules.belt", "data.modules.common_float_bar", "data.modules.common_image_banner", "data.modules.coupon_discount_float_bar", "data.modules.coupon_float_bar", "data.modules.discount_coupon", "data.modules.image_cover_bar", "data.modules.mood_coupon_banner", "data.modules.operation_brand", "data.modules.promotion_wrap_card", "data.modules.tips_top_banner"])
 # 酒店/民宿/门票主页推广（自脚本迁回原生）
@@ -52,15 +54,13 @@ response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/
 # 首页 AI 推荐白名单过滤（保留常去地点与主页备注）
 response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.js") with tag="高德AI推荐过滤", requires_body=true
 
-# RuCu6 底座脚本（已恢复团购，合入工具箱、新版联想词与打车金刚位精简）
+# RuCu6 底座脚本（已恢复团购，合入工具箱与打车金刚位精简）
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划、导航结束页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/(?:af-launch\/page\/main|af-nearby\/nearby)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除步行导航结束与附近页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/perception\/drive\/(?:routeInfo|routePlan)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除路线规划推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_bff\/hotword(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除搜索栏推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/(?:mps|search\/sp|sug)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除搜索详情页推广", requires_body=true
-# 新版搜索联想词去广（来自可莉）
-response if ${url} ~= /^https:\/\/info\.amap\.com\/ws\/shield\/search_business\/process\/middleLayer\/sug(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除新版搜索联想广告", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:card-service-plan-home|main-page)(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除首页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除首页推广", requires_body=true
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:\?|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="移除我的页面推广", requires_body=true
