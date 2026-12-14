@@ -1,5 +1,5 @@
 #!name=高德地图
-#!desc=自用，合并自RuCu6和可莉并做如下修改：1、首页AI推荐改用独立白名单脚本保留常去地点与主页备注；2、地点页恢复团购、我的页沿用可莉布局；3、精简MitM域名、高频联想与低开销项迁回原生Rewrite并移除外部jq文件依赖
+#!desc=自用，合并自RuCu6和可莉并做如下修改：1、首页恢复常用地点的备注；2、地点页恢复团购；
 #!openUrl=https://apps.apple.com/app/id461703208
 #!author=RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
