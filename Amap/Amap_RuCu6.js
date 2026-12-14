@@ -1,4 +1,4 @@
-// 更新日期：2026-12-14 22:46:00
+// 更新日期：2026-12-14 22:53:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -185,7 +185,7 @@
         "amapCoin",
         "favorites_info", // 收藏夹顶部横图推广
         "feedback_banner", // 店主专属通道
-        "footprint", // 足迹
+        // "footprint", // 足迹（保留以配合我的页面足迹卡片）
         "his_input_tip",
         "home_business_position_config", // 首页右上角动图
         "hotel_activity",
