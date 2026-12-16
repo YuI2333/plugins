@@ -1,5 +1,5 @@
 /*
- * 山姆上新页面：探索新品默认改为「上新日历」排序 (sortType = 2)
+ * 已弃用。山姆上新页面：探索新品默认改为「上新日历」排序 (sortType = 2)
  */
 if ($request && $request.body) {
   try {
