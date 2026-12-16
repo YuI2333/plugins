@@ -1,9 +1,10 @@
+# 更新日期：2026-12-16 21:05:00
 #!name=山姆
 #!desc=拦截各种无用模块和弹窗
 
 [Rewrite]
 # 我的页面调研弹窗
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/questionnaire\/getPop response-body-replace-regex "isShow":\s*true "isShow":false"
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/questionnaire\/getPop response-body-replace-regex "isShow":\s*true "isShow":false
 # 骑手评价弹窗
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/comment\/commentTouch\/getPerformanceTouchOrder reject-dict
 # 购物车顶部“本订单可获得xx反馈金”提示
@@ -38,6 +39,8 @@
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/appVersionUpdate\/getAppVersionUpdateInfo reject-dict
 # App强制更新机制
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/portal\/beUpdate reject-dict
+# 上新页面探索新品改为上新日历排序
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewCalendarBox request-body-replace-regex "sortType"\s*:\s*[^,}\s]+ "sortType":2
 
 [Script]
 # 支付成功界面推荐商品
@@ -53,7 +56,7 @@ http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(trade\/or
 # 购物车顶部“天气原因订单延迟”和定时达极速达后面的文字提示
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v3\/sams\/trade\/cart\/getUserCart requires-body=1, max-size=3145728, script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_cart_banner.js, tag=购物车文字提示
 # 搜索结果去推荐词1
-http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-portal\/spu\/search script-path= https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search_clean1.js, requires-body=false, tag=搜索结果去推荐词-去除压缩限制
+http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-portal\/spu\/search script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search_clean1.js, requires-body=false, tag=搜索结果去推荐词-去除压缩限制
 # 搜索结果去推荐词2
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-portal\/spu\/search([?].*)?$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search_clean.js, requires-body=true, timeout=10, tag=搜索结果去推荐词
 # 搜索结果去推荐
@@ -76,8 +79,6 @@ http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/set
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/cart\/getTotalGoodsNum$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_number.js, requires-body=true, timeout=10, tag=购物车角标
 # 我的页面续费横幅
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/portal\/AdgroupData\/queryAdgroup$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_adgroup.js, requires-body=true, timeout=10, tag=自动续费横幅
-# 上新页面探索新品改为上新日历排序
-http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewCalendarBox script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_sort.js, requires-body=true, timeout=10, tag=上新日历排序
 # 上新页面顶部滚动横幅
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewBoxBigGood script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_banner.js, requires-body=true, timeout=10, tag=隐藏上新顶部横幅
 # 屏蔽赠送亲友卡弹窗提示
