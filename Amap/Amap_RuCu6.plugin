@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(983)
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-18 23:26:00
+#!date=2026-12-18 23:36:00
 
 [Rewrite]
 # 开屏广告
@@ -49,8 +49,8 @@ request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:[
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/i then reject_dict(200)
 
-# 我的页面与消息中心（原生 jq 免唤醒 JS：保留足迹、极简爱车与 5 项常用入口，去达人等级、年度报告与红点）
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.tipData, .wallet, .totalContributeNum) | (if (.memberInfo | type) == \"object\" then .memberInfo |= (.level_name = \"\" | .need_receive = \"0\") else . end) | (if (.cardList | type) == \"array\" then .cardList |= map(select(type == \"object\" and ((.dataType | IN(\"MineNewFootprintCard\",\"MinePageConfCard\",\"MineCarOwnerCardV2\",\"MineNewBEntranceCardV4\")) or (.dataKey | IN(\"MineNewFootprintCard\",\"MinePageConfCard\",\"MineNewBEntranceCardV4\")))) | if (.dataType == \"MineNewFootprintCard\" or .dataKey == \"MineNewFootprintCard\") and (.content | type) == \"object\" then .content |= (del(.bottom_resource) | if (.card_data | type) == \"object\" then .card_data |= del(.red_point_key) else . end) elif .dataType == \"MineCarOwnerCardV2\" and (.content | type) == \"object\" then .content |= (del(.quickLinks, .tips) | if (.personalizedNav | type) == \"object\" then .personalizedNav |= (del(.recommendCard) | if (.ownedList | type) == \"array\" then .ownedList |= map(if type == \"object\" then del(.bottomTips) else . end) else . end) else . end) elif (.dataType == \"MineNewBEntranceCardV4\" or .dataKey == \"MineNewBEntranceCardV4\") and (.content | type) == \"object\" then .content |= ((if (.entranceList_1 | type) == \"array\" then .entranceList_1 |= map(select(type == \"object\" and (.id | IN(7,8,14,17,34)))) else . end) | (if (.entranceList_2 | type) == \"array\" then .entranceList_2 |= map(select(type == \"object\" and (.id | IN(7,8,14,17,34)))) else . end)) else . end) else . end)) else . end")
+# 我的页面与消息中心（原生 jq 免唤醒 JS：仅保留足迹与 5 项常用入口，去达人等级、年度报告与红点）
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.tipData, .wallet, .totalContributeNum) | (if (.memberInfo | type) == \"object\" then .memberInfo |= (.level_name = \"\" | .need_receive = \"0\") else . end) | (if (.cardList | type) == \"array\" then .cardList |= map(select(type == \"object\" and (.dataType | IN(\"MineNewFootprintCard\",\"MineNewBEntranceCardV4\"))) | if .dataType == \"MineNewFootprintCard\" and (.content | type) == \"object\" then .content |= (del(.bottom_resource) | if (.card_data | type) == \"object\" then .card_data |= del(.red_point_key) else . end) elif .dataType == \"MineNewBEntranceCardV4\" and (.content | type) == \"object\" then .content |= (if (.entranceList_1 | type) == \"array\" then .entranceList_1 |= map(select(type == \"object\" and (.id | IN(7,8,14,17,34)))) else . end) else . end) else . end)) else . end")
 response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/raise_list(?:[\/?]|$)/i then response.json.jq("def on_path($p; $t; f): if (try (getpath($p) | type == $t) catch false) then getpath($p) |= f else . end; on_path([\"data\",\"dataList\"]; \"array\"; map(select(if type == \"object\" then (has(\"categoryId\") or ((.data | type) == \"object\" and .data.id == \"M_100007\")) else false end)))")
 
 # 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片
