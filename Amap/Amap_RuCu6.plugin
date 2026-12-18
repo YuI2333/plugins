@@ -1,5 +1,5 @@
 #!name=高德地图
-#!desc=自用，合并自RuCu6和可莉和树先生，并做如下修改：1、首页恢复常用地点的备注；2、地点页恢复团购；
+#!desc=自用，合并自几位大佬的插件，并做了一些修改。
 #!openUrl=https://apps.apple.com/app/id461703208
 #!author=RuCu6[https://github.com/RuCu6], 可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md], 树先生
 #!tag=去广告
@@ -7,7 +7,7 @@
 #!system_version=
 #!loon_version=3.5.1(983)
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-18 23:17:00
+#!date=2026-12-18 23:26:00
 
 [Rewrite]
 # 开屏广告
