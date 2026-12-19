@@ -1,4 +1,4 @@
-// 更新日期：2026-12-19 23:58:00
+// 更新日期：2026-12-20 00:02:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -85,8 +85,19 @@
         });
         modified = true;
       } else if (isHomeFeed) {
-        // 清空首页底部推荐流（猜你喜欢）
-        obj.data.layers = [];
+        // 保留组件外壳，仅清空推荐流数据，避免触发“加载失败”兜底页
+        for (const layer of obj.data.layers) {
+          if (!Array.isArray(layer?.sections)) continue;
+          for (const section of layer.sections) {
+            if (
+              section?.componentId === "alipay_life_feed_component" &&
+              section?.item &&
+              typeof section.item === "object"
+            ) {
+              section.item.feedData = [];
+            }
+          }
+        }
         modified = true;
       } else if (isCinemaTab) {
         obj.data.layers = obj.data.layers.filter((layer) => {
