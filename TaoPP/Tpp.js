@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 07:45:00
+// 更新日期：2026-12-20 07:56:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -406,6 +406,45 @@
     return true;
   };
 
+  // 9. 首页弹窗、悬浮红包与领券条统一清空
+  const handlePopupOrFloat = (data) => {
+    if (!data || typeof data !== "object") return false;
+
+    let changed = false;
+
+    if ("returnValue" in data) {
+      if (Array.isArray(data.returnValue)) {
+        data.returnValue = [];
+      } else {
+        delete data.returnValue;
+      }
+      changed = true;
+    }
+
+    for (const key of ["layers", "nodes", "popups", "popupList", "list", "result", "items"]) {
+      if (Array.isArray(data[key])) {
+        data[key] = [];
+        changed = true;
+      }
+    }
+
+    if (data.data && typeof data.data === "object") {
+      data.data = Array.isArray(data.data) ? [] : {};
+      changed = true;
+    }
+
+    if (!changed) {
+      for (const key of Object.keys(data)) {
+        if (key !== "returnCode" && key !== "timestamp" && key !== "serverTime") {
+          delete data[key];
+          changed = true;
+        }
+      }
+    }
+
+    return changed;
+  };
+
   try {
     const obj = JSON.parse(body);
     const api = (obj?.api || "").toLowerCase();
@@ -432,16 +471,13 @@
       url.includes("local_mine_service")
     ) {
       modified = handleMineService(obj?.data);
-    } else if (api === "mtop.film.mtopinteractionapi.querytinyredpacketnologin") {
-      if (obj?.data && typeof obj.data === "object") {
-        delete obj.data.returnValue;
-        modified = true;
-      }
-    } else if (api === "mtop.film.mtopcyclediscountapi.getcouponnotify") {
-      if (obj?.data && typeof obj.data === "object") {
-        obj.data.returnValue = [];
-        modified = true;
-      }
+    } else if (
+      api === "mtop.film.life.popup.get" ||
+      api === "mtop.film.mtophomefloatapi.getcouponnotify" ||
+      api === "mtop.film.mtopinteractionapi.querytinyredpacketnologin" ||
+      api === "mtop.film.mtopcyclediscountapi.getcouponnotify"
+    ) {
+      modified = handlePopupOrFloat(obj?.data);
     }
 
     if (modified) {
