@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 07:00:00
+// 更新日期：2026-12-20 07:24:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -8,6 +8,17 @@
 
   const url = $request?.url || "";
 
+  // 电影详情页 H5 注入脚本：兜底隐藏影评左下角“有帮助”按钮（保留右侧点赞与评论对齐）
+  if (/^https?:\/\/m\.taopiaopiao\.com\/movies\/detail\.html(?:\?|$)/i.test(url)) {
+    const injectScript = `<script>(function(){const RE=/^有帮助(?:\\s*\\d+)?$/;const check=(el)=>{if(!el||el.nodeType!==1)return;const text=(el.textContent||"").trim();if(!text||!RE.test(text))return;let target=el;while(target.parentElement&&target.parentElement!==document.body){const p=target.parentElement;if((p.textContent||"").trim()!==text||p.children.length>2)break;const r=p.getBoundingClientRect();if(r.width>150||r.height>44)break;target=p;}if(target.dataset.tppHidden)return;target.dataset.tppHidden="1";target.style.setProperty("visibility","hidden","important");target.style.setProperty("pointer-events","none","important");};const hide=(root)=>{if(!root||root.nodeType!==1)return;check(root);root.querySelectorAll("button,a,div,span").forEach(check);};const run=()=>hide(document.body);const mo=new MutationObserver((mutations)=>{for(const m of mutations){for(const n of m.addedNodes){if(n.nodeType===1)hide(n);}}});const start=()=>{if(document.body){run();mo.observe(document.body,{childList:true,subtree:true});}else{setTimeout(start,50);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start,{once:true});}else{start();}})();</script>`;
+    if (body.includes("</body>")) {
+      $done({ body: body.replace("</body>", `${injectScript}</body>`) });
+      return;
+    }
+    $done({});
+    return;
+  }
+
   const HOME_KEEP_IDS = new Set([
     "alipay_life_search_component",                   // 顶部搜索栏
     "alipay_life_ball_component",                     // 功能图标区
@@ -15,11 +26,19 @@
     "alipay_life_now_film_component_with_buy_button", // 热映影片
     "alipay_life_preview_video",                      // 新热预告
     "alipay_life_soon_film_component",                // 即将上映
-    "alipay_life_show_rank_component"                 // 新片想看榜
+    "alipay_life_show_rank_component",                // 新片想看榜
+    "local_life_home_must_see_performance"            // 必看演出
   ]);
 
   const CINEMA_KEEP_IDS = new Set([
     "alipay_life_cinema_list" // 影院列表
+  ]);
+
+  const SHOW_DETAIL_REMOVE_IDS = new Set([
+    "pioneer_show_detail_operating", // 中部云包场、快闪红包
+    "tpp_banner_loop",               // 评分下方活动横幅、影评区观影权益包横幅
+    "tpp_details_show_ticket",       // 购票可得电子纪念票
+    "tpp_details_new_publicity"      // 底部云包场、快闪红包
   ]);
 
   const cleanShow = (show) => {
@@ -44,7 +63,6 @@
       );
 
       for (const section of layer.sections) {
-        // 清空搜索框滚动热词
         if (
           section?.componentId === "alipay_life_search_component" &&
           Array.isArray(section?.item?.result)
@@ -58,14 +76,12 @@
           }
         }
 
-        // 移除影片海报角标（想看有礼、快闪红包、特惠、制式）
         if (Array.isArray(section?.item?.showList)) {
           for (const show of section.item.showList) {
             cleanShow(show);
           }
         }
 
-        // 同步清理新热预告关联影片角标
         if (Array.isArray(section?.item?.videoList)) {
           for (const video of section.item.videoList) {
             cleanShow(video?.show);
@@ -79,7 +95,7 @@
     return true;
   };
 
-  // 2. 首页底部推荐流清空（保留组件外壳避免报错页）
+  // 2. 首页底部推荐流清空
   const handleHomeFeed = (data) => {
     if (!Array.isArray(data?.layers)) return false;
 
@@ -118,7 +134,6 @@
           if (Array.isArray(section.item.cinemas)) {
             for (const cinema of section.item.cinemas) {
               if (Array.isArray(cinema?.supportList)) {
-                // 移除影城卡(2)与券包(4)营销标签
                 cinema.supportList = cinema.supportList.filter((tag) => {
                   const type = String(tag?.tagType ?? "");
                   return type !== "2" && type !== "4";
@@ -135,7 +150,102 @@
     return true;
   };
 
-  // 4. 影院排期页净化
+  // 4. 电影详情页净化
+  const cleanDetailNodes = (nodes) => {
+    if (!Array.isArray(nodes)) return nodes;
+
+    return nodes.filter((node) => {
+      const compId = node?.data?.componentId;
+      if (compId && SHOW_DETAIL_REMOVE_IDS.has(compId)) {
+        return false;
+      }
+
+      // 影评区处理：去大麦VIP筛选、去会员勋章、去有帮助计数
+      if (compId === "tpp_details_comment" && Array.isArray(node.nodes)) {
+        for (const child of node.nodes) {
+          if (String(child?.type ?? "") === "5054" && Array.isArray(child?.data?.tabs)) {
+            child.data.tabs = child.data.tabs.filter(
+              (tab) => String(tab?.code ?? "").toUpperCase() !== "UNION_VIP"
+            );
+          }
+
+          if (String(child?.type ?? "") === "5055" && child?.data && typeof child.data === "object") {
+            const c = child.data;
+            delete c.unionMemberLevel;
+            delete c.unionMemberScore;
+            delete c.memberVersion;
+            delete c.userLevel;
+            delete c.levelName;
+            delete c.helpCount;
+            delete c.isHelp;
+            delete c.spmHelp;
+
+            if (c.userVO && typeof c.userVO === "object") {
+              delete c.userVO.unionMemberLevel;
+              delete c.userVO.unionMemberScore;
+              delete c.userVO.memberVersion;
+              delete c.userVO.userLevel;
+            }
+          }
+        }
+        return true;
+      }
+
+      // 深度影评处理：去除“特约”角标
+      if (compId === "tpp_details_depth_comment" && Array.isArray(node.nodes)) {
+        for (const child of node.nodes) {
+          if (
+            String(child?.type ?? "") === "5058" &&
+            child?.data?.mediaResult &&
+            typeof child.data.mediaResult === "object"
+          ) {
+            child.data.mediaResult.roleTypeTagIcon = "";
+          }
+        }
+        return true;
+      }
+
+      // 递归清理容器节点，移除已清空的父层避免留白
+      if (Array.isArray(node?.nodes)) {
+        node.nodes = cleanDetailNodes(node.nodes);
+        if (!compId && node.nodes.length === 0) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  };
+
+  const handleShowDetail = (data) => {
+    if (!data || typeof data !== "object") return false;
+
+    // 去除顶部预告片播放器
+    if (data?.data?.top && typeof data.data.top === "object") {
+      delete data.data.top.topVideoVO;
+      delete data.data.top.videoId;
+      data.data.top.videoList = [];
+    }
+
+    // 净化底部购票栏（去头像、红包动画、红包提示，去“特惠”二字）
+    if (data?.data?.bottom && typeof data.data.bottom === "object") {
+      const bottom = data.data.bottom;
+      delete bottom.tips;
+      delete bottom.flashCouponVO;
+      if ("fastPackTag" in bottom) bottom.fastPackTag = "0";
+      if (typeof bottom.buttonTitle === "string") {
+        bottom.buttonTitle = bottom.buttonTitle.replace(/特惠/g, "");
+      }
+    }
+
+    if (Array.isArray(data.nodes)) {
+      data.nodes = cleanDetailNodes(data.nodes);
+    }
+
+    return true;
+  };
+
+  // 5. 影院排期页净化
   const handleCinemaSchedules = (rv) => {
     if (!rv || typeof rv !== "object") return false;
 
@@ -155,7 +265,6 @@
     delete rv.mCardItemVO;
 
     if (Array.isArray(rv.cinemaVo?.supportList)) {
-      // 移除影城卡(21)与观影小食(3)标识
       rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter((item) => {
         const code = String(item?.code ?? "");
         return code !== "21" && code !== "3";
@@ -204,7 +313,7 @@
     return true;
   };
 
-  // 5. 影院小食模块清空
+  // 6. 影院小食模块清空
   const handleCinemaSales = (rv) => {
     if (!rv || typeof rv !== "object") return false;
 
@@ -220,17 +329,15 @@
     return true;
   };
 
-  // 6. 我的页资料净化（会员中心横幅、优惠券与权益卡）
+  // 7. 我的页资料净化
   const handleUserProfile = (rv) => {
     if (!rv || typeof rv !== "object") return false;
 
-    // 移除大麦VIP会员中心横幅及积分过期引导
     delete rv.pfMemberBanner;
     delete rv.pfMemberIdentity;
     delete rv.descUrl;
     delete rv.alertDesc;
 
-    // 移除优惠券与权益卡数据及推广文案
     rv.showChargeCard = "false";
     rv.hasAlipayCoupon = "false";
     delete rv.chargeCardUrl;
@@ -244,7 +351,7 @@
     return true;
   };
 
-  // 7. 我的页服务菜单精简（仅保留在线客服）
+  // 8. 我的页服务菜单精简（仅保留在线客服）
   const handleMineService = (data) => {
     if (!Array.isArray(data?.returnValue)) return false;
 
@@ -267,6 +374,8 @@
         modified = handleHomeFeed(obj.data);
       } else if (url.includes("alipay_life_cinema_tab")) {
         modified = handleCinemaTab(obj.data);
+      } else if (url.includes("tpp_show_detail")) {
+        modified = handleShowDetail(obj.data);
       }
     } else if (api === "mtop.film.mtopscheduleapi.getnewcinemaschedules") {
       modified = handleCinemaSchedules(obj?.data?.returnValue);
@@ -279,6 +388,16 @@
       url.includes("local_mine_service")
     ) {
       modified = handleMineService(obj?.data);
+    } else if (api === "mtop.film.mtopinteractionapi.querytinyredpacketnologin") {
+      if (obj?.data && typeof obj.data === "object") {
+        delete obj.data.returnValue;
+        modified = true;
+      }
+    } else if (api === "mtop.film.mtopcyclediscountapi.getcouponnotify") {
+      if (obj?.data && typeof obj.data === "object") {
+        obj.data.returnValue = [];
+        modified = true;
+      }
     }
 
     if (modified) {
