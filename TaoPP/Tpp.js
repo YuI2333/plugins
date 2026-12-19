@@ -1,4 +1,4 @@
-// 更新日期：2026-12-19 23:54:00
+// 更新日期：2026-12-19 23:58:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -37,10 +37,11 @@
     const api = (obj?.api || "").toLowerCase();
     let modified = false;
 
-    // 1. 首页 & 影院列表页
+    // 1. 首页、首页底部推荐流 & 影院列表页
     if (api === "mtop.film.life.aristotle.get" && Array.isArray(obj?.data?.layers)) {
       const isHome = url.includes("alipay_life_home");
       const isCinemaTab = url.includes("alipay_life_cinema_tab");
+      const isHomeFeed = url.includes("alipay_local_life_feed");
 
       if (isHome) {
         obj.data.layers = obj.data.layers.filter((layer) => {
@@ -82,6 +83,10 @@
 
           return layer.sections.length > 0;
         });
+        modified = true;
+      } else if (isHomeFeed) {
+        // 清空首页底部推荐流（猜你喜欢）
+        obj.data.layers = [];
         modified = true;
       } else if (isCinemaTab) {
         obj.data.layers = obj.data.layers.filter((layer) => {
