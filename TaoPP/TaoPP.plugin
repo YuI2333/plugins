@@ -1,0 +1,9 @@
+# 更新日期：2026-12-19 22:59:00
+#!name = 屏蔽阿里动态广告图
+#!desc = 精准屏蔽 ilce.alicdn.com/minolta/427765/ 模板广告请求
+
+[Rewrite]
+^https?:\/\/ilce\.alicdn\.com\/minolta\/427765\/ reject-img
+
+[MitM]
+hostname = ilce.alicdn.com
