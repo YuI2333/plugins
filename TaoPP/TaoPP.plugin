@@ -1,13 +1,15 @@
-# 更新日期：2026-12-19 23:34:00
+# 更新日期：2026-12-19 23:54:00
 #!name = 淘票票小程序去广告
-#!desc = 去弹窗广告和横幅
-#!date = 2026-12-19 23:34:00
+#!desc = 去弹窗广告、横幅、小食及营销角标
+#!date = 2026-12-19 23:54:00
 
 [Rewrite]
 ^https?:\/\/ilce\.alicdn\.com\/minolta\/.*ad_mgr reject-200
 
 [Script]
-http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.aristotle\.get\/\d+\.\d+\?.*alipay_life_home script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票首页去横幅
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.aristotle\.get\/\d+\.\d+\?.*(?:alipay_life_home|alipay_life_cinema_tab) script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票首页及影院列表净化
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopscheduleapi\.getnewcinemaschedules\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票排期页净化
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopscheduleapi\.getcinemasales\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票去除小食模块
 
 [MitM]
 hostname = ilce.alicdn.com, guide-acs.m.taobao.com
