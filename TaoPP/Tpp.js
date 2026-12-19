@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 07:24:00
+// 更新日期：2026-12-20 07:36:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -35,6 +35,7 @@
   ]);
 
   const SHOW_DETAIL_REMOVE_IDS = new Set([
+    "tpp_details_want_tag",          // 想看推广提示条
     "pioneer_show_detail_operating", // 中部云包场、快闪红包
     "tpp_banner_loop",               // 评分下方活动横幅、影评区观影权益包横幅
     "tpp_details_show_ticket",       // 购票可得电子纪念票
@@ -160,6 +161,40 @@
         return false;
       }
 
+      // 影片头部信息：移除“想看”按钮领券/有礼角标
+      if (compId === "tpp_details_show_info" && Array.isArray(node.nodes)) {
+        for (const child of node.nodes) {
+          if (String(child?.type ?? "") === "5040" && child?.data && typeof child.data === "object") {
+            const info = child.data;
+            if ("hasLottery" in info) info.hasLottery = "0";
+            if ("showLottery" in info) info.showLottery = "0";
+            if ("spmHasGift" in info) info.spmHasGift = "0";
+            if ("spmHasDispatchIcon" in info) info.spmHasDispatchIcon = "0";
+            delete info.favorGuide;
+            delete info.wantGift;
+            delete info.giftInfo;
+            delete info.wantTag;
+            delete info.lotteryInfo;
+            delete info.flashCoupon;
+            delete info.discountTags;
+            delete info.promoInfo;
+          }
+        }
+        return true;
+      }
+
+      // 导航栏标签：去掉“推荐”按钮
+      if (compId === "tpp_details_show_tab" && Array.isArray(node.nodes)) {
+        for (const child of node.nodes) {
+          if (String(child?.type ?? "") === "5046" && Array.isArray(child?.data?.tabs)) {
+            child.data.tabs = child.data.tabs.filter(
+              (tab) => String(tab?.barType ?? "") !== "3" && String(tab?.text ?? "") !== "推荐"
+            );
+          }
+        }
+        return true;
+      }
+
       // 影评区处理：去大麦VIP筛选、去会员勋章、去有帮助计数
       if (compId === "tpp_details_comment" && Array.isArray(node.nodes)) {
         for (const child of node.nodes) {
@@ -220,11 +255,15 @@
   const handleShowDetail = (data) => {
     if (!data || typeof data !== "object") return false;
 
-    // 去除顶部预告片播放器
+    // 去除顶部预告片播放器及吸顶栏想看角标
     if (data?.data?.top && typeof data.data.top === "object") {
       delete data.data.top.topVideoVO;
       delete data.data.top.videoId;
       data.data.top.videoList = [];
+      if (data.data.top.guideVO && typeof data.data.top.guideVO === "object") {
+        data.data.top.guideVO.hasLottery = "0";
+        delete data.data.top.guideVO.favorGuide;
+      }
     }
 
     // 净化底部购票栏（去头像、红包动画、红包提示，去“特惠”二字）
@@ -233,6 +272,7 @@
       delete bottom.tips;
       delete bottom.flashCouponVO;
       if ("fastPackTag" in bottom) bottom.fastPackTag = "0";
+      if ("hasLottery" in bottom) bottom.hasLottery = "0";
       if (typeof bottom.buttonTitle === "string") {
         bottom.buttonTitle = bottom.buttonTitle.replace(/特惠/g, "");
       }
