@@ -1,10 +1,13 @@
-# 更新日期：2026-12-19 23:24:00
+# 更新日期：2026-12-19 23:28:00
 #!name = 淘票票小程序去广告
 #!desc = 去弹窗广告和横幅
-#!date = 2026-12-19 23:24:00
+#!date = 2026-12-19 23:28:00
 
 [Rewrite]
 ^https?:\/\/ilce\.alicdn\.com\/minolta\/.*ad_mgr reject-200
 
+[Script]
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.aristotle\.get\/\d+\.\d+\?.*alipay_life_home script-path = tpp_home_ad.js, requires-body = true, tag = 淘票票首页去横幅
+
 [MitM]
-hostname = ilce.alicdn.com
+hostname = ilce.alicdn.com, guide-acs.m.taobao.com
