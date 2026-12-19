@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 07:36:00
+// 更新日期：2026-12-20 07:45:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -8,9 +8,9 @@
 
   const url = $request?.url || "";
 
-  // 电影详情页 H5 注入脚本：兜底隐藏影评左下角“有帮助”按钮（保留右侧点赞与评论对齐）
+  // 电影详情页 H5 注入脚本：隐藏影评“有帮助”按钮，并拦截点击“想看”后的已想看弹窗
   if (/^https?:\/\/m\.taopiaopiao\.com\/movies\/detail\.html(?:\?|$)/i.test(url)) {
-    const injectScript = `<script>(function(){const RE=/^有帮助(?:\\s*\\d+)?$/;const check=(el)=>{if(!el||el.nodeType!==1)return;const text=(el.textContent||"").trim();if(!text||!RE.test(text))return;let target=el;while(target.parentElement&&target.parentElement!==document.body){const p=target.parentElement;if((p.textContent||"").trim()!==text||p.children.length>2)break;const r=p.getBoundingClientRect();if(r.width>150||r.height>44)break;target=p;}if(target.dataset.tppHidden)return;target.dataset.tppHidden="1";target.style.setProperty("visibility","hidden","important");target.style.setProperty("pointer-events","none","important");};const hide=(root)=>{if(!root||root.nodeType!==1)return;check(root);root.querySelectorAll("button,a,div,span").forEach(check);};const run=()=>hide(document.body);const mo=new MutationObserver((mutations)=>{for(const m of mutations){for(const n of m.addedNodes){if(n.nodeType===1)hide(n);}}});const start=()=>{if(document.body){run();mo.observe(document.body,{childList:true,subtree:true});}else{setTimeout(start,50);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start,{once:true});}else{start();}})();</script>`;
+    const injectScript = `<script>(function(){const HELP_RE=/^有帮助(?:\\s*\\d+)?$/;const MODAL_KW=/上映|提醒|通知|隐私|公开|可见|领券|活动|优惠|知道了|同步|仅自己|隐身|第\\s*\\d+/;const isPage=(el)=>!el||el===document.body||el===document.documentElement||el.id==="root"||!!el.querySelector("#root");const isMain=(t)=>t.includes("剧情简介")||t.includes("演职人员");const checkHelp=(el)=>{if(!el||el.nodeType!==1)return;const t=(el.textContent||"").trim();if(!t||!HELP_RE.test(t))return;let target=el;while(target.parentElement&&target.parentElement!==document.body){const p=target.parentElement;if((p.textContent||"").trim()!==t||p.children.length>2)break;const r=p.getBoundingClientRect();if(r.width>150||r.height>44)break;target=p;}if(target.dataset.tppHidden)return;target.dataset.tppHidden="1";target.style.setProperty("visibility","hidden","important");target.style.setProperty("pointer-events","none","important");};const unlockScroll=()=>{if(document.body&&getComputedStyle(document.body).overflow==="hidden")document.body.style.overflow="";if(document.documentElement&&getComputedStyle(document.documentElement).overflow==="hidden")document.documentElement.style.overflow="";};const hideMaskSibling=(el)=>{[el.previousElementSibling,el.nextElementSibling].forEach((s)=>{if(!s||s.nodeType!==1||isPage(s)||(s.textContent||"").trim())return;const st=getComputedStyle(s);if(st.position!=="fixed"||st.display==="none")return;const r=s.getBoundingClientRect();if(r.width>=(window.innerWidth||375)*0.8&&r.height>=(window.innerHeight||667)*0.5){s.style.setProperty("display","none","important");s.style.setProperty("pointer-events","none","important");}});};const checkWantModal=(el)=>{if(!el||el.nodeType!==1||el.tagName==="SPAN"||el.tagName==="A"||el.tagName==="BUTTON"||isPage(el))return;const t=(el.textContent||"").trim();if(t.length<3||t.length>350||isMain(t))return;if(!t.includes("已想看")&&!t.includes("想看成功")&&!t.includes("隐身想看"))return;const st=getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return;if(st.position!=="fixed"&&st.position!=="absolute")return;const r=el.getBoundingClientRect();const vw=window.innerWidth||375,vh=window.innerHeight||667;const isOverlay=st.position==="fixed"&&r.width>=vw*0.8&&r.height>=vh*0.5;const isDialog=r.width>=vw*0.55&&r.height>=150&&MODAL_KW.test(t);if(!isOverlay&&!isDialog)return;let root=el;while(root.parentElement&&!isPage(root.parentElement)&&root.parentElement.id!=="ReactAddRoot"){const p=root.parentElement;const pt=(p.textContent||"").trim();if(pt.length>350||isMain(pt))break;root=p;}root.style.setProperty("display","none","important");root.style.setProperty("visibility","hidden","important");root.style.setProperty("pointer-events","none","important");hideMaskSibling(root);unlockScroll();if(!root.dataset.tppClosed){root.dataset.tppClosed="1";const closeBtn=root.querySelector('[class*="close"],[aria-label*="关闭"]');if(closeBtn){const ct=(closeBtn.textContent||"").trim();if(!ct||ct==="×"||ct==="✕"||ct==="关闭"){setTimeout(()=>{try{closeBtn.click();}catch(_){}unlockScroll();},30);}}else{setTimeout(unlockScroll,50);}setTimeout(()=>{try{delete root.dataset.tppClosed;}catch(_){}},300);}};const scan=(root)=>{if(!root||root.nodeType!==1)return;checkHelp(root);checkWantModal(root);root.querySelectorAll("button,a,div,span").forEach((n)=>{checkHelp(n);checkWantModal(n);});};const run=()=>scan(document.body);const mo=new MutationObserver((mutations)=>{for(const m of mutations){if(m.type==="attributes"){if(m.target&&m.target.nodeType===1)checkWantModal(m.target);continue;}for(const n of m.addedNodes){if(n.nodeType===1)scan(n);}}});const start=()=>{if(document.body){run();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});}else{setTimeout(start,50);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start,{once:true});}else{start();}})();</script>`;
     if (body.includes("</body>")) {
       $done({ body: body.replace("</body>", `${injectScript}</body>`) });
       return;
@@ -46,6 +46,7 @@
     if (!show || typeof show !== "object") return;
     if ("hasLottery" in show) show.hasLottery = "0";
     if ("showLottery" in show) show.showLottery = "0";
+    delete show.wantShowLotteryInfo;
     delete show.flashCoupon;
     delete show.discountTags;
     delete show.promoInfo;
@@ -170,6 +171,7 @@
             if ("showLottery" in info) info.showLottery = "0";
             if ("spmHasGift" in info) info.spmHasGift = "0";
             if ("spmHasDispatchIcon" in info) info.spmHasDispatchIcon = "0";
+            delete info.wantShowLotteryInfo;
             delete info.favorGuide;
             delete info.wantGift;
             delete info.giftInfo;
@@ -259,6 +261,7 @@
     if (data?.data?.top && typeof data.data.top === "object") {
       delete data.data.top.topVideoVO;
       delete data.data.top.videoId;
+      delete data.data.top.wantShowLotteryInfo;
       data.data.top.videoList = [];
       if (data.data.top.guideVO && typeof data.data.top.guideVO === "object") {
         data.data.top.guideVO.hasLottery = "0";
@@ -271,6 +274,7 @@
       const bottom = data.data.bottom;
       delete bottom.tips;
       delete bottom.flashCouponVO;
+      delete bottom.wantShowLotteryInfo;
       if ("fastPackTag" in bottom) bottom.fastPackTag = "0";
       if ("hasLottery" in bottom) bottom.hasLottery = "0";
       if (typeof bottom.buttonTitle === "string") {
