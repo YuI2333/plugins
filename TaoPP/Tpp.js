@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 13:38:00
+// 更新日期：2026-12-20 13:44:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -13,6 +13,21 @@
     const injectScript = `<script>(function(){const HELP_RE=/^有帮助(?:\\s*\\d+)?$/;const MODAL_KW=/上映|提醒|通知|隐私|公开|可见|领券|活动|优惠|知道了|同步|仅自己|隐身|第\\s*\\d+/;const isPage=(el)=>!el||el===document.body||el===document.documentElement||el.id==="root"||!!el.querySelector("#root");const isMain=(t)=>t.includes("剧情简介")||t.includes("演职人员");const checkHelp=(el)=>{if(!el||el.nodeType!==1)return;const t=(el.textContent||"").trim();if(!t||!HELP_RE.test(t))return;let target=el;while(target.parentElement&&target.parentElement!==document.body){const p=target.parentElement;if((p.textContent||"").trim()!==t||p.children.length>2)break;const r=p.getBoundingClientRect();if(r.width>150||r.height>44)break;target=p;}if(target.dataset.tppHidden)return;target.dataset.tppHidden="1";target.style.setProperty("visibility","hidden","important");target.style.setProperty("pointer-events","none","important");};const unlockScroll=()=>{if(document.body&&getComputedStyle(document.body).overflow==="hidden")document.body.style.overflow="";if(document.documentElement&&getComputedStyle(document.documentElement).overflow==="hidden")document.documentElement.style.overflow="";};const hideMaskSibling=(el)=>{[el.previousElementSibling,el.nextElementSibling].forEach((s)=>{if(!s||s.nodeType!==1||isPage(s)||(s.textContent||"").trim())return;const st=getComputedStyle(s);if(st.position!=="fixed"||st.display==="none")return;const r=s.getBoundingClientRect();if(r.width>=(window.innerWidth||375)*0.8&&r.height>=(window.innerHeight||667)*0.5){s.style.setProperty("display","none","important");s.style.setProperty("pointer-events","none","important");}});};const checkWantModal=(el)=>{if(!el||el.nodeType!==1||el.tagName==="SPAN"||el.tagName==="A"||el.tagName==="BUTTON"||isPage(el))return;const t=(el.textContent||"").trim();if(t.length<3||t.length>350||isMain(t))return;if(!t.includes("已想看")&&!t.includes("想看成功")&&!t.includes("隐身想看"))return;const st=getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return;if(st.position!=="fixed"&&st.position!=="absolute")return;const r=el.getBoundingClientRect();const vw=window.innerWidth||375,vh=window.innerHeight||667;const isOverlay=st.position==="fixed"&&r.width>=vw*0.8&&r.height>=vh*0.5;const isDialog=r.width>=vw*0.55&&r.height>=150&&MODAL_KW.test(t);if(!isOverlay&&!isDialog)return;let root=el;while(root.parentElement&&!isPage(root.parentElement)&&root.parentElement.id!=="ReactAddRoot"){const p=root.parentElement;const pt=(p.textContent||"").trim();if(pt.length>350||isMain(pt))break;root=p;}root.style.setProperty("display","none","important");root.style.setProperty("visibility","hidden","important");root.style.setProperty("pointer-events","none","important");hideMaskSibling(root);unlockScroll();if(!root.dataset.tppClosed){root.dataset.tppClosed="1";const closeBtn=root.querySelector('[class*="close"],[aria-label*="关闭"]');if(closeBtn){const ct=(closeBtn.textContent||"").trim();if(!ct||ct==="×"||ct==="✕"||ct==="关闭"){setTimeout(()=>{try{closeBtn.click();}catch(_){}unlockScroll();},30);}}else{setTimeout(unlockScroll,50);}setTimeout(()=>{try{delete root.dataset.tppClosed;}catch(_){}},300);}};const scan=(root)=>{if(!root||root.nodeType!==1)return;checkHelp(root);checkWantModal(root);root.querySelectorAll("button,a,div,span").forEach((n)=>{checkHelp(n);checkWantModal(n);});};const pendingScan=new Set();const pendingAttr=new Set();let rafId=0;const flush=()=>{rafId=0;if(pendingAttr.size){const attrs=Array.from(pendingAttr);pendingAttr.clear();for(const n of attrs)if(n.isConnected)checkWantModal(n);}if(pendingScan.size){const nodes=Array.from(pendingScan);pendingScan.clear();if(nodes.includes(document.body)){scan(document.body);}else{for(const n of nodes)if(n.isConnected)scan(n);}}};const schedule=()=>{if(rafId)return;rafId=typeof requestAnimationFrame==="function"?requestAnimationFrame(flush):setTimeout(flush,16);};const mo=new MutationObserver((mutations)=>{let hit=false;for(const m of mutations){if(m.type==="attributes"){if(m.target&&m.target.nodeType===1){pendingAttr.add(m.target);hit=true;}continue;}for(const n of m.addedNodes){if(n.nodeType===1){pendingScan.add(n);hit=true;}}}if(hit)schedule();});const start=()=>{if(document.body){scan(document.body);mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});}else{setTimeout(start,50);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start,{once:true});}else{start();}})();</script>`;
     if (/<\/body>/i.test(body)) {
       $done({ body: body.replace(/<\/body>/i, () => `${injectScript}</body>`) });
+      return;
+    }
+    $done({});
+    return;
+  }
+
+  // 灯塔专业版 H5 注入样式：隐藏底部 App 下载推广悬浮条
+  if (/^https?:\/\/piaofang\.taopiaopiao\.com\/app\/.*\.html(?:\?|$)/i.test(url)) {
+    const injectStyle = `<style id="tpp-piaofang-clean">.bm-exp-div:has([class*="down-load-tips"]),[class*="down-load-tips"]{display:none!important;visibility:hidden!important;pointer-events:none!important;}</style>`;
+    if (/<\/head>/i.test(body)) {
+      $done({ body: body.replace(/<\/head>/i, () => `${injectStyle}</head>`) });
+      return;
+    }
+    if (/<\/body>/i.test(body)) {
+      $done({ body: body.replace(/<\/body>/i, () => `${injectStyle}</body>`) });
       return;
     }
     $done({});
