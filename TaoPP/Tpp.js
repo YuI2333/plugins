@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 17:36:00
+// 更新日期：2026-12-20 17:43:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -150,18 +150,17 @@
         );
         if (filter.supportFilters.length !== before) changed = true;
       }
-    }
-
-    if (Array.isArray(container.fastFilter)) {
-      const before = container.fastFilter.length;
-      container.fastFilter = container.fastFilter.filter((item) => {
-        const groupId = String(item?.groupId ?? "");
-        const code = String(item?.code ?? "");
-        if (groupId === "memberSupport") return false;
-        if (groupId === "supportList" && CINEMA_FILTER_REMOVE_CODES.has(code)) return false;
-        return true;
-      });
-      if (container.fastFilter.length !== before) changed = true;
+      if (Array.isArray(filter.fastFilters)) {
+        const before = filter.fastFilters.length;
+        filter.fastFilters = filter.fastFilters.filter((item) => {
+          const groupId = String(item?.groupId ?? "");
+          const code = String(item?.code ?? "");
+          if (groupId === "memberSupport") return false;
+          if (groupId === "supportList" && CINEMA_FILTER_REMOVE_CODES.has(code)) return false;
+          return true;
+        });
+        if (filter.fastFilters.length !== before) changed = true;
+      }
     }
 
     return changed;
