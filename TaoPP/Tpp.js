@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 08:14:00
+// 更新日期：2026-12-20 08:21:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -446,7 +446,8 @@
       if (rv.announceVos.length !== before) changed = true;
     }
 
-    if (delKeys(rv, ["mCardItemVO"])) changed = true;
+    // 去除影城卡对象及顶部文字提示条（cinemaTips）
+    if (delKeys(rv, ["mCardItemVO", "cinemaTips"])) changed = true;
 
     if (rv.cinemaVo && typeof rv.cinemaVo === "object") {
       if (delKeys(rv.cinemaVo, ["notice", "cinemaNotice", "tips", "topNotice"])) {
@@ -456,7 +457,7 @@
         const before = rv.cinemaVo.supportList.length;
         rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter((item) => {
           const code = String(item?.code ?? "");
-          return code !== "21" && code !== "3" && code !== "7";
+          return code !== "21" && code !== "3";
         });
         if (rv.cinemaVo.supportList.length !== before) changed = true;
       }
