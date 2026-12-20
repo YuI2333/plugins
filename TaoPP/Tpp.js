@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 08:21:00
+// 更新日期：2026-12-20 08:32:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -21,6 +21,7 @@
 
   const HOME_KEEP_IDS = new Set([
     "alipay_life_search_component",                   // 顶部搜索栏
+    "alipay_life_banner_component",                   // 顶部滚动横幅（仅保留纯电影内容）
     "alipay_life_ball_component",                     // 功能图标区
     "alipay_life_grabticket_notice",                  // 抢票提醒（无预约时不显示）
     "alipay_life_now_film_component_with_buy_button", // 热映影片
@@ -28,6 +29,10 @@
     "alipay_life_soon_film_component",                // 即将上映
     "alipay_life_show_rank_component"                 // 新片想看榜
   ]);
+
+  const MOVIE_BANNER_URL_RE =
+    /^https?:\/\/m\.taopiaopiao\.com\/(?:movies\/detail\.html|tickets\/dianying\/pages\/show-preview\/|main\/moviemain\/pages\/show-detail\/)/i;
+  const SHOW_ID_PARAM_RE = /[?&]showid=\d+/i;
 
   const CINEMA_KEEP_IDS = new Set([
     "alipay_life_cinema_list" // 影院列表
@@ -73,6 +78,11 @@
       }
     }
     return changed;
+  };
+
+  const isMovieBanner = (banner) => {
+    const jumpUrl = String(banner?.jumpUrl ?? "");
+    return MOVIE_BANNER_URL_RE.test(jumpUrl) && SHOW_ID_PARAM_RE.test(jumpUrl);
   };
 
   const cleanShow = (show) => {
@@ -129,9 +139,21 @@
       if (!Array.isArray(layer?.sections)) return true;
 
       const beforeSec = layer.sections.length;
-      layer.sections = layer.sections.filter((section) =>
-        HOME_KEEP_IDS.has(section?.componentId)
-      );
+      layer.sections = layer.sections.filter((section) => {
+        const compId = section?.componentId;
+        if (!HOME_KEEP_IDS.has(compId)) return false;
+
+        // 顶部滚动横幅：仅保留影片详情与物料预告，过滤电子纪念票及所有营销/演出/外链广告
+        if (compId === "alipay_life_banner_component") {
+          if (!Array.isArray(section?.item?.result)) return false;
+          const before = section.item.result.length;
+          section.item.result = section.item.result.filter(isMovieBanner);
+          if (section.item.result.length !== before) changed = true;
+          return section.item.result.length > 0;
+        }
+
+        return true;
+      });
       if (layer.sections.length !== beforeSec) changed = true;
 
       for (const section of layer.sections) {
