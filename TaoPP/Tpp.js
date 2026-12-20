@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 08:09:00
+// 更新日期：2026-12-20 08:14:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -8,11 +8,11 @@
 
   const url = $request?.url || "";
 
-  // 电影详情页 H5 注入脚本：隐藏影评“有帮助”按钮，并拦截点击“想看”后的已想看弹窗
+  // 电影详情页 H5 注入脚本：隐藏影评“有帮助”按钮，并拦截点击“想看”后的已想看弹窗（已做 rAF 合并节流）
   if (/^https?:\/\/m\.taopiaopiao\.com\/movies\/detail\.html(?:\?|$)/i.test(url)) {
-    const injectScript = `<script>(function(){const HELP_RE=/^有帮助(?:\\s*\\d+)?$/;const MODAL_KW=/上映|提醒|通知|隐私|公开|可见|领券|活动|优惠|知道了|同步|仅自己|隐身|第\\s*\\d+/;const isPage=(el)=>!el||el===document.body||el===document.documentElement||el.id==="root"||!!el.querySelector("#root");const isMain=(t)=>t.includes("剧情简介")||t.includes("演职人员");const checkHelp=(el)=>{if(!el||el.nodeType!==1)return;const t=(el.textContent||"").trim();if(!t||!HELP_RE.test(t))return;let target=el;while(target.parentElement&&target.parentElement!==document.body){const p=target.parentElement;if((p.textContent||"").trim()!==t||p.children.length>2)break;const r=p.getBoundingClientRect();if(r.width>150||r.height>44)break;target=p;}if(target.dataset.tppHidden)return;target.dataset.tppHidden="1";target.style.setProperty("visibility","hidden","important");target.style.setProperty("pointer-events","none","important");};const unlockScroll=()=>{if(document.body&&getComputedStyle(document.body).overflow==="hidden")document.body.style.overflow="";if(document.documentElement&&getComputedStyle(document.documentElement).overflow==="hidden")document.documentElement.style.overflow="";};const hideMaskSibling=(el)=>{[el.previousElementSibling,el.nextElementSibling].forEach((s)=>{if(!s||s.nodeType!==1||isPage(s)||(s.textContent||"").trim())return;const st=getComputedStyle(s);if(st.position!=="fixed"||st.display==="none")return;const r=s.getBoundingClientRect();if(r.width>=(window.innerWidth||375)*0.8&&r.height>=(window.innerHeight||667)*0.5){s.style.setProperty("display","none","important");s.style.setProperty("pointer-events","none","important");}});};const checkWantModal=(el)=>{if(!el||el.nodeType!==1||el.tagName==="SPAN"||el.tagName==="A"||el.tagName==="BUTTON"||isPage(el))return;const t=(el.textContent||"").trim();if(t.length<3||t.length>350||isMain(t))return;if(!t.includes("已想看")&&!t.includes("想看成功")&&!t.includes("隐身想看"))return;const st=getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return;if(st.position!=="fixed"&&st.position!=="absolute")return;const r=el.getBoundingClientRect();const vw=window.innerWidth||375,vh=window.innerHeight||667;const isOverlay=st.position==="fixed"&&r.width>=vw*0.8&&r.height>=vh*0.5;const isDialog=r.width>=vw*0.55&&r.height>=150&&MODAL_KW.test(t);if(!isOverlay&&!isDialog)return;let root=el;while(root.parentElement&&!isPage(root.parentElement)&&root.parentElement.id!=="ReactAddRoot"){const p=root.parentElement;const pt=(p.textContent||"").trim();if(pt.length>350||isMain(pt))break;root=p;}root.style.setProperty("display","none","important");root.style.setProperty("visibility","hidden","important");root.style.setProperty("pointer-events","none","important");hideMaskSibling(root);unlockScroll();if(!root.dataset.tppClosed){root.dataset.tppClosed="1";const closeBtn=root.querySelector('[class*="close"],[aria-label*="关闭"]');if(closeBtn){const ct=(closeBtn.textContent||"").trim();if(!ct||ct==="×"||ct==="✕"||ct==="关闭"){setTimeout(()=>{try{closeBtn.click();}catch(_){}unlockScroll();},30);}}else{setTimeout(unlockScroll,50);}setTimeout(()=>{try{delete root.dataset.tppClosed;}catch(_){}},300);}};const scan=(root)=>{if(!root||root.nodeType!==1)return;checkHelp(root);checkWantModal(root);root.querySelectorAll("button,a,div,span").forEach((n)=>{checkHelp(n);checkWantModal(n);});};const run=()=>scan(document.body);const mo=new MutationObserver((mutations)=>{for(const m of mutations){if(m.type==="attributes"){if(m.target&&m.target.nodeType===1)checkWantModal(m.target);continue;}for(const n of m.addedNodes){if(n.nodeType===1)scan(n);}}});const start=()=>{if(document.body){run();mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});}else{setTimeout(start,50);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start,{once:true});}else{start();}})();</script>`;
-    if (body.includes("</body>")) {
-      $done({ body: body.replace("</body>", `${injectScript}</body>`) });
+    const injectScript = `<script>(function(){const HELP_RE=/^有帮助(?:\\s*\\d+)?$/;const MODAL_KW=/上映|提醒|通知|隐私|公开|可见|领券|活动|优惠|知道了|同步|仅自己|隐身|第\\s*\\d+/;const isPage=(el)=>!el||el===document.body||el===document.documentElement||el.id==="root"||!!el.querySelector("#root");const isMain=(t)=>t.includes("剧情简介")||t.includes("演职人员");const checkHelp=(el)=>{if(!el||el.nodeType!==1)return;const t=(el.textContent||"").trim();if(!t||!HELP_RE.test(t))return;let target=el;while(target.parentElement&&target.parentElement!==document.body){const p=target.parentElement;if((p.textContent||"").trim()!==t||p.children.length>2)break;const r=p.getBoundingClientRect();if(r.width>150||r.height>44)break;target=p;}if(target.dataset.tppHidden)return;target.dataset.tppHidden="1";target.style.setProperty("visibility","hidden","important");target.style.setProperty("pointer-events","none","important");};const unlockScroll=()=>{if(document.body&&getComputedStyle(document.body).overflow==="hidden")document.body.style.overflow="";if(document.documentElement&&getComputedStyle(document.documentElement).overflow==="hidden")document.documentElement.style.overflow="";};const hideMaskSibling=(el)=>{[el.previousElementSibling,el.nextElementSibling].forEach((s)=>{if(!s||s.nodeType!==1||isPage(s)||(s.textContent||"").trim())return;const st=getComputedStyle(s);if(st.position!=="fixed"||st.display==="none")return;const r=s.getBoundingClientRect();if(r.width>=(window.innerWidth||375)*0.8&&r.height>=(window.innerHeight||667)*0.5){s.style.setProperty("display","none","important");s.style.setProperty("pointer-events","none","important");}});};const checkWantModal=(el)=>{if(!el||el.nodeType!==1||el.tagName==="SPAN"||el.tagName==="A"||el.tagName==="BUTTON"||isPage(el))return;const t=(el.textContent||"").trim();if(t.length<3||t.length>350||isMain(t))return;if(!t.includes("已想看")&&!t.includes("想看成功")&&!t.includes("隐身想看"))return;const st=getComputedStyle(el);if(st.display==="none"||st.visibility==="hidden")return;if(st.position!=="fixed"&&st.position!=="absolute")return;const r=el.getBoundingClientRect();const vw=window.innerWidth||375,vh=window.innerHeight||667;const isOverlay=st.position==="fixed"&&r.width>=vw*0.8&&r.height>=vh*0.5;const isDialog=r.width>=vw*0.55&&r.height>=150&&MODAL_KW.test(t);if(!isOverlay&&!isDialog)return;let root=el;while(root.parentElement&&!isPage(root.parentElement)&&root.parentElement.id!=="ReactAddRoot"){const p=root.parentElement;const pt=(p.textContent||"").trim();if(pt.length>350||isMain(pt))break;root=p;}root.style.setProperty("display","none","important");root.style.setProperty("visibility","hidden","important");root.style.setProperty("pointer-events","none","important");hideMaskSibling(root);unlockScroll();if(!root.dataset.tppClosed){root.dataset.tppClosed="1";const closeBtn=root.querySelector('[class*="close"],[aria-label*="关闭"]');if(closeBtn){const ct=(closeBtn.textContent||"").trim();if(!ct||ct==="×"||ct==="✕"||ct==="关闭"){setTimeout(()=>{try{closeBtn.click();}catch(_){}unlockScroll();},30);}}else{setTimeout(unlockScroll,50);}setTimeout(()=>{try{delete root.dataset.tppClosed;}catch(_){}},300);}};const scan=(root)=>{if(!root||root.nodeType!==1)return;checkHelp(root);checkWantModal(root);root.querySelectorAll("button,a,div,span").forEach((n)=>{checkHelp(n);checkWantModal(n);});};const pendingScan=new Set();const pendingAttr=new Set();let rafId=0;const flush=()=>{rafId=0;if(pendingAttr.size){const attrs=Array.from(pendingAttr);pendingAttr.clear();for(const n of attrs)if(n.isConnected)checkWantModal(n);}if(pendingScan.size){const nodes=Array.from(pendingScan);pendingScan.clear();if(nodes.includes(document.body)){scan(document.body);}else{for(const n of nodes)if(n.isConnected)scan(n);}}};const schedule=()=>{if(rafId)return;rafId=typeof requestAnimationFrame==="function"?requestAnimationFrame(flush):setTimeout(flush,16);};const mo=new MutationObserver((mutations)=>{let hit=false;for(const m of mutations){if(m.type==="attributes"){if(m.target&&m.target.nodeType===1){pendingAttr.add(m.target);hit=true;}continue;}for(const n of m.addedNodes){if(n.nodeType===1){pendingScan.add(n);hit=true;}}}if(hit)schedule();});const start=()=>{if(document.body){scan(document.body);mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});}else{setTimeout(start,50);}};if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",start,{once:true});}else{start();}})();</script>`;
+    if (/<\/body>/i.test(body)) {
+      $done({ body: body.replace(/<\/body>/i, () => `${injectScript}</body>`) });
       return;
     }
     $done({});
@@ -48,27 +48,91 @@
     "21"  // 特惠
   ]);
 
+  const POPUP_KNOWN_KEYS = new Set([
+    "returnCode",
+    "returnValue",
+    "timestamp",
+    "serverTime",
+    "layers",
+    "nodes",
+    "popups",
+    "popupList",
+    "list",
+    "result",
+    "items",
+    "data"
+  ]);
+
+  const delKeys = (obj, keys) => {
+    if (!obj || typeof obj !== "object") return false;
+    let changed = false;
+    for (const key of keys) {
+      if (key in obj) {
+        delete obj[key];
+        changed = true;
+      }
+    }
+    return changed;
+  };
+
   const cleanShow = (show) => {
-    if (!show || typeof show !== "object") return;
-    if ("hasLottery" in show) show.hasLottery = "0";
-    if ("showLottery" in show) show.showLottery = "0";
-    delete show.wantShowLotteryInfo;
-    delete show.flashCoupon;
-    delete show.discountTags;
-    delete show.promoInfo;
-    delete show.showMark;
+    if (!show || typeof show !== "object") return false;
+    let changed = false;
+    if ("hasLottery" in show && show.hasLottery !== "0") {
+      show.hasLottery = "0";
+      changed = true;
+    }
+    if ("showLottery" in show && show.showLottery !== "0") {
+      show.showLottery = "0";
+      changed = true;
+    }
+    if (
+      delKeys(show, [
+        "wantShowLotteryInfo",
+        "flashTagIcon",
+        "discount",
+        "flashCoupon",
+        "discountTags",
+        "promoInfo",
+        "showMark"
+      ])
+    ) {
+      changed = true;
+    }
+    return changed;
+  };
+
+  const cleanCinemaList = (cinemas) => {
+    if (!Array.isArray(cinemas)) return false;
+    let changed = false;
+    for (const cinema of cinemas) {
+      if (Array.isArray(cinema?.supportList)) {
+        const before = cinema.supportList.length;
+        cinema.supportList = cinema.supportList.filter((tag) => {
+          const type = String(tag?.tagType ?? "");
+          const name = String(tag?.tagName ?? "");
+          return !CINEMA_MARKETING_TAG_TYPES.has(type) && name !== "观影小食";
+        });
+        if (cinema.supportList.length !== before) changed = true;
+      }
+    }
+    return changed;
   };
 
   // 1. 首页主体净化
   const handleHome = (data) => {
     if (!Array.isArray(data?.layers)) return false;
+    let changed = false;
 
+    const beforeLayers = data.layers.length;
     data.layers = data.layers.filter((layer) => {
       if (!Array.isArray(layer?.sections)) return true;
 
+      const beforeSec = layer.sections.length;
       layer.sections = layer.sections.filter((section) =>
         HOME_KEEP_IDS.has(section?.componentId)
       );
+      if (layer.sections.length !== beforeSec) changed = true;
 
       for (const section of layer.sections) {
         if (
@@ -76,94 +140,105 @@
           Array.isArray(section?.item?.result)
         ) {
           for (const item of section.item.result) {
-            if (item && typeof item === "object") {
+            if (!item || typeof item !== "object") continue;
+            if (item.searchShade) {
               item.searchShade = "";
+              changed = true;
+            }
+            if ("searchShadeUrl" in item) {
               delete item.searchShadeUrl;
+              changed = true;
+            }
+            if (Array.isArray(item.searchShadeDetailList) && item.searchShadeDetailList.length > 0) {
               item.searchShadeDetailList = [];
+              changed = true;
             }
           }
         }
 
         if (Array.isArray(section?.item?.showList)) {
           for (const show of section.item.showList) {
-            cleanShow(show);
+            if (cleanShow(show)) changed = true;
           }
         }
 
         if (Array.isArray(section?.item?.videoList)) {
           for (const video of section.item.videoList) {
-            cleanShow(video?.show);
+            if (cleanShow(video?.show)) changed = true;
           }
         }
       }
 
       return layer.sections.length > 0;
     });
+    if (data.layers.length !== beforeLayers) changed = true;
 
-    return true;
+    return changed;
   };
 
   // 2. 首页底部推荐流清空
   const handleHomeFeed = (data) => {
     if (!Array.isArray(data?.layers)) return false;
+    let changed = false;
 
     for (const layer of data.layers) {
       if (!Array.isArray(layer?.sections)) continue;
       for (const section of layer.sections) {
         if (
           section?.componentId === "alipay_life_feed_component" &&
-          section?.item &&
-          typeof section.item === "object"
+          Array.isArray(section?.item?.feedData) &&
+          section.item.feedData.length > 0
         ) {
           section.item.feedData = [];
+          changed = true;
         }
       }
     }
 
-    return true;
+    return changed;
   };
 
   // 3. 影院列表页净化
   const handleCinemaTab = (data) => {
     if (!Array.isArray(data?.layers)) return false;
+    let changed = false;
 
+    const beforeLayers = data.layers.length;
     data.layers = data.layers.filter((layer) => {
       if (!Array.isArray(layer?.sections)) return true;
 
+      const beforeSec = layer.sections.length;
       layer.sections = layer.sections.filter((section) =>
         CINEMA_KEEP_IDS.has(section?.componentId)
       );
+      if (layer.sections.length !== beforeSec) changed = true;
 
       for (const section of layer.sections) {
         if (section?.componentId === "alipay_life_cinema_list" && section?.item) {
-          if (Array.isArray(section.item.mCardBanners)) {
+          if (Array.isArray(section.item.mCardBanners) && section.item.mCardBanners.length > 0) {
             section.item.mCardBanners = [];
+            changed = true;
           }
-          if (Array.isArray(section.item.cinemas)) {
-            for (const cinema of section.item.cinemas) {
-              if (Array.isArray(cinema?.supportList)) {
-                cinema.supportList = cinema.supportList.filter(
-                  (tag) => !CINEMA_MARKETING_TAG_TYPES.has(String(tag?.tagType ?? ""))
-                );
-              }
-            }
-          }
+          if (cleanCinemaList(section.item.cinemas)) changed = true;
         }
       }
 
       return layer.sections.length > 0;
     });
+    if (data.layers.length !== beforeLayers) changed = true;
 
-    return true;
+    return changed;
   };
 
   // 4. 电影详情页净化
-  const cleanDetailNodes = (nodes) => {
+  const cleanDetailNodes = (nodes, state) => {
     if (!Array.isArray(nodes)) return nodes;
 
-    return nodes.filter((node) => {
+    const before = nodes.length;
+    const filtered = nodes.filter((node) => {
       const compId = node?.data?.componentId;
       if (compId && SHOW_DETAIL_REMOVE_IDS.has(compId)) {
+        state.changed = true;
         return false;
       }
 
@@ -172,19 +247,27 @@
         for (const child of node.nodes) {
           if (String(child?.type ?? "") === "5040" && child?.data && typeof child.data === "object") {
             const info = child.data;
-            if ("hasLottery" in info) info.hasLottery = "0";
-            if ("showLottery" in info) info.showLottery = "0";
-            if ("spmHasGift" in info) info.spmHasGift = "0";
-            if ("spmHasDispatchIcon" in info) info.spmHasDispatchIcon = "0";
-            delete info.wantShowLotteryInfo;
-            delete info.favorGuide;
-            delete info.wantGift;
-            delete info.giftInfo;
-            delete info.wantTag;
-            delete info.lotteryInfo;
-            delete info.flashCoupon;
-            delete info.discountTags;
-            delete info.promoInfo;
+            for (const flag of ["hasLottery", "showLottery", "spmHasGift", "spmHasDispatchIcon"]) {
+              if (flag in info && info[flag] !== "0") {
+                info[flag] = "0";
+                state.changed = true;
+              }
+            }
+            if (
+              delKeys(info, [
+                "wantShowLotteryInfo",
+                "favorGuide",
+                "wantGift",
+                "giftInfo",
+                "wantTag",
+                "lotteryInfo",
+                "flashCoupon",
+                "discountTags",
+                "promoInfo"
+              ])
+            ) {
+              state.changed = true;
+            }
           }
         }
         return true;
@@ -194,9 +277,11 @@
       if (compId === "tpp_details_show_tab" && Array.isArray(node.nodes)) {
         for (const child of node.nodes) {
           if (String(child?.type ?? "") === "5046" && Array.isArray(child?.data?.tabs)) {
+            const len = child.data.tabs.length;
             child.data.tabs = child.data.tabs.filter(
               (tab) => String(tab?.barType ?? "") !== "3" && String(tab?.text ?? "") !== "推荐"
             );
+            if (child.data.tabs.length !== len) state.changed = true;
           }
         }
         return true;
@@ -206,27 +291,38 @@
       if (compId === "tpp_details_comment" && Array.isArray(node.nodes)) {
         for (const child of node.nodes) {
           if (String(child?.type ?? "") === "5054" && Array.isArray(child?.data?.tabs)) {
+            const len = child.data.tabs.length;
             child.data.tabs = child.data.tabs.filter(
               (tab) => String(tab?.code ?? "").toUpperCase() !== "UNION_VIP"
             );
+            if (child.data.tabs.length !== len) state.changed = true;
           }
 
           if (String(child?.type ?? "") === "5055" && child?.data && typeof child.data === "object") {
             const c = child.data;
-            delete c.unionMemberLevel;
-            delete c.unionMemberScore;
-            delete c.memberVersion;
-            delete c.userLevel;
-            delete c.levelName;
-            delete c.helpCount;
-            delete c.isHelp;
-            delete c.spmHelp;
-
-            if (c.userVO && typeof c.userVO === "object") {
-              delete c.userVO.unionMemberLevel;
-              delete c.userVO.unionMemberScore;
-              delete c.userVO.memberVersion;
-              delete c.userVO.userLevel;
+            if (
+              delKeys(c, [
+                "unionMemberLevel",
+                "unionMemberScore",
+                "memberVersion",
+                "userLevel",
+                "levelName",
+                "helpCount",
+                "isHelp",
+                "spmHelp"
+              ])
+            ) {
+              state.changed = true;
+            }
+            if (
+              delKeys(c.userVO, [
+                "unionMemberLevel",
+                "unionMemberScore",
+                "memberVersion",
+                "userLevel"
+              ])
+            ) {
+              state.changed = true;
             }
           }
         }
@@ -238,10 +334,10 @@
         for (const child of node.nodes) {
           if (
             String(child?.type ?? "") === "5058" &&
-            child?.data?.mediaResult &&
-            typeof child.data.mediaResult === "object"
+            child?.data?.mediaResult?.roleTypeTagIcon
           ) {
             child.data.mediaResult.roleTypeTagIcon = "";
+            state.changed = true;
           }
         }
         return true;
@@ -249,83 +345,96 @@
 
       // 递归清理容器节点，移除已清空的父层避免留白
       if (Array.isArray(node?.nodes)) {
-        node.nodes = cleanDetailNodes(node.nodes);
+        node.nodes = cleanDetailNodes(node.nodes, state);
         if (!compId && node.nodes.length === 0) {
+          state.changed = true;
           return false;
         }
       }
 
       return true;
     });
+
+    if (filtered.length !== before) state.changed = true;
+    return filtered;
   };
 
   const handleShowDetail = (data) => {
     if (!data || typeof data !== "object") return false;
+    const state = { changed: false };
 
     // 去除顶部预告片播放器及吸顶栏想看角标
     if (data?.data?.top && typeof data.data.top === "object") {
-      delete data.data.top.topVideoVO;
-      delete data.data.top.videoId;
-      delete data.data.top.wantShowLotteryInfo;
-      data.data.top.videoList = [];
-      if (data.data.top.guideVO && typeof data.data.top.guideVO === "object") {
-        data.data.top.guideVO.hasLottery = "0";
-        delete data.data.top.guideVO.favorGuide;
+      const top = data.data.top;
+      if (delKeys(top, ["topVideoVO", "videoId", "wantShowLotteryInfo"])) {
+        state.changed = true;
+      }
+      if (Array.isArray(top.videoList) && top.videoList.length > 0) {
+        top.videoList = [];
+        state.changed = true;
+      }
+      if (top.guideVO && typeof top.guideVO === "object") {
+        if ("hasLottery" in top.guideVO && top.guideVO.hasLottery !== "0") {
+          top.guideVO.hasLottery = "0";
+          state.changed = true;
+        }
+        if (delKeys(top.guideVO, ["favorGuide"])) state.changed = true;
       }
     }
 
     // 净化底部购票栏（去头像、红包动画、红包提示，去“特惠”二字）
     if (data?.data?.bottom && typeof data.data.bottom === "object") {
       const bottom = data.data.bottom;
-      delete bottom.tips;
-      delete bottom.flashCouponVO;
-      delete bottom.wantShowLotteryInfo;
-      if ("fastPackTag" in bottom) bottom.fastPackTag = "0";
-      if ("hasLottery" in bottom) bottom.hasLottery = "0";
-      if (typeof bottom.buttonTitle === "string") {
+      if (delKeys(bottom, ["tips", "flashCouponVO", "wantShowLotteryInfo"])) {
+        state.changed = true;
+      }
+      for (const flag of ["fastPackTag", "hasLottery"]) {
+        if (flag in bottom && bottom[flag] !== "0") {
+          bottom[flag] = "0";
+          state.changed = true;
+        }
+      }
+      if (typeof bottom.buttonTitle === "string" && bottom.buttonTitle.includes("特惠")) {
         bottom.buttonTitle = bottom.buttonTitle.replace(/特惠/g, "");
+        state.changed = true;
       }
     }
 
     if (Array.isArray(data.nodes)) {
-      data.nodes = cleanDetailNodes(data.nodes);
+      data.nodes = cleanDetailNodes(data.nodes, state);
     }
 
-    return true;
+    return state.changed;
   };
 
-  // 5. 选影院页净化（去快闪红包横幅、去影院营销标签）
+  // 5. 选影院页净化（去快闪红包横幅、去影院营销标签与观影小食标签）
   const handleCinemaListInPage = (rv) => {
     if (!rv || typeof rv !== "object") return false;
+    let changed = false;
 
-    if (Array.isArray(rv.activityBanners)) {
+    if (Array.isArray(rv.activityBanners) && rv.activityBanners.length > 0) {
       rv.activityBanners = [];
+      changed = true;
     }
-    if (Array.isArray(rv.mCardBanners)) {
+    if (Array.isArray(rv.mCardBanners) && rv.mCardBanners.length > 0) {
       rv.mCardBanners = [];
+      changed = true;
     }
+    if (cleanCinemaList(rv.cinemas)) changed = true;
 
-    if (Array.isArray(rv.cinemas)) {
-      for (const cinema of rv.cinemas) {
-        if (Array.isArray(cinema?.supportList)) {
-          cinema.supportList = cinema.supportList.filter(
-            (tag) => !CINEMA_MARKETING_TAG_TYPES.has(String(tag?.tagType ?? ""))
-          );
-        }
-      }
-    }
-
-    return true;
+    return changed;
   };
 
   // 6. 影院排期页净化
   const handleCinemaSchedules = (rv) => {
     if (!rv || typeof rv !== "object") return false;
+    let changed = false;
 
     const removedAnnounceIds = new Set();
 
     // 过滤影城卡、券包及日期下方优惠领券条
     if (Array.isArray(rv.announceVos)) {
+      const before = rv.announceVos.length;
       rv.announceVos = rv.announceVos.filter((item) => {
         const type = String(item?.type ?? "");
         const isRemoved = type === "0" || type === "-8" || type === "13";
@@ -334,22 +443,22 @@
         }
         return !isRemoved;
       });
+      if (rv.announceVos.length !== before) changed = true;
     }
 
-    delete rv.mCardItemVO;
+    if (delKeys(rv, ["mCardItemVO"])) changed = true;
 
-    // 过滤顶部儿童免票文字提示（code 7）及影城卡/观影小食标签
     if (rv.cinemaVo && typeof rv.cinemaVo === "object") {
-      delete rv.cinemaVo.notice;
-      delete rv.cinemaVo.cinemaNotice;
-      delete rv.cinemaVo.tips;
-      delete rv.cinemaVo.topNotice;
-
+      if (delKeys(rv.cinemaVo, ["notice", "cinemaNotice", "tips", "topNotice"])) {
+        changed = true;
+      }
       if (Array.isArray(rv.cinemaVo.supportList)) {
+        const before = rv.cinemaVo.supportList.length;
         rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter((item) => {
           const code = String(item?.code ?? "");
           return code !== "21" && code !== "3" && code !== "7";
         });
+        if (rv.cinemaVo.supportList.length !== before) changed = true;
       }
     }
 
@@ -358,21 +467,27 @@
         if (!Array.isArray(dates)) continue;
         for (const dateObj of dates) {
           if (!dateObj || typeof dateObj !== "object") continue;
-          delete dateObj.activityTag;
+          if (delKeys(dateObj, ["activityTag"])) changed = true;
 
           if (Array.isArray(dateObj.announceIds) && removedAnnounceIds.size > 0) {
+            const before = dateObj.announceIds.length;
             dateObj.announceIds = dateObj.announceIds.filter(
               (id) => !removedAnnounceIds.has(id)
             );
+            if (dateObj.announceIds.length !== before) changed = true;
           }
 
           if (Array.isArray(dateObj.scheduleVos)) {
             for (const schedule of dateObj.scheduleVos) {
-              if (schedule?.scheduleTag && typeof schedule.scheduleTag === "object") {
-                delete schedule.scheduleTag.tinyTag;
-                delete schedule.scheduleTag.cardActivityTag;
-                delete schedule.scheduleTag.firstOrderActivityTag;
-                delete schedule.scheduleTag.cardDiscountTag;
+              if (
+                delKeys(schedule?.scheduleTag, [
+                  "tinyTag",
+                  "cardActivityTag",
+                  "firstOrderActivityTag",
+                  "cardDiscountTag"
+                ])
+              ) {
+                changed = true;
               }
             }
           }
@@ -383,103 +498,131 @@
     // 去除影片缩略图上的“快闪减3”角标及其他营销角标
     if (Array.isArray(rv.showVos)) {
       for (const show of rv.showVos) {
-        if (show && typeof show === "object") {
-          delete show.flashTagIcon;
-          delete show.discount;
-          delete show.activityTag;
-          delete show.tinyTag;
-          delete show.discountTags;
-          delete show.promoInfo;
-          delete show.flashCoupon;
+        if (
+          delKeys(show, [
+            "flashTagIcon",
+            "discount",
+            "activityTag",
+            "tinyTag",
+            "discountTags",
+            "promoInfo",
+            "flashCoupon"
+          ])
+        ) {
+          changed = true;
         }
       }
     }
 
-    return true;
+    return changed;
   };
 
   // 7. 影院小食模块清空
   const handleCinemaSales = (rv) => {
     if (!rv || typeof rv !== "object") return false;
+    let changed = false;
 
-    rv.activityVos = [];
-    rv.saleList = [];
-    rv.saleCount = "0";
-    rv.hasMore = "0";
-    delete rv.maxCouponDiscount;
-    delete rv.saleModule;
-    delete rv.subTitle;
-    delete rv.url;
+    for (const key of ["activityVos", "saleList"]) {
+      if (Array.isArray(rv[key]) && rv[key].length > 0) {
+        rv[key] = [];
+        changed = true;
+      }
+    }
+    for (const key of ["saleCount", "hasMore"]) {
+      if (key in rv && rv[key] !== "0") {
+        rv[key] = "0";
+        changed = true;
+      }
+    }
+    if (delKeys(rv, ["maxCouponDiscount", "saleModule", "subTitle", "url"])) {
+      changed = true;
+    }
 
-    return true;
+    return changed;
   };
 
   // 8. 我的页资料净化
   const handleUserProfile = (rv) => {
     if (!rv || typeof rv !== "object") return false;
+    let changed = false;
 
-    delete rv.pfMemberBanner;
-    delete rv.pfMemberIdentity;
-    delete rv.descUrl;
-    delete rv.alertDesc;
+    for (const key of ["showChargeCard", "hasAlipayCoupon"]) {
+      if (key in rv && rv[key] !== "false") {
+        rv[key] = "false";
+        changed = true;
+      }
+    }
+    if (
+      delKeys(rv, [
+        "pfMemberBanner",
+        "pfMemberIdentity",
+        "descUrl",
+        "alertDesc",
+        "chargeCardUrl",
+        "profitDesc",
+        "profitDiscount",
+        "profitDiscountNew",
+        "promotionDesc",
+        "usableVoucherCount",
+        "myMcardCount"
+      ])
+    ) {
+      changed = true;
+    }
 
-    rv.showChargeCard = "false";
-    rv.hasAlipayCoupon = "false";
-    delete rv.chargeCardUrl;
-    delete rv.profitDesc;
-    delete rv.profitDiscount;
-    delete rv.profitDiscountNew;
-    delete rv.promotionDesc;
-    delete rv.usableVoucherCount;
-    delete rv.myMcardCount;
-
-    return true;
+    return changed;
   };
 
   // 9. 我的页服务菜单精简（仅保留在线客服）
   const handleMineService = (data) => {
     if (!Array.isArray(data?.returnValue)) return false;
-
+    const before = data.returnValue.length;
     data.returnValue = data.returnValue.filter((item) =>
       String(item?.desc ?? "").includes("客服")
     );
-
-    return true;
+    return data.returnValue.length !== before;
   };
 
-  // 10. 弹窗、悬浮红包、领券条与广告位统一清空
+  // 10. 弹窗、悬浮红包、领券条与广告位统一按需清空
   const handlePopupOrFloat = (data) => {
     if (!data || typeof data !== "object") return false;
-
     let changed = false;
 
     if ("returnValue" in data) {
       if (Array.isArray(data.returnValue)) {
-        data.returnValue = [];
+        if (data.returnValue.length > 0) {
+          data.returnValue = [];
+          changed = true;
+        }
       } else {
         delete data.returnValue;
+        changed = true;
       }
-      changed = true;
     }
 
     for (const key of ["layers", "nodes", "popups", "popupList", "list", "result", "items"]) {
-      if (Array.isArray(data[key])) {
+      if (Array.isArray(data[key]) && data[key].length > 0) {
         data[key] = [];
         changed = true;
       }
     }
 
     if (data.data && typeof data.data === "object") {
-      data.data = Array.isArray(data.data) ? [] : {};
-      changed = true;
-    }
-
-    if (!changed) {
-      for (const key of Object.keys(data)) {
-        if (key !== "returnCode" && key !== "timestamp" && key !== "serverTime") {
-          delete data[key];
+      if (Array.isArray(data.data)) {
+        if (data.data.length > 0) {
+          data.data = [];
           changed = true;
         }
+      } else if (Object.keys(data.data).length > 0) {
+        data.data = {};
+        changed = true;
+      }
+    }
+
+    for (const key of Object.keys(data)) {
+      if (!POPUP_KNOWN_KEYS.has(key)) {
+        delete data[key];
+        changed = true;
       }
     }
 
