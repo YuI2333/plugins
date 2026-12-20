@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 13:44:00
+// 更新日期：2026-12-20 17:36:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -535,12 +535,12 @@
 
     const removedAnnounceIds = new Set();
 
-    // 过滤影城卡、券包及日期下方优惠领券条
+    // 仅过滤影城卡与券包，保留 type=13 的日期下方优惠领券条
     if (Array.isArray(rv.announceVos)) {
       const before = rv.announceVos.length;
       rv.announceVos = rv.announceVos.filter((item) => {
         const type = String(item?.type ?? "");
-        const isRemoved = type === "0" || type === "-8" || type === "13";
+        const isRemoved = type === "0" || type === "-8";
         if (isRemoved && item?.announceId) {
           removedAnnounceIds.add(item.announceId);
         }
