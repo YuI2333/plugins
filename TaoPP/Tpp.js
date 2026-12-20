@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 07:56:00
+// 更新日期：2026-12-20 08:00:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -26,8 +26,7 @@
     "alipay_life_now_film_component_with_buy_button", // 热映影片
     "alipay_life_preview_video",                      // 新热预告
     "alipay_life_soon_film_component",                // 即将上映
-    "alipay_life_show_rank_component",                // 新片想看榜
-    "local_life_home_must_see_performance"            // 必看演出
+    "alipay_life_show_rank_component"                 // 新片想看榜
   ]);
 
   const CINEMA_KEEP_IDS = new Set([
