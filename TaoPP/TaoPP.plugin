@@ -1,7 +1,7 @@
 #!name = 淘票票去广告
-#!desc = 净化支付宝淘票票小程序首页、影院、热映/待映列表、电影详情页、排期页及我的页广告与营销元素
+#!desc = 净化支付宝淘票票小程序首页、影院、热映/待映列表、电影详情页、排期页、我的页及灯塔专业版实时票房页广告与营销元素
 #!author = YuI2333
-#!date = 2026-12-20 13:33:00
+#!date = 2026-12-20 13:44:00
 
 [Rewrite]
 # 强制 MTOP 电影接口使用 gzip 响应，避免 zstd/br 导致脚本无法解析
@@ -10,6 +10,9 @@ request if ${url} ~= /^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\./i 
 [Script]
 # 电影详情页 H5 注入：隐藏影评“有帮助”按钮并拦截点击“想看”后的弹窗
 http-response ^https?:\/\/m\.taopiaopiao\.com\/movies\/detail\.html(?:\?|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body=true, timeout=10, tag=淘票票电影详情页H5净化
+
+# 灯塔专业版 H5 注入：隐藏底部 App 下载推广悬浮条
+http-response ^https?:\/\/piaofang\.taopiaopiao\.com\/app\/.*\.html(?:\?|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body=true, timeout=10, tag=淘票票灯塔专业版H5净化
 
 # 首页、推荐流、影院页、热映/待映列表及电影详情页接口净化
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.aristotle\.get\/.*(?:alipay_life_home|alipay_local_life_feed|alipay_life_cinema_tab|alipay_life_now_show_tab|alipay_life_soon_show_tab|tpp_show_detail) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body=true, timeout=10, tag=淘票票首页影院及详情页净化
@@ -21,4 +24,4 @@ http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.(?:mtopcine
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopindependentadvertiseapi\.querycmsadvertise\/.*local_mine_service script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body=true, timeout=10, tag=淘票票我的页菜单精简
 
 [MitM]
-hostname = guide-acs.m.taobao.com, m.taopiaopiao.com
+hostname = guide-acs.m.taobao.com, m.taopiaopiao.com, piaofang.taopiaopiao.com
