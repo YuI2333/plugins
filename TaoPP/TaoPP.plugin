@@ -1,7 +1,7 @@
-# 更新日期：2026-12-20 07:56:00
+# 更新日期：2026-12-20 08:09:00
 #!name = 淘票票小程序去广告
-#!desc = 首页、影院、排期、电影详情页及我的页净化（内置防压缩降级）
-#!date = 2026-12-20 07:56:00
+#!desc = 首页、影院、选影院、排期、电影详情页及我的页净化（内置防压缩降级）
+#!date = 2026-12-20 08:09:00
 
 [Rewrite]
 ^https?:\/\/ilce\.alicdn\.com\/minolta\/.*ad_mgr reject-200
@@ -9,11 +9,12 @@ request if ${url} ~= /^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\./i 
 
 [Script]
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.life\.aristotle\.get\/\d+\.\d+\?.*(?:alipay_life_home|alipay_life_cinema_tab|alipay_local_life_feed|tpp_show_detail) script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票首页影院及详情页净化
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopcinemaapi\.getcinemalistinpage\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票选影院页净化
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopscheduleapi\.getnewcinemaschedules\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票排期页净化
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopscheduleapi\.getcinemasales\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票去除小食模块
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopuserapi\.getminiuserprofile\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票我的页资料净化
 http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopindependentadvertiseapi\.querycmsadvertise\/\d+\.\d+\?.*local_mine_service script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票我的页菜单精简
-http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.(?:life\.popup\.get|mtophomefloatapi\.getcouponnotify|mtopinteractionapi\.querytinyredpacketnologin|mtopcyclediscountapi\.getcouponnotify)\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票去除弹窗悬浮红包与领券条
+http-response ^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.film\.(?:life\.popup\.get|mtophomefloatapi\.getcouponnotify|mtopinteractionapi\.querytinyredpacket(?:nologin)?|mtopcyclediscountapi\.getcouponnotify|mtopitemadvertiseapi\.queryadvertise)\/\d+\.\d+\? script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票去除弹窗悬浮红包领券条与广告
 http-response ^https?:\/\/m\.taopiaopiao\.com\/movies\/detail\.html(?:\?.*)?$ script-path = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/Tpp.js, requires-body = true, tag = 淘票票详情页样式净化
 
 [MitM]
