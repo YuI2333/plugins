@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 17:43:00
+// 更新日期：2026-12-20 22:52:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -643,7 +643,37 @@
     return changed;
   };
 
-  // 9. 我的页资料净化
+  // 9. 选座页净化（去底部观影提示栏、影城卡优惠标签及切换场次营销标签）
+  const handleScheduleSeat = (rv) => {
+    if (!rv || typeof rv !== "object") return false;
+    let changed = false;
+
+    for (const key of ["tipMessageItemList", "cardDiscountTags"]) {
+      if (Array.isArray(rv[key]) && rv[key].length > 0) {
+        rv[key] = [];
+        changed = true;
+      }
+    }
+
+    if (Array.isArray(rv.fastSchedules)) {
+      for (const item of rv.fastSchedules) {
+        if (
+          delKeys(item?.scheduleTagVO, [
+            "tinyTag",
+            "cardActivityTag",
+            "firstOrderActivityTag",
+            "cardDiscountTag"
+          ])
+        ) {
+          changed = true;
+        }
+      }
+    }
+
+    return changed;
+  };
+
+  // 10. 我的页资料净化
   const handleUserProfile = (rv) => {
     if (!rv || typeof rv !== "object") return false;
     let changed = false;
@@ -675,7 +705,7 @@
     return changed;
   };
 
-  // 10. 我的页服务菜单精简（仅保留在线客服）
+  // 11. 我的页服务菜单精简（仅保留在线客服）
   const handleMineService = (data) => {
     if (!Array.isArray(data?.returnValue)) return false;
     const before = data.returnValue.length;
@@ -685,7 +715,7 @@
     return data.returnValue.length !== before;
   };
 
-  // 11. 弹窗、悬浮红包、领券条与广告位统一按需清空
+  // 12. 弹窗、悬浮红包、领券条与广告位统一按需清空
   const handlePopupOrFloat = (data) => {
     if (!data || typeof data !== "object") return false;
     let changed = false;
@@ -757,6 +787,8 @@
       modified = handleCinemaSchedules(obj?.data?.returnValue);
     } else if (api === "mtop.film.mtopscheduleapi.getcinemasales") {
       modified = handleCinemaSales(obj?.data?.returnValue);
+    } else if (api === "mtop.film.mtopseatapi.getscheduleseat") {
+      modified = handleScheduleSeat(obj?.data?.returnValue);
     } else if (api === "mtop.film.mtopuserapi.getminiuserprofile") {
       modified = handleUserProfile(obj?.data?.returnValue);
     } else if (
