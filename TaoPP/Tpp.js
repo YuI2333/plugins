@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 13:29:00
+// 更新日期：2026-12-20 13:38:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -51,6 +51,11 @@
     "4",  // 券包
     "14", // 小食券
     "21"  // 特惠
+  ]);
+
+  const CINEMA_FILTER_REMOVE_CODES = new Set([
+    "3",  // 观影小食
+    "21"  // 影城卡
   ]);
 
   const POPUP_KNOWN_KEYS = new Set([
@@ -110,6 +115,40 @@
     ) {
       changed = true;
     }
+    return changed;
+  };
+
+  const cleanCinemaFilters = (container) => {
+    if (!container || typeof container !== "object") return false;
+    let changed = false;
+
+    const filter = container.cinemaFilter;
+    if (filter && typeof filter === "object") {
+      if (Array.isArray(filter.memberSupportFilters) && filter.memberSupportFilters.length > 0) {
+        filter.memberSupportFilters = [];
+        changed = true;
+      }
+      if (Array.isArray(filter.supportFilters)) {
+        const before = filter.supportFilters.length;
+        filter.supportFilters = filter.supportFilters.filter(
+          (item) => !CINEMA_FILTER_REMOVE_CODES.has(String(item?.code ?? ""))
+        );
+        if (filter.supportFilters.length !== before) changed = true;
+      }
+    }
+
+    if (Array.isArray(container.fastFilter)) {
+      const before = container.fastFilter.length;
+      container.fastFilter = container.fastFilter.filter((item) => {
+        const groupId = String(item?.groupId ?? "");
+        const code = String(item?.code ?? "");
+        if (groupId === "memberSupport") return false;
+        if (groupId === "supportList" && CINEMA_FILTER_REMOVE_CODES.has(code)) return false;
+        return true;
+      });
+      if (container.fastFilter.length !== before) changed = true;
+    }
+
     return changed;
   };
 
@@ -242,6 +281,7 @@
             section.item.mCardBanners = [];
             changed = true;
           }
+          if (cleanCinemaFilters(section.item)) changed = true;
           if (cleanCinemaList(section.item.cinemas)) changed = true;
         }
       }
@@ -454,7 +494,7 @@
     return state.changed;
   };
 
-  // 6. 选影院页净化（去快闪红包横幅、去影院营销标签与观影小食标签）
+  // 6. 选影院页净化（去快闪红包横幅、去影院筛选项营销项及列表标签）
   const handleCinemaListInPage = (rv) => {
     if (!rv || typeof rv !== "object") return false;
     let changed = false;
@@ -467,6 +507,7 @@
       rv.mCardBanners = [];
       changed = true;
     }
+    if (cleanCinemaFilters(rv)) changed = true;
     if (cleanCinemaList(rv.cinemas)) changed = true;
 
     return changed;
@@ -502,10 +543,9 @@
       }
       if (Array.isArray(rv.cinemaVo.supportList)) {
         const before = rv.cinemaVo.supportList.length;
-        rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter((item) => {
-          const code = String(item?.code ?? "");
-          return code !== "21" && code !== "3";
-        });
+        rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter(
+          (item) => !CINEMA_FILTER_REMOVE_CODES.has(String(item?.code ?? ""))
+        );
         if (rv.cinemaVo.supportList.length !== before) changed = true;
       }
     }
