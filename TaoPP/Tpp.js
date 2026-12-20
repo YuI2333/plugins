@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 08:32:00
+// 更新日期：2026-12-20 13:29:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -104,7 +104,8 @@
         "flashCoupon",
         "discountTags",
         "promoInfo",
-        "showMark"
+        "showMark",
+        "showMarks"
       ])
     ) {
       changed = true;
@@ -252,7 +253,31 @@
     return changed;
   };
 
-  // 4. 电影详情页净化
+  // 4. 正在热映 / 即将上映标签页净化（复用 cleanShow 去红色优惠标签、抽奖标记与制式角标）
+  const handleShowTab = (data) => {
+    if (!Array.isArray(data?.layers)) return false;
+    let changed = false;
+
+    for (const layer of data.layers) {
+      if (!Array.isArray(layer?.sections)) continue;
+      for (const section of layer.sections) {
+        if (Array.isArray(section?.item?.result)) {
+          for (const show of section.item.result) {
+            if (cleanShow(show)) changed = true;
+          }
+        }
+        if (Array.isArray(section?.item?.showList)) {
+          for (const show of section.item.showList) {
+            if (cleanShow(show)) changed = true;
+          }
+        }
+      }
+    }
+
+    return changed;
+  };
+
+  // 5. 电影详情页净化
   const cleanDetailNodes = (nodes, state) => {
     if (!Array.isArray(nodes)) return nodes;
 
@@ -429,7 +454,7 @@
     return state.changed;
   };
 
-  // 5. 选影院页净化（去快闪红包横幅、去影院营销标签与观影小食标签）
+  // 6. 选影院页净化（去快闪红包横幅、去影院营销标签与观影小食标签）
   const handleCinemaListInPage = (rv) => {
     if (!rv || typeof rv !== "object") return false;
     let changed = false;
@@ -447,7 +472,7 @@
     return changed;
   };
 
-  // 6. 影院排期页净化
+  // 7. 影院排期页净化
   const handleCinemaSchedules = (rv) => {
     if (!rv || typeof rv !== "object") return false;
     let changed = false;
@@ -540,7 +565,7 @@
     return changed;
   };
 
-  // 7. 影院小食模块清空
+  // 8. 影院小食模块清空
   const handleCinemaSales = (rv) => {
     if (!rv || typeof rv !== "object") return false;
     let changed = false;
@@ -564,7 +589,7 @@
     return changed;
   };
 
-  // 8. 我的页资料净化
+  // 9. 我的页资料净化
   const handleUserProfile = (rv) => {
     if (!rv || typeof rv !== "object") return false;
     let changed = false;
@@ -596,7 +621,7 @@
     return changed;
   };
 
-  // 9. 我的页服务菜单精简（仅保留在线客服）
+  // 10. 我的页服务菜单精简（仅保留在线客服）
   const handleMineService = (data) => {
     if (!Array.isArray(data?.returnValue)) return false;
     const before = data.returnValue.length;
@@ -606,7 +631,7 @@
     return data.returnValue.length !== before;
   };
 
-  // 10. 弹窗、悬浮红包、领券条与广告位统一按需清空
+  // 11. 弹窗、悬浮红包、领券条与广告位统一按需清空
   const handlePopupOrFloat = (data) => {
     if (!data || typeof data !== "object") return false;
     let changed = false;
@@ -664,6 +689,11 @@
         modified = handleHomeFeed(obj.data);
       } else if (url.includes("alipay_life_cinema_tab")) {
         modified = handleCinemaTab(obj.data);
+      } else if (
+        url.includes("alipay_life_now_show_tab") ||
+        url.includes("alipay_life_soon_show_tab")
+      ) {
+        modified = handleShowTab(obj.data);
       } else if (url.includes("tpp_show_detail")) {
         modified = handleShowDetail(obj.data);
       }
