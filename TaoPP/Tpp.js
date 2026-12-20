@@ -1,4 +1,4 @@
-// 更新日期：2026-12-20 08:00:00
+// 更新日期：2026-12-20 08:09:00
 (() => {
   const body = $response.body;
   if (!body) {
@@ -39,6 +39,13 @@
     "tpp_banner_loop",               // 评分下方活动横幅、影评区观影权益包横幅
     "tpp_details_show_ticket",       // 购票可得电子纪念票
     "tpp_details_new_publicity"      // 底部云包场、快闪红包
+  ]);
+
+  const CINEMA_MARKETING_TAG_TYPES = new Set([
+    "2",  // 影城卡
+    "4",  // 券包
+    "14", // 小食券
+    "21"  // 特惠
   ]);
 
   const cleanShow = (show) => {
@@ -135,10 +142,9 @@
           if (Array.isArray(section.item.cinemas)) {
             for (const cinema of section.item.cinemas) {
               if (Array.isArray(cinema?.supportList)) {
-                cinema.supportList = cinema.supportList.filter((tag) => {
-                  const type = String(tag?.tagType ?? "");
-                  return type !== "2" && type !== "4";
-                });
+                cinema.supportList = cinema.supportList.filter(
+                  (tag) => !CINEMA_MARKETING_TAG_TYPES.has(String(tag?.tagType ?? ""))
+                );
               }
             }
           }
@@ -288,30 +294,63 @@
     return true;
   };
 
-  // 5. 影院排期页净化
+  // 5. 选影院页净化（去快闪红包横幅、去影院营销标签）
+  const handleCinemaListInPage = (rv) => {
+    if (!rv || typeof rv !== "object") return false;
+
+    if (Array.isArray(rv.activityBanners)) {
+      rv.activityBanners = [];
+    }
+    if (Array.isArray(rv.mCardBanners)) {
+      rv.mCardBanners = [];
+    }
+
+    if (Array.isArray(rv.cinemas)) {
+      for (const cinema of rv.cinemas) {
+        if (Array.isArray(cinema?.supportList)) {
+          cinema.supportList = cinema.supportList.filter(
+            (tag) => !CINEMA_MARKETING_TAG_TYPES.has(String(tag?.tagType ?? ""))
+          );
+        }
+      }
+    }
+
+    return true;
+  };
+
+  // 6. 影院排期页净化
   const handleCinemaSchedules = (rv) => {
     if (!rv || typeof rv !== "object") return false;
 
     const removedAnnounceIds = new Set();
 
+    // 过滤影城卡、券包及日期下方优惠领券条
     if (Array.isArray(rv.announceVos)) {
       rv.announceVos = rv.announceVos.filter((item) => {
         const type = String(item?.type ?? "");
-        const isCardOrCoupon = type === "0" || type === "-8";
-        if (isCardOrCoupon && item?.announceId) {
+        const isRemoved = type === "0" || type === "-8" || type === "13";
+        if (isRemoved && item?.announceId) {
           removedAnnounceIds.add(item.announceId);
         }
-        return !isCardOrCoupon;
+        return !isRemoved;
       });
     }
 
     delete rv.mCardItemVO;
 
-    if (Array.isArray(rv.cinemaVo?.supportList)) {
-      rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter((item) => {
-        const code = String(item?.code ?? "");
-        return code !== "21" && code !== "3";
-      });
+    // 过滤顶部儿童免票文字提示（code 7）及影城卡/观影小食标签
+    if (rv.cinemaVo && typeof rv.cinemaVo === "object") {
+      delete rv.cinemaVo.notice;
+      delete rv.cinemaVo.cinemaNotice;
+      delete rv.cinemaVo.tips;
+      delete rv.cinemaVo.topNotice;
+
+      if (Array.isArray(rv.cinemaVo.supportList)) {
+        rv.cinemaVo.supportList = rv.cinemaVo.supportList.filter((item) => {
+          const code = String(item?.code ?? "");
+          return code !== "21" && code !== "3" && code !== "7";
+        });
+      }
     }
 
     if (rv.showScheduleMap && typeof rv.showScheduleMap === "object") {
@@ -341,9 +380,12 @@
       }
     }
 
+    // 去除影片缩略图上的“快闪减3”角标及其他营销角标
     if (Array.isArray(rv.showVos)) {
       for (const show of rv.showVos) {
         if (show && typeof show === "object") {
+          delete show.flashTagIcon;
+          delete show.discount;
           delete show.activityTag;
           delete show.tinyTag;
           delete show.discountTags;
@@ -356,7 +398,7 @@
     return true;
   };
 
-  // 6. 影院小食模块清空
+  // 7. 影院小食模块清空
   const handleCinemaSales = (rv) => {
     if (!rv || typeof rv !== "object") return false;
 
@@ -372,7 +414,7 @@
     return true;
   };
 
-  // 7. 我的页资料净化
+  // 8. 我的页资料净化
   const handleUserProfile = (rv) => {
     if (!rv || typeof rv !== "object") return false;
 
@@ -394,7 +436,7 @@
     return true;
   };
 
-  // 8. 我的页服务菜单精简（仅保留在线客服）
+  // 9. 我的页服务菜单精简（仅保留在线客服）
   const handleMineService = (data) => {
     if (!Array.isArray(data?.returnValue)) return false;
 
@@ -405,7 +447,7 @@
     return true;
   };
 
-  // 9. 首页弹窗、悬浮红包与领券条统一清空
+  // 10. 弹窗、悬浮红包、领券条与广告位统一清空
   const handlePopupOrFloat = (data) => {
     if (!data || typeof data !== "object") return false;
 
@@ -459,6 +501,8 @@
       } else if (url.includes("tpp_show_detail")) {
         modified = handleShowDetail(obj.data);
       }
+    } else if (api === "mtop.film.mtopcinemaapi.getcinemalistinpage") {
+      modified = handleCinemaListInPage(obj?.data?.returnValue);
     } else if (api === "mtop.film.mtopscheduleapi.getnewcinemaschedules") {
       modified = handleCinemaSchedules(obj?.data?.returnValue);
     } else if (api === "mtop.film.mtopscheduleapi.getcinemasales") {
@@ -473,8 +517,10 @@
     } else if (
       api === "mtop.film.life.popup.get" ||
       api === "mtop.film.mtophomefloatapi.getcouponnotify" ||
+      api === "mtop.film.mtopinteractionapi.querytinyredpacket" ||
       api === "mtop.film.mtopinteractionapi.querytinyredpacketnologin" ||
-      api === "mtop.film.mtopcyclediscountapi.getcouponnotify"
+      api === "mtop.film.mtopcyclediscountapi.getcouponnotify" ||
+      api === "mtop.film.mtopitemadvertiseapi.queryadvertise"
     ) {
       modified = handlePopupOrFloat(obj?.data);
     }
