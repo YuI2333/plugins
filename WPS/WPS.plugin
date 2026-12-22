@@ -1,4 +1,3 @@
-# 更新日期：2026-12-22 14:23:00
 #!name=WPS国际版
 #!desc=移除WPS国际版的订阅弹窗、悬浮推广、更新提示、会员卡片与附加广告上报
 #!date=2026-12-22 14:23:00
@@ -17,9 +16,6 @@
 ^https:\/\/kpay\.wps\.com\/kpaycenter\/kpaycenter\/api\/subscription\/query_upgrade([?].*)?$ reject-dict
 # 拦截推送设备信息上报
 ^https:\/\/iospush\.wps\.cn\/api\/user\/reportex([?].*)?$ reject-dict
-# 拦截 WPS 专属 Facebook SDK 埋点与开关拉取（限定 App ID 986317108121171）
-^https:\/\/graph\.facebook\.com\/v\d+\.\d+\/986317108121171(\/mobile_sdk_gk)?([?].*)?$ reject-dict
-^https:\/\/graph\.facebook\.com\/v\d+\.\d+([?].*)?$ reject-dict
 
 [MitM]
 hostname = firebaseremoteconfig.googleapis.com, iosapi.wps.com, ovs-shopwindow-server-sg.wps.com, vip.wps.cn, kpay.wps.com, iospush.wps.cn, graph.facebook.com
