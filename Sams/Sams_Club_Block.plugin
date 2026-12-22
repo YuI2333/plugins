@@ -1,7 +1,7 @@
-# 更新日期：2026-12-22 12:39:00
+# 更新日期：2026-12-22 12:52:00
 #!name=山姆
 #!desc=拦截各种无用模块和弹窗
-#!date=2026-12-22 12:39:00
+#!date=2026-12-22 12:52:00
 #!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/Sams.PNG
 
 [Rewrite]
@@ -11,9 +11,9 @@
 
 # ==================== 直接拦截 ====================
 # 卓越会员升级弹窗、开屏促销与购物车反馈金提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/(membership\/trans\/v\d\/getRebateDesc|window\/getGoUpPlus|screen_promotion\/get) reject-dict
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/(membership\/trans\/v\d\/getRebateDesc|window\/getGoUpPlus|screen_promotion\/get)([?].*)?$ reject-dict
 # 加购弹窗推荐、订单底部推荐与购物车猜你喜欢
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/(spu\/addCartRecommend|order\/orderDetailRecommend$|cartRecommendFlow\/recommend$) reject-dict
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/(spu\/addCartRecommend|order\/orderDetailRecommend|cartRecommendFlow\/recommend)([?].*)?$ reject-dict
 # 商品详情一起买与我的页面常买列表
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(goods-portal\/spu\/queryBySpuId|edge\/trade\/order\/getOftenBuyGoods)$ reject-dict
 # 通知角标数字与通知列表一刀切
@@ -21,9 +21,9 @@
 # 门店页面商品列表与我的页面门店服务
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/merchant\/(visitStoreApi\/queryRecommendGoodsList|storeApi\/getStoreServerListV2)$ reject-dict
 # 搜索猜你喜欢、个人中心推广与版本更新拦截
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/(hotwordsStore\/queryList|personCenterEntrance\/query|appVersionUpdate\/getAppVersionUpdateInfo|portal\/beUpdate) reject-dict
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/(hotwordsStore\/queryList|personCenterEntrance\/query|appVersionUpdate\/getAppVersionUpdateInfo|portal\/beUpdate)([?].*)?$ reject-dict
 # 搜索热搜精选与骑手评价弹窗
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(channel\/searchRankGroup\/getOneGroup|comment\/commentTouch\/getPerformanceTouchOrder) reject-dict
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(channel\/searchRankGroup\/getOneGroup|comment\/commentTouch\/getPerformanceTouchOrder)([?].*)?$ reject-dict
 
 # ==================== 响应体改写（正则） ====================
 # 我的页面调研弹窗
@@ -52,6 +52,8 @@
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/search([?].*)?$ response-body-json-jq '(objects | .data | objects | .trySearchKeywordResponse | objects | select(.dataList | arrays | length > 0)) |= (. + {"dataList":[],"totalCount":0})'
 # 搜索结果去推荐商品
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/searchRecommendByKeyword response-body-json-jq '(objects | .data | objects) |= (((.dataList, .searchFilterList, .cardFilterList) | arrays) = [] | ((select(has("totalCount")) | .totalCount), (select(has("pageSize")) | .pageSize)) = 0 | ((select(has("hasNextPage")) | .hasNextPage), (select(has("isNextPage")) | .isNextPage)) = false)'
+# 订单搜索页等场景常买清单模块
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/order\/getOftenBuyProductList([?].*)?$ response-body-json-jq '(objects | .data | objects) |= (. + {"spuList":[],"end":true,"isHideOftenBuy":true,"isCloseOftenBuy":true})'
 # 各个页面右下角调研按钮与弹窗
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/research\/getQuestion response-body-json-jq '(objects | .data | objects) |= (((select(.questionList) | .questionList), (select(.crowdList) | .crowdList)) = [] | . + {"cartSurveyPopupScreen":0,"detailSurveyPopupScreen":0,"searchSurveyPopupScreen":0,"homeSurveyPopupScreen":0,"startTime":"2000-01-01T00:00:00.000+00:00","endTime":"2000-01-01T00:00:00.000+00:00","researchEntranceStyle":0,"researchEntranceOneDay":0,"researchScene":0,"foldTitle":"","researchTitle":"","researchId":""})'
 # 结算页省心带一件及结算/订单列表/订单详情天气横幅
