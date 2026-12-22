@@ -1,5 +1,6 @@
 #!name=大师兄与松子影视
 #!desc=大师兄影视与松子影视去弹窗广告及播放线路直连
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/YS/DSX.png
 
 [Rule]
 # === 松子影视 ===
