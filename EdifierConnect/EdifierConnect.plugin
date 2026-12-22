@@ -1,6 +1,7 @@
 #!name=EdifierConnect
 #!desc=去开屏广告
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/EdifierConnect/Edifier%20Connect.PNG
+
 [Rewrite]
 request if ${url} ~= /^https?:\/\/admin-app\.edifier\.com\/edifier_provider\/public\/getAppMarqueeForApp/i then reject(200)
 
