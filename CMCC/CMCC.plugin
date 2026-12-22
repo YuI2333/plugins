@@ -1,6 +1,7 @@
 #!name=中国移动
 #!desc=自用，去启动广告，提取自RuCu6的MyBlockAds插件合集
 #!author=RuCu6
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/CMCC/CMCC.PNG
 #!date=2026-12-14 23:48:23
 
 [Script]
