@@ -1,6 +1,6 @@
-# 更新日期：2026-12-22 08:34:00
+# 更新日期：2026-12-22 08:39:00
 #!name=墨迹天气去广告
-#!desc=移除开屏广告、天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费横幅。
+#!desc=移除开屏广告、天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费与桌面组件引导横幅。
 #!openUrl=https://apps.apple.com/app/id434209233
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -9,7 +9,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MojiWeather.png
-#!date=2026-12-22 08:34:00
+#!date=2026-12-22 08:39:00
 
 [Rule]
 # 开屏广告
@@ -28,8 +28,8 @@ request if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/advertising_goods/
 # 时景关注页推荐
 request if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/user\/dynamic_v\d+\/json\/someone_interest/i then reject_dict(200)
 
-# 精简我的页面
-response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/entrance\/list/i then response.json.jq("if (.entrance_region_res_list | type) == \"array\" then .entrance_region_res_list |= map(select(.region_name | IN(\"皇冠区域\", \"banner区\", \"工具区\", \"我页面灯泡\") | not) | if (.entrance_res_list | type) == \"array\" then .entrance_res_list |= map(select(.entrance_name | IN(\"墨迹钱包\", \"墨圈\") | not)) else . end) else . end")
+# 精简我的页面（含移除桌面天气引导横幅）
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/entrance\/list/i then response.json.jq("if (.entrance_region_res_list | type) == \"array\" then .entrance_region_res_list |= map(select(.region_name | IN(\"皇冠区域\", \"banner区\", \"工具区\", \"我页面灯泡\") | not) | if (.entrance_res_list | type) == \"array\" then .entrance_res_list |= map(select(.entrance_name | IN(\"墨迹钱包\", \"墨圈\", \"Widget引导- iOS\") | not)) else . end) else . end")
 
 # 移除我的页面会员续费横幅
 response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/config\/getConfigByKey/i then response.json.jq("if (.configs | type) == \"object\" then del(.configs.mcs_top_tips) else . end")
