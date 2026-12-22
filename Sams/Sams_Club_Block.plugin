@@ -1,6 +1,7 @@
-# 更新日期：2026-12-22 12:31:00
+# 更新日期：2026-12-22 12:39:00
 #!name=山姆
 #!desc=拦截各种无用模块和弹窗
+#!date=2026-12-22 12:39:00
 #!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/Sams.PNG
 
 [Rewrite]
@@ -12,7 +13,7 @@
 # 卓越会员升级弹窗、开屏促销与购物车反馈金提示
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/(membership\/trans\/v\d\/getRebateDesc|window\/getGoUpPlus|screen_promotion\/get) reject-dict
 # 加购弹窗推荐、订单底部推荐与购物车猜你喜欢
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/(spu\/addCartRecommend|order\/orderDetailRecommend$\vert{}cartRecommendFlow\/recommend$) reject-dict
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/(spu\/addCartRecommend|order\/orderDetailRecommend$|cartRecommendFlow\/recommend$) reject-dict
 # 商品详情一起买与我的页面常买列表
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(goods-portal\/spu\/queryBySpuId|edge\/trade\/order\/getOftenBuyGoods)$ reject-dict
 # 通知角标数字与通知列表一刀切
@@ -48,29 +49,25 @@
 # 评价完成页下方会员晒好物
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/discover\/goodscomment\/getGoodsCommentByStore response-body-json-jq '(objects | .data | objects | select(.userCommentListItemList)) |= (. + {"userCommentListItemList":[],"totalNum":0,"end":true})'
 # 搜索结果去推荐词
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/search([?].*)?$ response-body-json-jq '(objects | .data | objects | .trySearchKeywordResponse | objects | select((.dataList | type) == "array" and (.dataList | length) > 0)) |= (. + {"dataList":[],"totalCount":0})'
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/search([?].*)?$ response-body-json-jq '(objects | .data | objects | .trySearchKeywordResponse | objects | select(.dataList | arrays | length > 0)) |= (. + {"dataList":[],"totalCount":0})'
 # 搜索结果去推荐商品
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/searchRecommendByKeyword response-body-json-jq '(objects | .data | objects) |= (((.dataList, .searchFilterList, .cardFilterList) | arrays) = [] | (select(has("totalCount")) | .totalCount) = 0 | (select(has("pageSize")) | .pageSize) = 0 | (select(has("hasNextPage")) | .hasNextPage) = false | (select(has("isNextPage")) | .isNextPage) = false)'
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/searchRecommendByKeyword response-body-json-jq '(objects | .data | objects) |= (((.dataList, .searchFilterList, .cardFilterList) | arrays) = [] | ((select(has("totalCount")) | .totalCount), (select(has("pageSize")) | .pageSize)) = 0 | ((select(has("hasNextPage")) | .hasNextPage), (select(has("isNextPage")) | .isNextPage)) = false)'
 # 各个页面右下角调研按钮与弹窗
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/research\/getQuestion response-body-json-jq '(objects | .data | objects) |= ((select(.questionList) | .questionList) = [] | (select(.crowdList) | .crowdList) = [] | . + {"cartSurveyPopupScreen":0,"detailSurveyPopupScreen":0,"searchSurveyPopupScreen":0,"homeSurveyPopupScreen":0,"startTime":"2000-01-01T00:00:00.000+00:00","endTime":"2000-01-01T00:00:00.000+00:00","researchEntranceStyle":0,"researchEntranceOneDay":0,"researchScene":0,"foldTitle":"","researchTitle":"","researchId":""})'
-# 付款界面省心带一件、天气提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/settlement\/getSettleInfo response-body-json-jq '(objects | .data | objects) |= (del(.buyToGoInfo) | (.bannerInfo | objects) |= (del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end))'
-# 订单列表天气提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/order\/queryOrderLists response-body-json-jq '(objects | .data | objects | .orderGroupDataList | arrays | .[] | objects | .orders | arrays | .[] | objects | .bannerInfo | objects) |= (del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end)'
-# 订单详情天气提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/order\/queryOrderDetail response-body-json-jq '(objects | .data | objects | .bannerInfo | objects) |= (del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end)'
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/research\/getQuestion response-body-json-jq '(objects | .data | objects) |= (((select(.questionList) | .questionList), (select(.crowdList) | .crowdList)) = [] | . + {"cartSurveyPopupScreen":0,"detailSurveyPopupScreen":0,"searchSurveyPopupScreen":0,"homeSurveyPopupScreen":0,"startTime":"2000-01-01T00:00:00.000+00:00","endTime":"2000-01-01T00:00:00.000+00:00","researchEntranceStyle":0,"researchEntranceOneDay":0,"researchScene":0,"foldTitle":"","researchTitle":"","researchId":""})'
+# 结算页省心带一件及结算/订单列表/订单详情天气横幅
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/(settlement\/getSettleInfo|order\/queryOrder(Lists|Detail)) response-body-json-jq 'def cleanBanner: del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end; (objects | .data | objects) |= (del(.buyToGoInfo) | ((.bannerInfo, (.orderGroupDataList | arrays | .[] | objects | .orders | arrays | .[] | objects | .bannerInfo)) | objects) |= cleanBanner)'
 # 配送界面天气提示
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/delivery\/portal\/weather\/getWeather response-body-json-jq '(objects | .data | objects) |= del(.weather, .weatherEum, .temperature, .windpower, .winddirection, .humidity, .shippedWeatherTips, .unshippedWeatherTips)'
 # 购物车顶部天气延迟与配送文字提示
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/cart\/getUserCart response-body-json-jq '(objects | .data | objects) |= ((.bannerInfo | objects) |= (. + {"deliveryDelayTipsNewList":[],"deliveryDelayTips":""}) | (.floorInfoList | arrays | .[] | objects) |= (((.floorDeliveryNewDesc, .floorDeliveryDesc) | strings | select(contains("全城配") or contains("最快1小时"))) = "" | (.floorDeliveryDescTwo | strings | select(contains("全城配"))) = "" | (.floorDeliveryDescThree | strings | select(contains("配送时段随心选"))) = ""))'
 # 线上专享页面分类按钮角标
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/getPageData response-body-json-jq '(objects | .data | objects | .pageModuleVOList | arrays | .[] | objects | .renderContent | objects | .originalItemList | arrays | .[] | objects) |= ((select(has("showAtmosphereLogo")) | .showAtmosphereLogo) = false | (select(has("atmosLogoShow")) | .atmosLogoShow) = "0" | (select(has("atmosLogoText")) | .atmosLogoText) = "" | (select(has("atmosLogoTextEn")) | .atmosLogoTextEn) = "")'
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/getPageData response-body-json-jq '(objects | .data | objects | .pageModuleVOList | arrays | .[] | objects | .renderContent | objects | .originalItemList | arrays | .[] | objects) |= ((select(has("showAtmosphereLogo")) | .showAtmosphereLogo) = false | (select(has("atmosLogoShow")) | .atmosLogoShow) = "0" | ((select(has("atmosLogoText")) | .atmosLogoText), (select(has("atmosLogoTextEn")) | .atmosLogoTextEn)) = "")'
 # 我的页面续费横幅
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/portal\/AdgroupData\/queryAdgroup$ response-body-json-jq '(objects | .data | select(type == "array" or type == "object")) |= (if type == "array" then [] else ((.[] | arrays) = [] | (.[] | objects | .[] | arrays) = []) end)'
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/portal\/AdgroupData\/queryAdgroup$ response-body-json-jq '(objects | .data | (arrays, (objects | .[] | (arrays, (objects | .[] | arrays))))) = []'
+# 分类页面优化（递归删除分类角标）
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/grouping\/queryNavigation response-body-json-jq 'def clean: del(.iconMsg) | (.children | arrays | .[] | objects) |= clean; (objects | .data | objects | .dataList | arrays | .[] | objects) |= clean'
 
 [Script]
-# 分类页面优化
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/grouping\/queryNavigation script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_category.js, requires-body=true, max-size=3145728, timeout=10, tag=分类优化
 # 首页精简
 http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/homePageRecommendByLocation script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_homepage.js, requires-body=true, max-size=3145728, timeout=10, tag=精简首页
 
