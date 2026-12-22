@@ -1,6 +1,6 @@
-# 更新日期：2026-12-22 08:47:00
+# 更新日期：2026-12-22 08:55:00
 #!name=墨迹天气去广告
-#!desc=移除开屏广告、天气页横幅、短视频流、商品广告及推荐，精简我的页面、移除会员续费与桌面组件引导横幅，并关闭通知引导弹窗与服务页提醒开关。
+#!desc=移除开屏广告、缩短开屏等待时长，移除天气页横幅、短视频流、商品广告及推荐，精简我的页面与服务页。
 #!openUrl=https://apps.apple.com/app/id434209233
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -9,13 +9,16 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MojiWeather.png
-#!date=2026-12-22 08:47:00
+#!date=2026-12-22 08:55:00
 
 [Rule]
 # 开屏广告
 DOMAIN-SUFFIX,adlaunch.moji.com,REJECT
 
 [Rewrite]
+# 缩短开屏广告等待时长
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/upgrade/i then response.json.jq("if (.basic_config | type) == \"object\" then .basic_config.splashWaitTime = [\"0\"] else . end")
+
 # 天气页横幅卡片
 request if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/flycard\/flyCard/i then reject(404)
 
@@ -28,17 +31,17 @@ request if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/advertising_goods/
 # 时景关注页推荐
 request if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/user\/dynamic_v\d+\/json\/someone_interest/i then reject_dict(200)
 
-# 精简我的页面（含移除桌面天气引导横幅）
-response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/entrance\/list/i then response.json.jq("if (.entrance_region_res_list | type) == \"array\" then .entrance_region_res_list |= map(select(.region_name | IN(\"皇冠区域\", \"banner区\", \"工具区\", \"我页面灯泡\") | not) | if (.entrance_res_list | type) == \"array\" then .entrance_res_list |= map(select(.entrance_name | IN(\"墨迹钱包\", \"墨圈\", \"Widget引导- iOS\") | not)) else . end) else . end")
+# 精简我的页面与服务页入口（整区移除桌面天气引导横幅与订阅推送）
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/entrance\/list/i then response.json.jq("if (.entrance_region_res_list | type) == \"array\" then .entrance_region_res_list |= map(select(.region_name | IN(\"皇冠区域\", \"banner区\", \"工具区\", \"我页面灯泡\", \"我页面banner\", \"订阅推送\") | not) | if (.entrance_res_list | type) == \"array\" then .entrance_res_list |= map(select(.entrance_name | IN(\"墨迹钱包\", \"墨圈\", \"Widget引导- iOS\") | not)) else . end) else . end")
 
-# 移除我的页面会员续费横幅
-response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/config\/getConfigByKey/i then response.json.jq("if (.configs | type) == \"object\" then del(.configs.mcs_top_tips) else . end")
+# 移除我的页面与服务页顶部提示横幅
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/config\/getConfigByKey/i then response.json.jq("if (.configs | type) == \"object\" then del(.configs.mcs_top_tips, .configs.service_top_tips_v2) else . end")
 
-# 关闭服务页天气提醒引导
-response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/member_new\/homepage_infov2/i then response.json.jq("if (type == \"object\") and has(\"remind\") then .remind = 0 else . end")
+# 服务页提醒与续费横幅测试（保留会员特权）
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/member_new\/homepage_infov2/i then response.json.jq("if type == \"object\" then del(.remind, .local_remind) | if has(\"user_tips\") then .user_tips = [] else . end | if (.user_member_info | type) == \"object\" then .user_member_info.is_auto_member = 1 else . end else . end")
 
 # 关闭通知引导弹窗与提醒横幅实验开关
-response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/experiment-client\/v\d+\/app\/queryMatchExpts/i then response.json.jq("if (.voList | type) == \"array\" then .voList |= map(if (type == \"object\") and (.paramKey | IN(\"notification_guide_alert\", \"vip_alarm_banner\")) then .paramValue = \"0\" else . end) else . end")
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/experiment-client\/v\d+\/app\/queryMatchExpts/i then response.json.jq("if (.voList | type) == \"array\" then .voList |= map(if (type == \"object\") and (.paramKey | IN(\"notification_guide_alert\", \"notification_guide_new\", \"vip_alarm_banner\")) then . + {\"paramValue\": \"0\", \"invalid\": true} else . end) else . end")
 
 [MitM]
 hostname = *.api.moji.com
