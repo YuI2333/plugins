@@ -1,24 +1,29 @@
-let body = $response.body;
-try {
-    let obj = JSON.parse(body);
-    if (obj.data && obj.data.dataList) {
-        
-        function cleanNode(node) {
-            // 仅无差别删除分类右上角的文字角标 (如：得力文具、野生菌)
-            if (node.iconMsg !== undefined) {
-                delete node.iconMsg;
-            }
-            
-            
-            // 递归清理所有子分类的角标
-            if (node.children && Array.isArray(node.children)) {
-                node.children.forEach(child => cleanNode(child));
-            }
+// 更新日期：2026-12-22 12:31:00
+const body = $response?.body;
+if (!body) {
+    $done({});
+} else {
+    try {
+        const obj = JSON.parse(body);
+        const list = obj?.data?.dataList;
+        let modified = false;
+
+        if (Array.isArray(list)) {
+            const cleanNode = (node) => {
+                if (!node || typeof node !== "object") return;
+                if ("iconMsg" in node) {
+                    delete node.iconMsg;
+                    modified = true;
+                }
+                if (Array.isArray(node.children)) {
+                    node.children.forEach(cleanNode);
+                }
+            };
+            list.forEach(cleanNode);
         }
 
-        obj.data.dataList.forEach(item => cleanNode(item));
+        $done(modified ? { body: JSON.stringify(obj) } : {});
+    } catch (e) {
+        $done({});
     }
-    $done({ body: JSON.stringify(obj) });
-} catch (e) {
-    $done({});
 }
