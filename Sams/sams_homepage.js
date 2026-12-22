@@ -1,105 +1,106 @@
-let body = $response.body;
-try {
-    let obj = JSON.parse(body);
-    if (Array.isArray(obj?.data?.pageModuleVOList)) {
-        const allowList = new Set([
-            "storeTopModule",             
-            "sliderModule",               
-            "imageTextNavigationModule",  
-            "tofuCubeModule",             
-            "blankModule"                 
-        ]);
+// 更新日期：2026-12-22 12:31:00
+const body = $response?.body;
+if (!body) {
+    $done({});
+} else {
+    try {
+        const obj = JSON.parse(body);
+        const modules = obj?.data?.pageModuleVOList;
 
-        let tofuCount = 0;
-        let newList = [];
+        if (!Array.isArray(modules)) {
+            $done({});
+        } else {
+            const allowList = new Set([
+                "storeTopModule",
+                "sliderModule",
+                "imageTextNavigationModule",
+                "tofuCubeModule",
+                "blankModule"
+            ]);
 
-        for (let module of obj.data.pageModuleVOList) {
-            
-            if (module.moduleSign === "imageAdsModule") {
-                let title = module.title || "";
-                let assocName = module.moduleContent?.associationName || "";
-                let advName = module.pageModuleAdvertiserName || "";
+            const cleanBannerItems = (list) => {
+                if (!Array.isArray(list)) return list;
+                return list.filter((item) => {
+                    const t = item?.title || "";
+                    const tEn = item?.titleEn || "";
+                    if (t.includes("商业化") || tEn.includes("商业化") || t.includes("广告")) {
+                        return false;
+                    }
+                    if (item?.boomInterval) item.boomInterval = 99999;
+                    return true;
+                });
+            };
 
-                // 1. 放行透明的图片“分隔符”
-                if (title.includes("分隔") || assocName.includes("分隔")) {
-                    newList.push(module);
+            let tofuCount = 0;
+            const newList = [];
+
+            for (const mod of modules) {
+                if (!mod || typeof mod !== "object") continue;
+
+                if (mod.moduleSign === "imageAdsModule") {
+                    const title = mod.title || "";
+                    const assocName = mod.moduleContent?.associationName || "";
+                    const advName = mod.pageModuleAdvertiserName || "";
+
+                    // 放行透明图片分隔符
+                    if (title.includes("分隔") || assocName.includes("分隔")) {
+                        newList.push(mod);
+                        continue;
+                    }
+
+                    // 识别并过滤顶部动态横幅
+                    if (
+                        title.includes("顶通") ||
+                        title.includes("横幅") ||
+                        advName.includes("顶通") ||
+                        title.toLowerCase().includes("gif")
+                    ) {
+                        if (Array.isArray(mod.renderContent?.originalItemList)) {
+                            mod.renderContent.originalItemList = cleanBannerItems(mod.renderContent.originalItemList);
+                            if (mod.renderContent.originalItemList.length > 0) {
+                                newList.push(mod);
+                            }
+                        }
+                    }
                     continue;
                 }
 
-                // 2. 识别并放行顶部动态横幅（包含 顶通/横幅/gif 等标识）
-                if (title.includes("顶通") || title.includes("横幅") || advName.includes("顶通") || title.toLowerCase().includes("gif")) {
-                    if (module.renderContent?.originalItemList) {
-                        // 过滤横幅内的第三方商业硬广
-                        module.renderContent.originalItemList = module.renderContent.originalItemList.filter(item => {
-                            let itemTitle = item.title || "";
-                            let itemTitleEn = item.titleEn || "";
-                            return !(itemTitle.includes("商业化") || itemTitleEn.includes("商业化") || itemTitle.includes("广告"));
-                        });
+                if (!allowList.has(mod.moduleSign)) continue;
 
-                        // 阻止可能存在的自动轮播
-                        module.renderContent.originalItemList.forEach(item => {
-                            if (item.boomInterval) item.boomInterval = 99999;
+                if (mod.moduleSign === "tofuCubeModule") {
+                    if (++tofuCount > 2) continue;
+                    if (Array.isArray(mod.renderContent?.tofuCubeData)) {
+                        mod.renderContent.tofuCubeData.forEach((tofu) => {
+                            if (!tofu || typeof tofu !== "object") return;
+                            delete tofu.labelImg;
+                            delete tofu.labelImgEn;
+                            tofu.label = "";
+                            tofu.labelEn = "";
                         });
                     }
-
-                    // 过滤后若仍有内部活动内容，则放行该横幅
-                    if (module.renderContent?.originalItemList?.length > 0) {
-                        newList.push(module);
+                } else if (mod.moduleSign === "imageTextNavigationModule") {
+                    if (Array.isArray(mod.renderContent?.originalItemList)) {
+                        mod.renderContent.originalItemList.forEach((item) => {
+                            if (!item || typeof item !== "object") return;
+                            delete item.atmosLogoText;
+                            item.showAtmosphereLogo = false;
+                            item.atmosLogoShow = "0";
+                        });
                     }
-                    continue; 
+                } else if (mod.moduleSign === "sliderModule") {
+                    if (mod.bizStyle) mod.bizStyle.transitionDelay = 99999;
+                    if (Array.isArray(mod.renderContent?.originalItemList)) {
+                        mod.renderContent.originalItemList = cleanBannerItems(mod.renderContent.originalItemList);
+                    }
                 }
 
-                // 其他真正的图片硬广依然会被拦截丢弃
-                continue; 
+                newList.push(mod);
             }
 
-            // 非白名单模块直接拦截（瀑布流推荐商品等亦会被拦截）
-            if (!allowList.has(module.moduleSign)) continue;
-
-            if (module.moduleSign === "tofuCubeModule") {
-                tofuCount++;
-                if (tofuCount > 2) continue;
-                
-                module.renderContent?.tofuCubeData?.forEach(tofu => {
-                    delete tofu.labelImg;
-                    delete tofu.labelImgEn;
-                    tofu.label = "";
-                    tofu.labelEn = "";
-                });
-            }
-
-            if (module.moduleSign === "imageTextNavigationModule") {
-                module.renderContent?.originalItemList?.forEach(item => {
-                    delete item.atmosLogoText;
-                    item.showAtmosphereLogo = false;
-                    item.atmosLogoShow = "0";
-                });
-            }
-
-            if (module.moduleSign === "sliderModule") {
-                if (module.bizStyle) module.bizStyle.transitionDelay = 99999;
-                
-                if (module.renderContent?.originalItemList) {
-                    // 过滤掉包含“商业化”或“广告”标识的第三方硬广
-                    module.renderContent.originalItemList = module.renderContent.originalItemList.filter(item => {
-                        let title = item.title || "";
-                        let titleEn = item.titleEn || "";
-                        return !(title.includes("商业化") || titleEn.includes("商业化") || title.includes("广告"));
-                    });
-
-                    // 阻止自动轮播
-                    module.renderContent.originalItemList.forEach(item => {
-                        if (item.boomInterval) item.boomInterval = 99999;
-                    });
-                }
-            }
-
-            newList.push(module);
+            obj.data.pageModuleVOList = newList;
+            $done({ body: JSON.stringify(obj) });
         }
-        
-        obj.data.pageModuleVOList = newList;
+    } catch (e) {
+        $done({});
     }
-    $done({ body: JSON.stringify(obj) });
-} catch (e) {
-    $done({});
 }
