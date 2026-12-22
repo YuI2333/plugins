@@ -1,6 +1,7 @@
 # 更新日期：2026-12-16 21:05:00
 #!name=山姆
 #!desc=拦截各种无用模块和弹窗
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/Sams.PNG
 
 [Rewrite]
 # 我的页面调研弹窗
