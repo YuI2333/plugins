@@ -1,6 +1,6 @@
-# 更新日期：2026-12-22 09:03:00
+# 更新日期：2026-12-22 09:05:00
 #!name=墨迹天气去广告
-#!desc=移除开屏广告并优化启动等待，移除天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费横幅。
+#!desc=移除开屏广告并缩短开屏等待时长，移除天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费横幅。
 #!openUrl=https://apps.apple.com/app/id434209233
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -9,12 +9,13 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MojiWeather.png
-#!date=2026-12-22 09:03:00
+#!date=2026-12-22 09:05:00
+
+[Rule]
+# 开屏广告
+DOMAIN-SUFFIX,adlaunch.moji.com,REJECT
 
 [Rewrite]
-# 开屏广告
-request if ${url} ~= /^https?:\/\/adlaunch\.moji\.com/i then reject_dict(200)
-
 # 缩短开屏广告等待时长
 response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/upgrade/i then response.json.jq("if (.basic_config | type) == \"object\" then .basic_config.splashWaitTime = [\"0\"] else . end")
 
@@ -37,4 +38,4 @@ response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/entrance\/list/i 
 response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/config\/getConfigByKey/i then response.json.jq("if (.configs | type) == \"object\" then del(.configs.mcs_top_tips) else . end")
 
 [MitM]
-hostname = *.api.moji.com, adlaunch.moji.com
+hostname = *.api.moji.com
