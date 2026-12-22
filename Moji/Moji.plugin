@@ -1,6 +1,6 @@
-# 更新日期：2026-12-22 08:39:00
+# 更新日期：2026-12-22 08:47:00
 #!name=墨迹天气去广告
-#!desc=移除开屏广告、天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费与桌面组件引导横幅。
+#!desc=移除开屏广告、天气页横幅、短视频流、商品广告及推荐，精简我的页面、移除会员续费与桌面组件引导横幅，并关闭通知引导弹窗与服务页提醒开关。
 #!openUrl=https://apps.apple.com/app/id434209233
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
@@ -9,7 +9,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MojiWeather.png
-#!date=2026-12-22 08:39:00
+#!date=2026-12-22 08:47:00
 
 [Rule]
 # 开屏广告
@@ -33,6 +33,12 @@ response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/entrance\/list/i 
 
 # 移除我的页面会员续费横幅
 response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/config\/getConfigByKey/i then response.json.jq("if (.configs | type) == \"object\" then del(.configs.mcs_top_tips) else . end")
+
+# 关闭服务页天气提醒引导
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/json\/member_new\/homepage_infov2/i then response.json.jq("if (type == \"object\") and has(\"remind\") then .remind = 0 else . end")
+
+# 关闭通知引导弹窗与提醒横幅实验开关
+response if ${url} ~= /^https?:\/\/[^\/]*api\.moji\.com\/experiment-client\/v\d+\/app\/queryMatchExpts/i then response.json.jq("if (.voList | type) == \"array\" then .voList |= map(if (type == \"object\") and (.paramKey | IN(\"notification_guide_alert\", \"vip_alarm_banner\")) then .paramValue = \"0\" else . end) else . end")
 
 [MitM]
 hostname = *.api.moji.com
