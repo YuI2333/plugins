@@ -1,12 +1,25 @@
-# 更新日期：2026-12-22 13:14:00
+# 更新日期：2026-12-22 14:23:00
 #!name=WPS国际版
-#!desc=移除WPS国际版的订阅弹窗、悬浮推广、更新提示与会员推广卡片
-#!date=2026-12-22 13:14:00
+#!desc=移除WPS国际版的订阅弹窗、悬浮推广、更新提示、会员卡片与附加广告上报
+#!date=2026-12-22 14:23:00
 #!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/WPS/WPS2.png
 
 [Rewrite]
 # 净化 Firebase 远程配置中的弹窗、悬浮推广、顶部 Pro 入口、更新提示与会员卡片
 ^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/wps-ios-351108\/namespaces\/firebase:fetch([?].*)?$ response-body-json-jq 'def p(k; f): if has(k) then .[k] |= (. as $s | if type == "string" then (try (fromjson | if type == "object" then (f | tojson) else $s end) catch $s) else . end) else . end; def clr(k): if has(k) then .[k] = "{}" else . end; (objects | .entries | objects) |= (p("comp_top_guide"; .switch = 0 | .day = "9999") | p("comp_top_guide_hightpriority"; .switch = 0) | p("home_top_guide"; .switch = 0) | p("home_top_guide_hightpriority"; .switch = 0) | p("home_banner_guide"; .switch = 0) | p("splash_ad"; .switch = 0) | p("usercenter_banner_config"; .switch = 0) | p("us_login_pay_config"; .pay = 0) | p("login_tips_pops"; .guide_switch = 0 | .first_show_switch = 0) | p("rate_guide"; .guide_switch = 0) | p("mac_download_guide"; .guide_switch = 0) | p("module_float_show"; .switch = 0 | (.modules | objects | .[] | objects | .switch) = 0) | p("splash_login_process"; .login_switch = 0 | .login_again_switch = 0 | .guide_page_switch = 0) | p("us_launch_config"; (.launchSteps | arrays) |= map(select(. != "guide" and . != "subscribe" and . != "whatsnew")) | (.subscribe_guide_config | objects) |= (. + {"preventing_fatigue_times":0,"preventing_fatigue_days":9999,"old_preventing_fatigue_times":0,"old_preventing_fatigue_days":9999})) | p("app_component_save_modal"; .max_daily_display_count = 0 | .list = []) | p("app_component_share_modal"; .max_daily_display_count = 0 | .list = []) | p("float_ad_config"; (.float_ad_config | objects | .configs) = []) | p("share_send"; .retain_popup_switch = 0) | p("firebase_switch"; .home_sys_files_popup_switch = 0) | p("us_ai_config"; (.early_bird | objects | .switch) = 0) | p("us_tool_banners_config"; ((.vip, .noVip) | objects | .ad | objects | .ad_banners) = []) | clr("home_banner_trialed_guide") | clr("app_home_operation_modal") | clr("launch_whats_new") | clr("us_appupdate_config") | clr("us_appupdate_config_v2") | clr("us_me_page_wpspro_config") | clr("us_me_page_wpspro_config_v2"))'
+# 拦截 VIP 广告参数下发
+^https:\/\/iosapi\.wps\.com\/vip_ad_param\/api\/ad\/param_all_version([?].*)?$ reject-200
+# 拦截海外促销橱窗、试用引导与分享权益入口
+^https:\/\/ovs-shopwindow-server-sg\.wps\.com\/api\/v\d+\/(get_trial_(info|num)|share_rights\/get_entry_info)([?].*)?$ reject-dict
+# 拦截会员领券奖励配置
+^https:\/\/vip\.wps\.cn\/pay\/configure\/iosreward([?].*)?$ reject-dict
+# 拦截订阅升级查询引导
+^https:\/\/kpay\.wps\.com\/kpaycenter\/kpaycenter\/api\/subscription\/query_upgrade([?].*)?$ reject-dict
+# 拦截推送设备信息上报
+^https:\/\/iospush\.wps\.cn\/api\/user\/reportex([?].*)?$ reject-dict
+# 拦截 WPS 专属 Facebook SDK 埋点与开关拉取（限定 App ID 986317108121171）
+^https:\/\/graph\.facebook\.com\/v\d+\.\d+\/986317108121171(\/mobile_sdk_gk)?([?].*)?$ reject-dict
+^https:\/\/graph\.facebook\.com\/v\d+\.\d+([?].*)?$ reject-dict
 
 [MitM]
-hostname = firebaseremoteconfig.googleapis.com
+hostname = firebaseremoteconfig.googleapis.com, iosapi.wps.com, ovs-shopwindow-server-sg.wps.com, vip.wps.cn, kpay.wps.com, iospush.wps.cn, graph.facebook.com
