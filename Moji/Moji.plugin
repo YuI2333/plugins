@@ -1,6 +1,6 @@
 # 更新日期：2026-12-22 09:05:00
-#!name=墨迹天气去广告
-#!desc=移除开屏广告并缩短开屏等待时长，移除天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费横幅。
+#!name=墨迹天气
+#!desc=自用，移除开屏广告并缩短开屏等待时长，移除天气页横幅、短视频流、商品广告及推荐，精简我的页面并移除会员续费横幅。
 #!openUrl=https://apps.apple.com/app/id434209233
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
 #!tag=去广告
