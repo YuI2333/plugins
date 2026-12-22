@@ -1,6 +1,7 @@
 # 更新日期：2026-12-20 22:52:00
 #!name = 淘票票小程序去广告
 #!desc = 首页、影院、热映/待映、选影院、排期、选座、电影详情页、我的页及灯塔专业版净化（含防压缩降级与防304缓存）
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/TaoPP.PNG
 #!date = 2026-12-20 22:52:00
 
 [Rewrite]
