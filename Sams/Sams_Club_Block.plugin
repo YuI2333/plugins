@@ -1,91 +1,78 @@
-# 更新日期：2026-12-16 21:05:00
+# 更新日期：2026-12-22 12:31:00
 #!name=山姆
 #!desc=拦截各种无用模块和弹窗
-#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/Sams.PNG
+#!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/Sams.PNG
 
 [Rewrite]
-# 我的页面调研弹窗
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/questionnaire\/getPop response-body-replace-regex "isShow":\s*true "isShow":false
-# 骑手评价弹窗
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/comment\/commentTouch\/getPerformanceTouchOrder reject-dict
-# 购物车顶部“本订单可获得xx反馈金”提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/membership\/trans\/v\d\/getRebateDesc reject-dict
-# 加入购物车时的弹窗推荐
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/spu\/addCartRecommend reject-dict
-# 订单底部推荐商品
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/order\/orderDetailRecommend$ reject-dict
-# 商品详情底部一起买
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/queryBySpuId$ reject-dict
-# 山姆通知按钮数字
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/message\/portal\/systemMessage\/getTotalUnreadCount$ reject-dict
-# 山姆购物车猜你喜欢
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/cartRecommendFlow\/recommend$ reject-dict
-# 山姆我的页面常买列表
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/edge\/trade\/order\/getOftenBuyGoods$ reject-dict
-# 山姆门店页面商品列表
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/merchant\/visitStoreApi\/queryRecommendGoodsList$ reject-dict
-# 通知内容一刀切全干掉
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/message\/portal\/systemMessage\/getHomeMessageList$ reject-dict
-# 我的页面门店服务
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/merchant\/storeApi\/getStoreServerListV2$ reject-dict
-# 搜索界面热搜精选
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/searchRankGroup\/getOneGroup reject-dict
-# 搜索界面猜你喜欢
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/hotwordsStore\/queryList reject-dict
-# 卓越会员升级弹窗与开屏促销广告
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/(window\/getGoUpPlus|screen_promotion\/get) reject-dict
-# 个人中心推广入口
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/personCenterEntrance\/query reject-dict
-# App版本更新提示
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/appVersionUpdate\/getAppVersionUpdateInfo reject-dict
-# App强制更新机制
-^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/portal\/beUpdate reject-dict
+# ==================== 请求修改 ====================
 # 上新页面探索新品改为上新日历排序
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewCalendarBox request-body-replace-regex "sortType"\s*:\s*[^,}\s]+ "sortType":2
 
-[Script]
-# 支付成功界面推荐商品
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-sr-portal\/order\/paymentSuccessRecommend script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_paymentSuccessRecommend.js, requires-body=true, timeout=10, tag=支付成功界面推荐商品
+# ==================== 直接拦截 ====================
+# 卓越会员升级弹窗、开屏促销与购物车反馈金提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/(membership\/trans\/v\d\/getRebateDesc|window\/getGoUpPlus|screen_promotion\/get) reject-dict
+# 加购弹窗推荐、订单底部推荐与购物车猜你喜欢
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/(spu\/addCartRecommend|order\/orderDetailRecommend$\vert{}cartRecommendFlow\/recommend$) reject-dict
+# 商品详情一起买与我的页面常买列表
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(goods-portal\/spu\/queryBySpuId|edge\/trade\/order\/getOftenBuyGoods)$ reject-dict
+# 通知角标数字与通知列表一刀切
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/message\/portal\/systemMessage\/get(TotalUnreadCount|HomeMessageList)$ reject-dict
+# 门店页面商品列表与我的页面门店服务
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/merchant\/(visitStoreApi\/queryRecommendGoodsList|storeApi\/getStoreServerListV2)$ reject-dict
+# 搜索猜你喜欢、个人中心推广与版本更新拦截
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/(hotwordsStore\/queryList|personCenterEntrance\/query|appVersionUpdate\/getAppVersionUpdateInfo|portal\/beUpdate) reject-dict
+# 搜索热搜精选与骑手评价弹窗
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(channel\/searchRankGroup\/getOneGroup|comment\/commentTouch\/getPerformanceTouchOrder) reject-dict
+
+# ==================== 响应体改写（正则） ====================
+# 我的页面调研弹窗
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/questionnaire\/getPop response-body-replace-regex "isShow"\s*:\s*true "isShow":false
 # 待评价角标
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/user\/personal_order_info requires-body=1, max-size=3145728, script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_wait_evaluation.js, tag=隐藏待评价角标
-# 各个页面右下角调研按钮
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/research\/getQuestion requires-body=1, max-size=3145728, script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_research_block.js, tag=调研净化
-# 线上专享页面分类按钮角标
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/getPageData requires-body=1, max-size=3145728, script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_category_badge.js, tag=线上专享分类按钮角标
-# 订单、订单内、配送界面的天气提示
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(trade\/order\/queryOrder(Lists|Detail)|delivery\/portal\/weather\/getWeather) requires-body=1, max-size=3145728, script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_order_list_banner.js, tag=订单内天气提示
-# 购物车顶部“天气原因订单延迟”和定时达极速达后面的文字提示
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v3\/sams\/trade\/cart\/getUserCart requires-body=1, max-size=3145728, script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_cart_banner.js, tag=购物车文字提示
-# 搜索结果去推荐词1
-http-request ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-portal\/spu\/search script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search_clean1.js, requires-body=false, tag=搜索结果去推荐词-去除压缩限制
-# 搜索结果去推荐词2
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-portal\/spu\/search([?].*)?$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search_clean.js, requires-body=true, timeout=10, tag=搜索结果去推荐词
-# 搜索结果去推荐
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/goods-portal\/spu\/searchRecommendByKeyword script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search_filter.js, requires-body=true, timeout=10, tag=搜索结果去推荐商品
-# 门店页面底部去掉商品列表残留的分类按钮（门店商品等）
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/merchant\/visitStoreApi\/getVisitStoreInfo script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_store_visit.js, requires-body=true, timeout=10, tag=屏蔽探店分类按钮
-# 分类页面优化
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/grouping\/queryNavigation script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_category.js, requires-body=true, timeout=10, tag=分类优化
-# 首页精简
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/homePageRecommendByLocation script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_homepage.js, requires-body=true, timeout=10, tag=精简首页
-# 评价完成页下方会员晒好物
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/discover\/goodscomment\/getGoodsCommentByStore script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_discover_comment.js, requires-body=true, timeout=10, tag=评价完成页会员晒好物
-# 评价完成页下方待评价
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/comment\/goodscomment\/getWaitCommentOrAgaintList script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_comment.js, requires-body=true, timeout=10, tag=评价完成页待评价
-# 搜索框热词
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/searchTextConf\/queryList script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_search.js, requires-body=true, timeout=10, tag=搜索框净化
-# 付款界面省心带一件、天气提示
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/settlement\/getSettleInfo script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_buytogo_remove.js, requires-body=true, max-size=3145728, timeout=10, tag=付款界面省心带一件
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/user\/personal_order_info response-body-replace-regex "waitEvaluationNum"\s*:\s*"?\d+"? "waitEvaluationNum":0
 # 购物车数量角标隐藏
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/cart\/getTotalGoodsNum$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_number.js, requires-body=true, timeout=10, tag=购物车角标
-# 我的页面续费横幅
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/portal\/AdgroupData\/queryAdgroup$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_adgroup.js, requires-body=true, timeout=10, tag=自动续费横幅
-# 上新页面顶部滚动横幅
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewBoxBigGood script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_newbox_banner.js, requires-body=true, timeout=10, tag=隐藏上新顶部横幅
-# 屏蔽赠送亲友卡弹窗提示
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/window\/get$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_window_pop.js, requires-body=true, timeout=10, tag=屏蔽亲友卡弹窗
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/cart\/getTotalGoodsNum$ response-body-replace-regex "totalGoodsNum"\s*:\s*"?\d+"? "totalGoodsNum":0
+
+# ==================== 响应体改写（jq） ====================
+# 支付成功界面推荐商品
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/order\/paymentSuccessRecommend response-body-json-jq '{"rt":0,"success":true,"data":{"cardFilterList":[],"searchFilterList":[],"dataList":[],"recommendMap":{"recommendHasNextPage":false}}}'
+# 评价完成页下方待评价
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/comment\/goodscomment\/getWaitCommentOrAgaintList response-body-json-jq '(objects | select(.data) | .data) = []'
 # 屏蔽会员攻略入口文案
-http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/member_guide\/query_entrance_copy script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_guide.js, requires-body=true, timeout=10, tag=屏蔽会员攻略入口
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/member_guide\/query_entrance_copy response-body-json-jq '(objects | select(.data) | .data) = {}'
+# 上新顶部滚动横幅与赠送亲友卡弹窗提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(decoration\/newBox\/portal\/getNewBoxBigGood|sams-user\/window\/get$) response-body-json-jq '(objects | select(.data) | .data) = null'
+# 门店页面底部去掉商品列表残留的分类按钮（门店商品等）
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/merchant\/visitStoreApi\/getVisitStoreInfo response-body-json-jq '(objects | .data | objects | .categoryList | arrays) = []'
+# 搜索框热词
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/searchTextConf\/queryList response-body-json-jq '(objects | select(.data) | .data) = [{"searchText":" ","searchTextEn":" "}]'
+# 评价完成页下方会员晒好物
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/discover\/goodscomment\/getGoodsCommentByStore response-body-json-jq '(objects | .data | objects | select(.userCommentListItemList)) |= (. + {"userCommentListItemList":[],"totalNum":0,"end":true})'
+# 搜索结果去推荐词
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/search([?].*)?$ response-body-json-jq '(objects | .data | objects | .trySearchKeywordResponse | objects | select((.dataList | type) == "array" and (.dataList | length) > 0)) |= (. + {"dataList":[],"totalCount":0})'
+# 搜索结果去推荐商品
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/spu\/searchRecommendByKeyword response-body-json-jq '(objects | .data | objects) |= (((.dataList, .searchFilterList, .cardFilterList) | arrays) = [] | (select(has("totalCount")) | .totalCount) = 0 | (select(has("pageSize")) | .pageSize) = 0 | (select(has("hasNextPage")) | .hasNextPage) = false | (select(has("isNextPage")) | .isNextPage) = false)'
+# 各个页面右下角调研按钮与弹窗
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/research\/getQuestion response-body-json-jq '(objects | .data | objects) |= ((select(.questionList) | .questionList) = [] | (select(.crowdList) | .crowdList) = [] | . + {"cartSurveyPopupScreen":0,"detailSurveyPopupScreen":0,"searchSurveyPopupScreen":0,"homeSurveyPopupScreen":0,"startTime":"2000-01-01T00:00:00.000+00:00","endTime":"2000-01-01T00:00:00.000+00:00","researchEntranceStyle":0,"researchEntranceOneDay":0,"researchScene":0,"foldTitle":"","researchTitle":"","researchId":""})'
+# 付款界面省心带一件、天气提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/settlement\/getSettleInfo response-body-json-jq '(objects | .data | objects) |= (del(.buyToGoInfo) | (.bannerInfo | objects) |= (del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end))'
+# 订单列表天气提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/order\/queryOrderLists response-body-json-jq '(objects | .data | objects | .orderGroupDataList | arrays | .[] | objects | .orders | arrays | .[] | objects | .bannerInfo | objects) |= (del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end)'
+# 订单详情天气提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/order\/queryOrderDetail response-body-json-jq '(objects | .data | objects | .bannerInfo | objects) |= (del(.deliveryDelayTipsNewList, .deliveryDelayTips) | if length == 0 then null else . end)'
+# 配送界面天气提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/delivery\/portal\/weather\/getWeather response-body-json-jq '(objects | .data | objects) |= del(.weather, .weatherEum, .temperature, .windpower, .winddirection, .humidity, .shippedWeatherTips, .unshippedWeatherTips)'
+# 购物车顶部天气延迟与配送文字提示
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/cart\/getUserCart response-body-json-jq '(objects | .data | objects) |= ((.bannerInfo | objects) |= (. + {"deliveryDelayTipsNewList":[],"deliveryDelayTips":""}) | (.floorInfoList | arrays | .[] | objects) |= (((.floorDeliveryNewDesc, .floorDeliveryDesc) | strings | select(contains("全城配") or contains("最快1小时"))) = "" | (.floorDeliveryDescTwo | strings | select(contains("全城配"))) = "" | (.floorDeliveryDescThree | strings | select(contains("配送时段随心选"))) = ""))'
+# 线上专享页面分类按钮角标
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/getPageData response-body-json-jq '(objects | .data | objects | .pageModuleVOList | arrays | .[] | objects | .renderContent | objects | .originalItemList | arrays | .[] | objects) |= ((select(has("showAtmosphereLogo")) | .showAtmosphereLogo) = false | (select(has("atmosLogoShow")) | .atmosLogoShow) = "0" | (select(has("atmosLogoText")) | .atmosLogoText) = "" | (select(has("atmosLogoTextEn")) | .atmosLogoTextEn) = "")'
+# 我的页面续费横幅
+^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/channel\/portal\/AdgroupData\/queryAdgroup$ response-body-json-jq '(objects | .data | select(type == "array" or type == "object")) |= (if type == "array" then [] else ((.[] | arrays) = [] | (.[] | objects | .[] | arrays) = []) end)'
+
+[Script]
+# 分类页面优化
+http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-portal\/grouping\/queryNavigation script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_category.js, requires-body=true, max-size=3145728, timeout=10, tag=分类优化
+# 首页精简
+http-response ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/portal\/show\/homePageRecommendByLocation script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/sams_homepage.js, requires-body=true, max-size=3145728, timeout=10, tag=精简首页
 
 [MitM]
 hostname = api-sams.walmartmobile.cn
