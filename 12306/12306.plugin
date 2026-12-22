@@ -2,8 +2,6 @@
 #!desc = 自用，过滤铁路12306广告
 #!author = @RuCu6 @kokoryh
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/12306/12306.PNG
-#!homepage = https://github.com/YuI2333/plugins/tree/main/12306
-#!loon_version = 3.5.3(1014)
 #!date = 2026-12-09 21:57:00
 
 [Rule]
