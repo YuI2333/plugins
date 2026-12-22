@@ -2,7 +2,7 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些修改。
 #!author=RuCu6, 可莉, 树先生
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-18 23:36:00
+#!date=2026-12-22 20:33:00
 
 [Rewrite]
 # 开屏广告
@@ -39,7 +39,8 @@ request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/main\/page\/product\/li
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:main-page-assets|main-page-location|ridewalk-end-fc|usr-profile-fc\/homeV2)(?:[\/?]|$)/i then reject_dict(200)
 # 首页地图图层推广（来自可莉）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs(?:\?|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/(?:mapapi\/hint_text\/offline_data|message\/notice\/list)(?:[\/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/mapapi\/hint_text\/offline_data(?:[\/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/(?:center|m5)\.amap\.com\/ws\/message\/notice\/list(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/i then reject_dict(200)
