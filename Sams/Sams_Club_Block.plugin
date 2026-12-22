@@ -1,15 +1,11 @@
-# 更新日期：2026-12-22 12:52:00
 #!name=山姆
 #!desc=拦截各种无用模块和弹窗
 #!date=2026-12-22 12:52:00
 #!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Sams/Sams.PNG
 
 [Rewrite]
-# ==================== 请求修改 ====================
 # 上新页面探索新品改为上新日历排序
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/decoration\/newBox\/portal\/getNewCalendarBox request-body-replace-regex "sortType"\s*:\s*[^,}\s]+ "sortType":2
-
-# ==================== 直接拦截 ====================
 # 卓越会员升级弹窗、开屏促销与购物车反馈金提示
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/(membership\/trans\/v\d\/getRebateDesc|window\/getGoUpPlus|screen_promotion\/get)([?].*)?$ reject-dict
 # 加购弹窗推荐、订单底部推荐与购物车猜你喜欢
@@ -24,16 +20,12 @@
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/configuration\/(hotwordsStore\/queryList|personCenterEntrance\/query|appVersionUpdate\/getAppVersionUpdateInfo|portal\/beUpdate)([?].*)?$ reject-dict
 # 搜索热搜精选与骑手评价弹窗
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/(channel\/searchRankGroup\/getOneGroup|comment\/commentTouch\/getPerformanceTouchOrder)([?].*)?$ reject-dict
-
-# ==================== 响应体改写（正则） ====================
 # 我的页面调研弹窗
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/questionnaire\/getPop response-body-replace-regex "isShow"\s*:\s*true "isShow":false
 # 待评价角标
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/sams-user\/user\/personal_order_info response-body-replace-regex "waitEvaluationNum"\s*:\s*"?\d+"? "waitEvaluationNum":0
 # 购物车数量角标隐藏
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/trade\/cart\/getTotalGoodsNum$ response-body-replace-regex "totalGoodsNum"\s*:\s*"?\d+"? "totalGoodsNum":0
-
-# ==================== 响应体改写（jq） ====================
 # 支付成功界面推荐商品
 ^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d\/sams\/goods-sr-portal\/order\/paymentSuccessRecommend response-body-json-jq '{"rt":0,"success":true,"data":{"cardFilterList":[],"searchFilterList":[],"dataList":[],"recommendMap":{"recommendHasNextPage":false}}}'
 # 评价完成页下方待评价
