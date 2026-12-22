@@ -1,9 +1,7 @@
 #!name = 酷安
 #!desc = 自用，酷安去广告，备份自syb
 #!author = @RuCu6 @ZenmoFeiShi @VenenoSix24 @可莉
-#!homepage = https://github.com/YuI2333/plugins/tree/main/Coolapk
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Coolapk/Coolapk.PNG
-#!loon_version = 3.5.3(1014)
 #!date = 2026-12-09 23:13:00
 
 [Rewrite]
