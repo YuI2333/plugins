@@ -1,11 +1,7 @@
-#!name = 高速石油_首页弹窗屏蔽
-#!desc = 屏蔽直播预约弹窗、驿元清零弹窗
-#!author = RuCu6
-#!update = 2026-12-22 13:34
+#!name = 高速石油首页弹窗屏蔽
+#!desc = 屏蔽直播预约弹窗及驿元清零弹窗
+#!update = 2026-12-22 13:34:00
 
-[URL-REJECT]
-^https://gssy.zjgssy.com/api/applets/do/liveAppointment/queryStatus(?:?|$) url reject
-^https://gssy.zjgssy.com/api/applets/do/cooperation/h5/home/getHomeBanner(?:?|$) url reject
-
-[MITM]
-hostname = gssy.zjgssy.com
+[URL Rewrite]
+^https://gssy.zjgssy.com/api/applets/do/liveAppointment/queryStatus(?:?.)?$ url reject
+^https://gssy.zjgssy.com/api/applets/do/cooperation/h5/home/getHomeBanner(?:?.)?$ url reject
