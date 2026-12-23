@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 07:21:00
+// 更新日期：2026-12-24 07:57:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -243,6 +243,31 @@
             obj.data[i] = { status: 1, version: "", value: "" };
             modified = true;
           }
+        }
+        // 过滤首页图标与视觉升级灰度实验标记
+        const tmInfo = obj.data._testmark_info;
+        if (tmInfo && typeof tmInfo.value === "string" && tmInfo.value) {
+          try {
+            const tm = JSON.parse(tmInfo.value);
+            if (tm && typeof tm === "object") {
+              let tmChanged = false;
+              const dropRe = /^(?:homeMapIcon|visualupgrade)(?:_|$)/i;
+              for (const k of ["config_id", "filter_id", "test_info", "testmark_id"]) {
+                if (typeof tm[k] === "string" && tm[k]) {
+                  const parts = tm[k].split("|");
+                  const next = parts.filter((p) => !dropRe.test(p));
+                  if (next.length !== parts.length) {
+                    tm[k] = next.join("|");
+                    tmChanged = true;
+                  }
+                }
+              }
+              if (tmChanged) {
+                tmInfo.value = JSON.stringify(tm);
+                modified = true;
+              }
+            }
+          } catch (e) {}
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
