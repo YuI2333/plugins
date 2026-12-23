@@ -1,3 +1,1197 @@
-// 更新日期：2026-12-23 12:53:00
-(()=>{var U=Object.defineProperty;var W=e=>{throw TypeError(e)};var V=(e,t,a)=>t in e?U(e,t,{enumerable:!0,configurable:!0,writable:!0,value:a}):e[t]=a;var y=(e,t,a)=>V(e,typeof t!="symbol"?t+"":t,a),H=(e,t,a)=>t.has(e)||W("Cannot "+a);var c=(e,t,a)=>(H(e,t,"read from private field"),a?a.call(e):t.get(e)),w=(e,t,a)=>t.has(e)?W("Cannot add the same private member more than once"):t instanceof WeakSet?t.add(e):t.set(e,a),$=(e,t,a,n)=>(H(e,t,"write to private field"),n?n.call(e,a):t.set(e,a),a),p=(e,t,a)=>(H(e,t,"access private method"),a);var N=(function(){switch(!0){case(typeof $task<"u"||typeof $prefs<"u"):return"Quantumult X";case typeof $loon<"u":return"Loon";case typeof $rocket<"u":return"Shadowrocket";case typeof Egern<"u":return"Egern";case!!(typeof $environment<"u"&&$environment?.["surge-version"]):return"Surge";case!!(typeof $environment<"u"&&$environment?.["stash-version"]):return"Stash";case typeof Cloudflare<"u":return"Worker";case!!(typeof process<"u"&&process?.versions?.node):return"Node.js";default:return}})();var A,L,R,u,s=class s{static error(...t){if(!(c(s,u)<1)){switch(N){case"Surge":case"Loon":case"Stash":case"Egern":case"Shadowrocket":case"Quantumult X":default:t=t.map(a=>`\u274C ${a}`);break;case"Worker":case"Node.js":t=t.map(a=>`\u274C ${a?.stack??a}`);break}s.log(...t)}}static info(...t){c(s,u)<3||(t=t.map(a=>`\u2139\uFE0F ${a}`),s.log(...t))}static get logLevel(){switch(c(s,u)){case 0:return"OFF";case 1:return"ERROR";case 2:return"WARN";case 3:default:return"INFO";case 4:return"DEBUG";case 5:return"ALL"}}static set logLevel(t){switch(typeof t){case"string":t=t.toLowerCase();break;case"number":break;default:t="warn";break}switch(t){case 0:case"off":$(s,u,0);break;case 1:case"error":$(s,u,1);break;case 2:case"warn":case"warning":default:$(s,u,2);break;case 3:case"info":$(s,u,3);break;case 4:case"debug":$(s,u,4);break;case 5:case"all":$(s,u,5);break}}static warn(...t){c(s,u)<2||(t=t.map(a=>`\u26A0\uFE0F ${a}`),s.log(...t))}};A=new WeakMap,L=new WeakMap,R=new WeakMap,u=new WeakMap,w(s,A,new Map([])),w(s,L,[]),w(s,R,new Map([])),y(s,"clear",()=>{}),y(s,"count",(t="default")=>{switch(c(s,A).has(t)){case!0:c(s,A).set(t,c(s,A).get(t)+1);break;case!1:c(s,A).set(t,0);break}s.log(`${t}: ${c(s,A).get(t)}`)}),y(s,"countReset",(t="default")=>{switch(c(s,A).has(t)){case!0:c(s,A).set(t,0),s.log(`${t}: ${c(s,A).get(t)}`);break;case!1:s.warn(`Counter "${t}" doesn\u2019t exist`);break}}),y(s,"debug",(...t)=>{c(s,u)<4||(t=t.map(a=>`\u{1F171}\uFE0F ${a}`),s.log(...t))}),y(s,"exception",(...t)=>s.error(...t)),y(s,"group",t=>c(s,L).unshift(t)),y(s,"groupEnd",()=>c(s,L).shift()),w(s,u,3),y(s,"log",(...t)=>{c(s,u)!==0&&(t=t.flatMap(a=>{switch(typeof a){case"object":return[JSON.stringify(a)];case"bigint":case"number":case"boolean":return[a.toString()];case"string":return a.split(/\r?\n/u);default:return[a]}}),c(s,L).forEach(a=>{t=t.map(n=>`  ${n}`),t.unshift(`\u25BC ${a}:`)}),t=["",...t],console.log(t.join(`
-`)))}),y(s,"time",(t="default")=>c(s,R).set(t,Date.now())),y(s,"timeEnd",(t="default")=>c(s,R).delete(t)),y(s,"timeLog",(t="default")=>{let a=c(s,R).get(t);a?s.log(`${t}: ${Date.now()-a}ms`):s.warn(`Timer "${t}" doesn\u2019t exist`)});var m=s;var O,P,k=class k{static escape(t){let a={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};return t.replace(/[&<>"']/g,n=>a[n])}static get(t={},a="",n=void 0){Array.isArray(a)||(a=k.toPath(a));let r=a.reduce((i,o)=>Object(i)[o],t);return r===void 0?n:r}static merge(t,...a){var n,r;if(t==null)return t;for(let i of a)if(i!=null)for(let o of Object.keys(i)){let f=i[o],l=t[o];switch(!0){case(p(n=k,O,P).call(n,f)&&p(r=k,O,P).call(r,l)):t[o]=k.merge(l,f);break;case(f instanceof Map&&l instanceof Map):if(f.size>0)for(let[v,S]of f)l.set(v,S);break;case(f instanceof Set&&l instanceof Set):if(f.size>0)for(let v of f)l.add(v);break;case(f instanceof Map&&f.size===0&&l!==void 0):case(f instanceof Set&&f.size===0&&l!==void 0):break;case f!==void 0:t[o]=f;break}}return t}static omit(t={},a=[]){return Array.isArray(a)||(a=[a.toString()]),a.forEach(n=>k.unset(t,n)),t}static pick(t={},a=[]){Array.isArray(a)||(a=[a.toString()]);let n=Object.entries(t).filter(([r,i])=>a.includes(r));return Object.fromEntries(n)}static set(t,a,n){return Array.isArray(a)||(a=k.toPath(a)),a.slice(0,-1).reduce((r,i,o)=>Object(r[i])===r[i]?r[i]:r[i]=/^\d+$/.test(a[o+1])?[]:{},t)[a[a.length-1]]=n,t}static toPath(t){return t.replace(/\[(\d+)\]/g,".$1").split(".").filter(Boolean)}static unescape(t){let a={"&amp;":"&","&lt;":"<","&gt;":">","&quot;":'"',"&#39;":"'"};return t.replace(/&amp;|&lt;|&gt;|&quot;|&#39;/g,n=>a[n])}static unset(t={},a=""){return Array.isArray(a)||(a=k.toPath(a)),a.reduce((r,i,o)=>o===a.length-1?(delete r[i],!0):Object(r)[i],t)}};O=new WeakSet,P=function(t){if(t===null||typeof t!="object")return!1;let a=Object.getPrototypeOf(t);return a===null||a===Object.prototype},w(k,O);var h=k;var I={100:"Continue",101:"Switching Protocols",102:"Processing",103:"Early Hints",200:"OK",201:"Created",202:"Accepted",203:"Non-Authoritative Information",204:"No Content",205:"Reset Content",206:"Partial Content",207:"Multi-Status",208:"Already Reported",226:"IM Used",300:"Multiple Choices",301:"Moved Permanently",302:"Found",304:"Not Modified",307:"Temporary Redirect",308:"Permanent Redirect",400:"Bad Request",401:"Unauthorized",402:"Payment Required",403:"Forbidden",404:"Not Found",405:"Method Not Allowed",406:"Not Acceptable",407:"Proxy Authentication Required",408:"Request Timeout",409:"Conflict",410:"Gone",411:"Length Required",412:"Precondition Failed",413:"Content Too Large",414:"URI Too Long",415:"Unsupported Media Type",416:"Range Not Satisfiable",417:"Expectation Failed",418:"I'm a teapot",421:"Misdirected Request",422:"Unprocessable Entity",423:"Locked",424:"Failed Dependency",425:"Too Early",426:"Upgrade Required",428:"Precondition Required",429:"Too Many Requests",431:"Request Header Fields Too Large",451:"Unavailable For Legal Reasons",500:"Internal Server Error",501:"Not Implemented",502:"Bad Gateway",503:"Service Unavailable",504:"Gateway Timeout",505:"HTTP Version Not Supported",506:"Variant Also Negotiates",507:"Insufficient Storage",508:"Loop Detected",510:"Not Extended",511:"Network Authentication Required"};function T(e={}){switch(N){case"Surge":e.policy&&h.set(e,"headers.X-Surge-Policy",e.policy),m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!",`\u{1F55B} ${new Date().getTime()/1e3-$script.startTime} \u79D2`),$done(e);break;case"Loon":e.policy&&(e.node=e.policy),m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!",`\u{1F55B} ${(new Date-$script.startTime)/1e3} \u79D2`),$done(e);break;case"Stash":e.policy&&h.set(e,"headers.X-Stash-Selected-Proxy",encodeURI(e.policy)),m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!",`\u{1F55B} ${(new Date-$script.startTime)/1e3} \u79D2`),$done(e);break;case"Egern":m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!"),$done(e);break;case"Shadowrocket":m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!"),$done(e);break;case"Quantumult X":switch(e.policy&&h.set(e,"opts.policy",e.policy),e=h.pick(e,["status","url","headers","body","bodyBytes"]),typeof e.status){case"number":e.status=`HTTP/1.1 ${e.status} ${I[e.status]}`;break;case"string":case"undefined":break;default:throw new TypeError(`${Function.name}: \u53C2\u6570\u7C7B\u578B\u9519\u8BEF, status \u5FC5\u987B\u4E3A\u6570\u5B57\u6216\u5B57\u7B26\u4E32`)}e.body instanceof ArrayBuffer?(e.bodyBytes=e.body,delete e.body):ArrayBuffer.isView(e.body)?(e.bodyBytes=e.body.buffer.slice(e.body.byteOffset,e.body.byteLength+e.body.byteOffset),delete e.body):e.body&&delete e.bodyBytes,m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!"),$done(e);break;case"Worker":m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!");break;case"Node.js":m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!"),process.exit(1);break;default:m.log("\u{1F6A9} \u6267\u884C\u7ED3\u675F!");break}}var d,x,q,z,D,F,g=class g{static parse(t){let a={};switch(typeof t){case"string":{let n=t.replace(/^\?/,"");if(!n)break;let r=Object.fromEntries(n.split("&").filter(Boolean).map(i=>{var v,S;let[o="",f=""]=i.split("=",2);return[p(v=g,d,F).call(v,o).replace(/\[([^\[\]]+)\]/g,".$1"),p(S=g,d,F).call(S,f).replace(/\"/g,"")]}));Object.keys(r).forEach(i=>h.set(a,i,r[i]));break}case"object":{if(t!==null){let n={};Object.keys(t).forEach(r=>h.set(n,r,t[r])),a=n}break}case"undefined":a={};break}return a}static stringify(t={}){if(!t||typeof t!="object")return"";let a=[];return Object.keys(t).forEach(n=>{var r;return p(r=g,d,x).call(r,t,n,a)}),a.length===0?"":a.map(([n,r])=>{var i,o,f;return`${p(o=g,d,D).call(o,p(i=g,d,q).call(i,n))}=${p(f=g,d,D).call(f,r)}`}).join("&")}};d=new WeakSet,x=function(t,a,n){var i;let r=h.get(t,a);if(r!==void 0){if(r===null){n.push([a,""]);return}if(Array.isArray(r)){r.forEach((o,f)=>{var l;o!==void 0&&p(l=g,d,x).call(l,t,`${a}[${f}]`,n)});return}if(p(i=g,d,z).call(i,r)){Object.keys(r).forEach(o=>{var f;return p(f=g,d,x).call(f,t,`${a}.${o}`,n)});return}n.push([a,String(r)])}},q=function(t){let[a,...n]=h.toPath(t);return n.reduce((r,i)=>/^\d+$/.test(i)?`${r}[${i}]`:`${r}.${i}`,a)},z=function(t){if(t===null||typeof t!="object"||Array.isArray(t))return!1;let a=Object.getPrototypeOf(t);return a===null||a===Object.prototype},D=function(t){return encodeURIComponent(t)},F=function(t){return decodeURIComponent(t.replace(/\+/g," "))},w(g,d);var M=g;var E={homeBroadcast:!0,homeDiscountCard:!0,homeGoodsFloor:!0,homeSightsFloor:!1,homeMustSeeFloor:!1,homeWaterfall:!0,homeNavBadge:!0,homePosterClean:!0,showFeatured:!0,showNavBadge:!0,showExtraFloors:!0,mineWaterfall:!0,searchHotWords:!0,searchRanking:!0,searchBoardSights:!0,searchResultVideo:!0,searchResultNews:!0,searchExtraTabs:!0,movieHotTopic:!0,movieRelatedNews:!0,movieRelatedMovies:!0,moviePosterAnim:!0,moviePublicity:!0,movieCommentBadge:!0,movieBonusClean:!0,movieExtraClean:!0,videoBuyClean:!0,cinemaShowdayBadge:!0,cinemaFilterClean:!0,cinemaClean:!0,cinemaShowClean:!0,seatNoticeClean:!0},X=["api.maoyan.com","ad.maoyan.com","config.maoyan.com","yanchu.maoyan.com","show.maoyan.com","store.maoyan.com","m.maoyan.com","i.maoyan.com",".maoyan.com"];function Z(e,t){if(typeof e=="boolean")return e;if(typeof e=="number")return e!==0;if(typeof e=="string"){let a=e.trim().toLowerCase();if(!a||a.startsWith("{{{"))return t;if(a==="true"||a==="1"||a==="on"||a==="yes")return!0;if(a==="false"||a==="0"||a==="off"||a==="no")return!1}return t}function K(){let e={...E};if(typeof $argument<"u"&&$argument!==null){let t=null;if(typeof $argument=="string")try{t=$argument.trim().startsWith("{")?JSON.parse($argument):M.parse($argument)}catch{t=M.parse($argument)}else typeof $argument=="object"&&(t=$argument);if(t&&typeof t=="object"){for(let a of Object.keys(E))if(a in t){let n=t[a];if(typeof n=="string"&&n.trim().startsWith("{{{"))continue;e[a]=Z(n,E[a])}}}return e}var Y="wH3zs5VL/TlJX0cEpsFjSWq7HmOC+6wzoLsCGVf0vTq3p3fS0znuzgKLb4+d0zeGKOskJKxpA2cwlJDJYHfN/5T3gAjj6BNuAxYfkozCZwFJ6DBl8GS0C7QUU+FBC+2OTGXJTrvaHamp/J1iPMyF5SHch98CIZ+HCHjMVCpJb9BE2ALXw0Fg4Gd1PVgZkCqVkyy0Xp2xq0COp5ZnO01BsuLRs1DXJtHybL6qiknpixhOSmSBd/9ZYBY2mzvDPKLBkp6lnGQclJqbz44ebGNQNvXkxnxGng1opcXZKhxIkk5XvytDNSqs9ZJhuLaxWjm4nzeQUl6/Afs2DfE3mou1H0mzaqU8T0NH9TloBn3DOR2c8W8KPJCRTd0Va89DSQ5KdBZjuahL6u3oxSvADLLJl0ukv7HdAvgY8FY7FlC8pAVYkWpQclum2pJm0erqMaq1fI/RJEhI32FrB2AHT6NGwnJUpWm7n0jwZr+W1PGi99oz7slszUh1xZoRKeNnOlJp+s3vZDqHF5PXR7DzptXylAN5ZCcmZG1gWeyVRBy5kDAa3/9GDS8kX6Pyp3BfDWkm4EKKkDL4r0B22bj5UMs4DW+8X8Om1ccmW9ntQ9Wgzx2lNEFmM5H6eo4EPCbsDwWdmmCPdbzG2ZKc04zaAwfhVeYjlrdEH19ePa52EiMZRxXientbTL9ib4s8DvDZnkh6PMIOnIxpNSVWuIEw1wktjqwnbUVKVKd8CGk1tZTQ8XxosJKPbCHtZ1ehuuomkPaG/GzlbsZFz+LvROWbZPMfT97lkmj6gIlWqGq06z11wuqOY7e7fB5FPyZnXuuY1CuJf4JTY2YwUV2wIRKVD6ZAdvAIQICJivayHzKlPlMEsJA1nJ6wj6ueguL6B5sTv/3JhdAA9X+hvv/k9lD4X49nSO5RPDdzPGAurNkHLXsLElaYEODbhBwkO8c424BX8KTVh4H4eI7A92PQmHexavLrrq+oukQ+nHYGRvUn9AJvRWUNKpP8ATvn/WyB9jTw22GmJ56HPzEuElmJPON76a3gMLO/r50Lvk1LWsxglAwbm9piddVBcxnFxGKeLudqgtnxSqpdHnlquo2FzaPXafypMtJII8H37NQoR888Wl7fVd2b2OgaAIVzwHSqq/tAVsHyvbm6LWQYa5wqRh8GqYfcJHDIcTXnAz23tNEuElDM2tjH0/jfDfkBmjmphn57Qjf5RTiLgt3/BkhATy741iP6Ugc3ccgxAj8eqzc/+3/h/psiZIF7z22TCbHUh7XYC7NInfOGnWQU+fa7t86wk/4TDvz1zK2Hu/bYjlxqACJHJ5jBup2mRzVO21bZFo4HobnWAtyEH5Vfv1u/LZGyICjjsjLjyj8HcwPViakIaSm90FBQvBC4FYuztA5bljlT9CvSsigUmBp9uADQKJDs1Ls0OQ==";function Q(e){let t="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",a=e.replace(/[^A-Za-z0-9+/=]/g,""),n=a.endsWith("==")?2:a.endsWith("=")?1:0,r=new Uint8Array(a.length*3/4-n),i=0;for(let o=0;o<a.length;o+=4){let f=t.indexOf(a[o]),l=t.indexOf(a[o+1]),v=a[o+2]==="="?0:t.indexOf(a[o+2]),S=a[o+3]==="="?0:t.indexOf(a[o+3]),B=f<<18|l<<12|v<<6|S;i<r.length&&(r[i++]=B>>16&255),i<r.length&&(r[i++]=B>>8&255),i<r.length&&(r[i++]=B&255)}return r}function C(e){if(!(!e||typeof e!="object")){"cronet_enable"in e&&(e.cronet_enable=!1),Array.isArray(e.blackListDomain)||(e.blackListDomain=[]);for(let t of X)!t.startsWith(".")&&!e.blackListDomain.includes(t)&&e.blackListDomain.push(t)}}function J(e){!e||typeof e!="object"||Array.isArray(e.l)&&(e.l=[])}function G(e){!e||typeof e!="object"||("is_shark"in e&&(e.is_shark=!1),"is_cronet"in e&&(e.is_cronet=!1))}function _(e,t){return!/packageName=com\.meituan\.imovie(?:&|$)/.test(t)||!e||typeof e!="object"?e:/\/horn_ios\/mergeRequest/.test(t)?(e.sam_config_center?.data?.customer&&(C(e.sam_config_center.data.customer),e.sam_config_center.data.horn&&(e.sam_config_center.data.horn.version=99999999),e.sam_config_center.etag='W/"maoyan_noshark"'),e.sharkdns?.data?.customer&&(J(e.sharkdns.data.customer),e.sharkdns.data.horn&&(e.sharkdns.data.horn.version=99999999),e.sharkdns.etag='W/"maoyan_noshark"'),e.horn_inner_config?.data?.customer&&(G(e.horn_inner_config.data.customer),e.horn_inner_config.data.horn&&(e.horn_inner_config.data.horn.version=99999999),e.horn_inner_config.etag='W/"maoyan_noshark"'),e):(e.customer&&typeof e.customer=="object"&&(/[?&]from=sam_config_center(?:&|$)/.test(t)?(C(e.customer),e.horn&&(e.horn.version=99999999)):/[?&]from=sharkdns(?:&|$)/.test(t)?(J(e.customer),e.horn&&(e.horn.version=99999999)):/[?&]from=horn_inner_config(?:&|$)/.test(t)&&(G(e.customer),e.horn&&(e.horn.version=99999999))),e)}function b(e){return!e||typeof e!="object"?!1:!!(typeof e.id=="number"&&e.id<0||e.ad!=null||e.adContent!=null||e.adId!=null||e.style===15||e.style===17||e.type===103||e.type===106||typeof e.eventTracking=="string"&&/^(ad|ad_banner|ad_.*|.*_ad)$/i.test(e.eventTracking)||e.eventTrackingEntity&&typeof e.eventTrackingEntity.styleDesc=="string"&&/^(ad|ad_banner|ad_.*|.*_ad)$/i.test(e.eventTrackingEntity.styleDesc))}function j(e){return{success:!0,code:0,message:null,data:Array.isArray(e?.data)?[]:null}}function ee(){return{success:!0,code:0,message:null,data:{type:null,performances:[],movieOrders:[]}}}function te(e){return e?.data?.texts&&typeof e.data.texts=="object"&&(e.data.texts.may_launch_ad_show_max_count="0",e.data.texts.may_launch_ad_become_active_show_time="9999999",e.data.texts.may_tabbar_ad_become_active_refresh_time="9999999",e.data.texts.may_show_youyi_banner="0",e.data.texts.may_load_youyi_sdk="0",e.data.texts.may_launch_ad_is_skip_once="1",e.data.texts.may_main_pop_upstairs_switch1="off"),e}function ae(e){return e?.data&&Array.isArray(e.data.actions)&&(e.data.actions=[]),e}function re(e,t){if(!e||!e.data)return e;if(Array.isArray(e.data)){for(let a of e.data){if(!a||typeof a!="object")continue;if(String(a.positionName||"").includes("\u91D1\u521A\u4F4D")){if(t?.homeNavBadge&&Array.isArray(a.ads))for(let n of a.ads){if(!n||typeof n!="object")continue;for(let r of["cornerTag","cornerTagNew","cornerContent","badge","tag","subTitle","iconTag","label","tips","titleTag","tagImg","tagText","cornerImg"])r in n&&(n[r]=null)}}else a.ads=[]}return e}return typeof e.data=="object"&&("oldTop"in e.data&&(e.data.oldTop=null),"oldBottom"in e.data&&(e.data.oldBottom=null),"newBottom"in e.data&&(e.data.newBottom=null)),e}function ne(e,t){return e?.data&&typeof e.data=="object"&&(t.homeDiscountCard&&(e.data.discountAd=null),t.homeBroadcast&&(e.data.showBroadcastStation=null)),e}function ie(e){return e?.data?.miaoCoinInfo&&typeof e.data.miaoCoinInfo=="object"&&(e.data.miaoCoinInfo.tagMessage=""),e}function se(e,t){if(!e?.data||typeof e.data!="object")return e;Array.isArray(e.data.middleBannerAds)&&(e.data.middleBannerAds=[]),Array.isArray(e.data.recommendAds)&&(e.data.recommendAds=[]),Array.isArray(e.data.goldenAds)&&(e.data.goldenAds=e.data.goldenAds.filter(a=>{if(!a||typeof a!="object"||a.positionId===1230||a.positionId===2441)return!1;let n=String(a.adPlanName||"");return!(n.includes("\u89D2\u6807")||n.includes("\u8FD0\u8425\u91D1\u521A\u4F4D"))})),t?.showNavBadge&&Array.isArray(e.data.recommendPerformances)&&Ze(e.data.recommendPerformances);return e}function oe(e){if(Array.isArray(e?.data))for(let t of e.data)t&&Array.isArray(t.adVOList)&&(t.adVOList=[]);return e}function fe(e){return e&&typeof e=="object"&&(e.data=null),e}function ce(e,t){return!t.showFeatured||!e||typeof e!="object"||(Array.isArray(e.data)&&(e.data=[]),e.paging&&typeof e.paging=="object"&&(e.paging.hasMore=!1,"totalHits"in e.paging&&(e.paging.totalHits=0))),e}function de(e,t){if(!Array.isArray(e?.data))return e;for(let a of e.data)!a||typeof a!="object"||(a.advertisementId=0,Array.isArray(a.floors)&&(a.floors=a.floors.filter(n=>{if(!n||typeof n!="object")return!1;let r=String(n.floorName||"");return!(n.floorId===8||r.includes("\u5E7F\u544A")||t.homeGoodsFloor&&(n.floorId===13||r.includes("\u7206\u6B3E\u5468\u8FB9"))||t.homeSightsFloor&&(n.floorId===9||r.includes("\u666F\u70B9\u95E8\u7968"))||t.homeMustSeeFloor&&(n.floorId===10||r.includes("\u5FC5\u770B\u6F14\u51FA")))})));return e}function ue(e,t){return t.homeGoodsFloor&&e&&typeof e=="object"&&Array.isArray(e.data)&&(e.data=[]),e}function le(e,t){if(!e?.data||typeof e.data!="object"||!Array.isArray(e.data.sights))return e;if(t.homeSightsFloor)return e.data.sights=[],e;if(t.homePosterClean)for(let a of e.data.sights){if(!a||typeof a!="object")continue;for(let n of["tag","tags","tagList","cornerTag","cornerMark","label","labels","promotionTag","discountTag","badge","tagText","cornerText","marketingTag"])n in a&&(a[n]=Array.isArray(a[n])?[]:null);"hasPromotionTag"in a&&(a.hasPromotionTag=!1),"discount"in a&&(a.discount=!1)}return e}function pe(e,t){return t.homeMustSeeFloor&&e?.data&&typeof e.data=="object"&&Array.isArray(e.data.projects)&&(e.data.projects=[]),e}function ye(e,t){return t.homeMustSeeFloor&&e?.data&&typeof e.data=="object"&&Array.isArray(e.data.recordList)&&(e.data.recordList=[]),e}function me(e,t){return t.homeWaterfall&&Array.isArray(e?.data)&&(e.data=[{id:0,isDefaultChannel:1,name:"",sort:1}]),e}function he(e,t,a){if(!e?.data||typeof e.data!="object")return e;let n=/\/sns\/common\/feed\/overseas\/list\.json/.test(t),r=/[?&]feedChannelId=100000(?:&|$)/.test(t);return e.data.config&&typeof e.data.config=="object"&&(e.data.config.advertisementId=0),!n&&(r&&a.mineWaterfall||!r&&a.homeWaterfall)?(Array.isArray(e.data.feeds)&&(e.data.feeds=[]),e.data.paging&&typeof e.data.paging=="object"&&(e.data.paging.hasMore=!1),e):(Array.isArray(e.data.feeds)&&(e.data.feeds=e.data.feeds.filter(i=>!b(i))),e)}function ge(e,t){return!t.searchHotWords||!e?.data||(Array.isArray(e.data.hotWords)&&(e.data.hotWords=[]),"size"in e.data&&(e.data.size=0)),e}function Ae(e,t){return!t.searchRanking||!e?.data||(e.data={}),e}function ke(e,t){return!t.searchBoardSights||!e?.data||e.data.tileAreaData&&Array.isArray(e.data.tileAreaData.tileAreaList)&&(e.data.tileAreaData.tileAreaList=[]),e}function we(e,t){if(!Array.isArray(e?.data?.tabs))return e;let a=new Set,n=new Set;return t.searchResultVideo&&(a.add(8),n.add(8)),t.searchResultNews&&(a.add(4),n.add(4)),t.searchExtraTabs&&(a.add(11),a.add(14),n.add(11),n.add(14)),e.data.tabs=e.data.tabs.filter(r=>r&&typeof r=="object"&&!a.has(r.tabType)).map(r=>(r.tabType===-1&&Array.isArray(r.stype)&&n.size>0&&(r.stype=r.stype.filter(i=>i&&!n.has(i.type))),r)),e}function ve(e,t){if(!e||typeof e!="object")return e;let a=new Set;t.searchResultVideo&&a.add(8),t.searchResultNews&&a.add(4),t.searchExtraTabs&&(a.add(11),a.add(14));let n=r=>{if(!(!r||typeof r!="object")){"banner"in r&&(r.banner=null),"bannerModel"in r&&(r.bannerModel=null),Array.isArray(r.banners)&&(r.banners=[]),t.searchResultVideo&&("videos"in r&&delete r.videos,"video"in r&&delete r.video,"smallVideos"in r&&delete r.smallVideos),t.searchResultNews&&("news"in r&&delete r.news,"newsList"in r&&delete r.newsList,"articles"in r&&delete r.articles,"topics"in r&&delete r.topics,"information"in r&&delete r.information);for(let i of["list","units","sections","results"])Array.isArray(r[i])&&a.size>0&&(r[i]=r[i].filter(o=>!o||typeof o!="object"?!0:!(typeof o.type=="number"&&a.has(o.type)||typeof o.stype=="number"&&a.has(o.stype)||typeof o.unitType=="number"&&a.has(o.unitType))))}};return n(e),e.data&&typeof e.data=="object"&&n(e.data),e}function Te(e,t,a){if(!a.movieHotTopic||!e||typeof e!="object")return e;if(/tagAndTopic\.json/.test(t)){let n=r=>{if(!(!r||typeof r!="object"))for(let i of["topics","hotTopics","topicList","commentsTopic","hotTopicList"])Array.isArray(r[i])&&(r[i]=[])};return n(e),e.data&&typeof e.data=="object"&&n(e.data),e}if(Array.isArray(e.data))e.data=[];else{let n=r=>{if(!(!r||typeof r!="object")){for(let i of["list","items","topics","hotTopics","topicList","hotTopicList","actionList","commentsTopic"])Array.isArray(r[i])&&(r[i]=[]);r.paging&&typeof r.paging=="object"&&(r.paging.hasMore=!1,"total"in r.paging&&(r.paging.total=0))}};n(e),e.data&&typeof e.data=="object"&&n(e.data)}return e}function $e(e,t){if(!t.movieRelatedNews||!e||typeof e!="object")return e;let a=n=>{if(!(!n||typeof n!="object")){for(let r of["newsList","feeds","list","topNews","items"])Array.isArray(n[r])&&(n[r]=[]);n.paging&&typeof n.paging=="object"&&(n.paging.hasMore=!1,"total"in n.paging&&(n.paging.total=0))}};return Array.isArray(e.data)?e.data=[]:(a(e),e.data&&typeof e.data=="object"&&a(e.data)),e}function Se(e,t){if(!e||typeof e!="object")return e;let a=n=>{if(!(!n||typeof n!="object")){if(t.movieRelatedMovies)for(let r of["relatedFilm","relatedMovies","relatedMovie","likeMovies","recommendMovies"])r in n&&(n[r]=Array.isArray(n[r])?[]:null);if(t.movieRelatedNews)for(let r of["relatedNews","newsList","news"])r in n&&(n[r]=Array.isArray(n[r])?[]:null);if(t.movieHotTopic)for(let r of["hotTopic","hotTopics","topicList"])r in n&&(n[r]=Array.isArray(n[r])?[]:null);if(n.movieExtraVO&&typeof n.movieExtraVO=="object"){t.moviePosterAnim&&(delete n.movieExtraVO.mainPoster,delete n.movieExtraVO.subImageVO),t.movieExtraClean&&delete n.movieExtraVO.envelope}t.movieBonusClean&&("couponLabel"in n&&(n.couponLabel=""),"chiefBonus"in n&&(n.chiefBonus=null),"bonusInfo"in n&&(n.bonusInfo=null),"activityInfo"in n&&(n.activityInfo=null),n.showStateButton&&typeof n.showStateButton=="object"&&("contentImg"in n.showStateButton&&(n.showStateButton.contentImg="")))}};if(a(e),Array.isArray(e.data))e.data=e.data.filter(n=>{if(!n||typeof n!="object")return!0;let r=`${n.type||""} ${n.key||""} ${n.name||""} ${n.title||""}`;return!(t.movieRelatedMovies&&/relatedFilm|relatedMovie|喜欢这部电影|相关影片/i.test(r)||t.movieRelatedNews&&/relatedNews|相关快讯|相关资讯/i.test(r)||t.movieHotTopic&&/hotTopic|热议话题/i.test(r))});else if(e.data&&typeof e.data=="object"){a(e.data),e.data.movie&&typeof e.data.movie=="object"&&a(e.data.movie),e.data.detailMovie&&typeof e.data.detailMovie=="object"&&a(e.data.detailMovie);for(let n of["list","items","features","modules"])Array.isArray(e.data[n])&&(e.data[n]=e.data[n].filter(r=>{if(!r||typeof r!="object")return!0;let i=`${r.type||""} ${r.key||""} ${r.name||""} ${r.title||""}`;return!(t.movieRelatedMovies&&/relatedFilm|relatedMovie|喜欢这部电影|相关影片/i.test(i)||t.movieRelatedNews&&/relatedNews|相关快讯|相关资讯/i.test(i)||t.movieHotTopic&&/hotTopic|热议话题/i.test(i))}))}return e}function Le(e,t){if(!t.movieRelatedMovies||!e||typeof e!="object")return e;if(Array.isArray(e.data))e.data=[];else if(e.data&&typeof e.data=="object"){for(let a of["movies","list","items","relatedMovies","relatedFilm"])Array.isArray(e.data[a])&&(e.data[a]=[]);e.data.paging&&typeof e.data.paging=="object"&&(e.data.paging.hasMore=!1)}return e}function Pe(e,t){if(!t.homePosterClean||!e?.data||typeof e.data!="object")return e;"chiefBonus"in e.data&&(e.data.chiefBonus={}),Array.isArray(e.data.recommendAds)&&(e.data.recommendAds=[]);for(let a of["hot","coming","movies"])if(Array.isArray(e.data[a]))for(let n of e.data[a])n&&typeof n=="object"&&(delete n.movieExtraVO,"haspromotionTag"in n&&(n.haspromotionTag=!1),"personalityLabel"in n&&(n.personalityLabel=""),n.showStateButton&&typeof n.showStateButton=="object"&&"contentImg"in n.showStateButton&&(n.showStateButton.contentImg=""));return e}function Ue(e,t){return t.moviePublicity&&e?.data&&Array.isArray(e.data.list)&&(e.data.list=[]),e}function Be(e,t,a){return!t.movieBonusClean||!e?.data||typeof e.data!="object"?e:/\/mmdb\/support\/movie\/detail\/coupon\.json/.test(a)?(e.data={},e):("hasActivity"in e.data&&(e.data.hasActivity=!1),"hasBonus"in e.data&&(e.data.hasBonus=!1),"activityInfo"in e.data&&(e.data.activityInfo=null),"bonusInfo"in e.data&&(e.data.bonusInfo=null),e)}function We(e,t){return t.movieExtraClean&&Array.isArray(e?.data)&&(e.data=[]),e}function He(e,t){if(!t.movieCommentBadge||!e?.data||typeof e.data!="object")return e;for(let a of["comments","hotComments","cmts","hcmts"])if(Array.isArray(e.data[a]))for(let n of e.data[a])n&&typeof n=="object"&&(n.imax=!1,delete n.extInfo,Array.isArray(n.tagList)&&(n.tagList=[]),"vipInfo"in n&&(n.vipInfo=""),"vipType"in n&&(n.vipType=0));if(Array.isArray(e.data.filmReviews))for(let a of e.data.filmReviews)a?.author&&typeof a.author=="object"&&(a.author.certificateIcon="",a.author.certificateName="",a.author.vipInfo="",a.author.vipType=0);return e}function De(e,t){if(t.cinemaShowdayBadge&&Array.isArray(e?.data?.dates))for(let a of e.data.dates)a&&typeof a=="object"&&(a.labelResource=null);return e}function Fe(e,t){return t.cinemaFilterClean&&Array.isArray(e?.data?.selectItems)&&(e.data.selectItems=e.data.selectItems.filter(a=>a&&a.type!=="pre"&&a.type!=="serve")),e}function Ce(e,t){if(!t.cinemaClean||!Array.isArray(e?.data?.cinemas))return e;for(let a of e.data.cinemas){if(!a||typeof a!="object")continue;let n=new Set(["\u9000","\u6539\u7B7E","\u53EF\u9000\u7968","\u53EF\u6539\u7B7E"]);if(a.tag&&typeof a.tag=="object"){if(Array.isArray(a.tag.hallType))for(let r of a.tag.hallType)r&&n.add(r);if(Array.isArray(a.tag.hallTypeVOList))for(let r of a.tag.hallTypeVOList)r?.name&&n.add(r.name);"snack"in a.tag&&(a.tag.snack=0),"pickUpDerivative"in a.tag&&(a.tag.pickUpDerivative=0),"deal"in a.tag&&(a.tag.deal=0),"cityCardTag"in a.tag&&(a.tag.cityCardTag=0),"vipTag"in a.tag&&(a.tag.vipTag=""),"giftTag"in a.tag&&(a.tag.giftTag="")}Array.isArray(a.labels)&&(a.labels=a.labels.filter(r=>r&&typeof r=="object"&&n.has(r.name))),Array.isArray(a.cinemaLabelResource)&&(a.cinemaLabelResource=a.cinemaLabelResource.filter(r=>r&&typeof r=="object"&&(n.has(r.desc)||/\u5385$|IMAX|CINITY|LUXE|RealD|4DX|Dolby|\u5DE8\u5E55/i.test(String(r.desc||""))))),Array.isArray(a.cinemaNameLabelResource)&&(a.cinemaNameLabelResource=[]),"userVipInfo"in a&&(a.userVipInfo=null),a.promotion&&typeof a.promotion=="object"&&Object.keys(a.promotion).forEach(r=>{a.promotion[r]=""}),Array.isArray(a.promotionTag)&&(a.promotionTag=[]),"fullReduceTag"in a&&(a.fullReduceTag=null)}return e}function Ge(e,t){return t.cinemaShowClean&&e?.data&&typeof e.data=="object"&&("saleInfo"in e.data&&(e.data.saleInfo=null),"vipInfo"in e.data&&(e.data.vipInfo=null),"cinemaCouponPackInfo"in e.data&&(e.data.cinemaCouponPackInfo=null),"goodsActivityInfo"in e.data&&(e.data.goodsActivityInfo=null),"activityCellInfo"in e.data&&(e.data.activityCellInfo=null)),e}function Je(e,t){if(!t.cinemaShowClean||!e?.data||typeof e.data!="object")return e;if(Array.isArray(e.data.vipInfo)&&(e.data.vipInfo=[]),Array.isArray(e.data.cityCardInfo)&&(e.data.cityCardInfo=[]),Array.isArray(e.data.movies))for(let a of e.data.movies){if(!a||typeof a!="object")continue;"preferential"in a&&(a.preferential=0),"preferentialTag"in a&&(a.preferentialTag=null),Array.isArray(a.labelResource)&&(a.labelResource=[]),"chiefBonus"in a&&(a.chiefBonus=null);if(Array.isArray(a.shows))for(let n of a.shows){if(!n||typeof n!="object")continue;"preferential"in n&&(n.preferential=0),"preferentialTag"in n&&(n.preferentialTag=null),Array.isArray(n.labelResource)&&(n.labelResource=[]),Array.isArray(n.preInfo)&&(n.preInfo=[]);if(Array.isArray(n.plist))for(let r of n.plist)!r||typeof r!="object"||("vipPrice"in r&&(r.vipPrice=""),"vipDisPrice"in r&&(r.vipDisPrice=""),"vipPriceName"in r&&(r.vipPriceName=""),"vipPriceNameNew"in r&&(r.vipPriceNameNew=""),"vipPriceSuffix"in r&&(r.vipPriceSuffix=""),"priceContentDetail"in r&&(r.priceContentDetail=null),"extraDesc"in r&&(r.extraDesc=""),"extraDescNew"in r&&(r.extraDescNew=""),"showTag"in r&&(r.showTag=""),Array.isArray(r.labelResource)&&(r.labelResource=[]))}}return e}function Ke(e,t){return t.cinemaShowClean&&e?.data&&typeof e.data=="object"&&(Array.isArray(e.data.divideDealList)&&(e.data.divideDealList=[]),Array.isArray(e.data.dealList)&&(e.data.dealList=[]),"activity"in e.data&&(e.data.activity=null),"totalCount"in e.data&&(e.data.totalCount=0),"showCount"in e.data&&(e.data.showCount=0)),e}function Qe(e,t){return t.seatNoticeClean&&e?.data?.reminder&&typeof e.data.reminder=="object"&&(Array.isArray(e.data.reminder.notice)&&(e.data.reminder.notice=[]),"defaultReminder"in e.data.reminder&&(e.data.reminder.defaultReminder=""),"popUpReminder"in e.data.reminder&&(e.data.reminder.popUpReminder="")),e}function Ve(e,t,a){return!t.videoBuyClean||!e?.data||typeof e.data!="object"?e:(/\/mmdb\/movie\/movieCard\.json/.test(a)?("showStateButton"in e.data&&(e.data.showStateButton=null),"showSt"in e.data&&(e.data.showSt=0)):/\/sns\/common\/video\/commend\/movie\/card\.json/.test(a)&&("movieCardVO"in e.data&&(e.data.movieCardVO=null)),e)}function Ye(e,t){if(!t.showNavBadge||!e?.data||typeof e.data!="object")return e;for(let a of["kingKongs","operations"])if(Array.isArray(e.data[a]))for(let n of e.data[a])n&&typeof n=="object"&&"subscript"in n&&(n.subscript=null);return e}function Ze(e){let t=a=>{if(Array.isArray(a))for(let n of a)t(n);else if(a&&typeof a=="object"){for(let n of["tipForList","performanceTag","discountTag","cornerDisplayName","relievedTagVO","relationGroupPurchaseVO","rollText","scrollText","bubbleText","marketingTag","recommendStatus","cornerTag","activityTag"])n in a&&(a[n]=null);a.promotionVO&&typeof a.promotionVO=="object"&&"promotionTags"in a.promotionVO&&(a.promotionVO.promotionTags=null);for(let n of["list","records","recordList","performances","performanceVOList","items","data"])Array.isArray(a[n])&&t(a[n])}};t(e)}function Xe(e,t){return t.showExtraFloors&&e&&typeof e=="object"&&(e.data=null),e}function Re(){if(typeof $request>"u"||typeof $response>"u"){T({});return}let e=$request.url||"";if(/^https?:\/\/mapi\.dianping\.com\/mapi\/networktunnel\.bin/.test(e)){let i=$request.headers||{},o=i["User-Agent"]||i["user-agent"]||"";if(!o||/MeituanMovie|com\.meituan\.imovie/i.test(o)){T({body:Q(Y)});return}T({});return}let t=$response.body;if(!t||typeof t!="string"){T({});return}let a;try{a=JSON.parse(t)}catch{T({});return}let n=K(),r=a;if(/^https?:\/\/portal-portm\.meituan\.com\/horn_ios(?:\/mergeRequest)?(?:\?|$)/.test(e))r=_(a,e);else if(/^https?:\/\/ad\.maoyan\.com\//.test(e))r=j(a);else if(/\/intelligent\/opening-popup\/query\.json/.test(e))r=ee();else if(/\/api\/alert\/getUpdates\.json/.test(e))r=te(a);else if(/\/api\/config\/getOperates\.json/.test(e))r=ae(a);else if(/\/operation\/v[23]\/queryAd\.json/.test(e))r=re(a,n);else if(/\/operation\/reservation\/list\.json/.test(e))r=ne(a,n);else if(/\/asset\/integration\/user\/coupon\/queryUserAsset\.json/.test(e))r=ie(a);else if(/\/media\/activity\/ad\//.test(e)||/\/avitrade\/gateway\/tag\/popus\/cinemapoint\.json/.test(e)||/\/market\/user\/coupon\/couponReceive\.json/.test(e))a&&typeof a=="object"&&(a.data=null),r=a;else if(/\/mmdb\/support\/entrance\/notification\.json/.test(e))r={success:!0};else if(/\/sns\/user\/mine\/tip\.json/.test(e))a?.data?.coupon&&(a.data.coupon.hasNew=0,a.data.coupon.ts=0),r=a;else if(/\/goods\/queryItemForHomePage\.json/.test(e))r=ue(a,n);else if(/\/goods\/queryDealList\.json/.test(e))r=Ke(a,n);else if(/\/avitrade\/gateway\/attractions\/homes\/sights\.json/.test(e))r=le(a,n);else if(/\/avitrade\/gateway\/resk\/project\/list\.json/.test(e))r=pe(a,n);else if(/\/my\/ianvs\/movie\/mustSeeShows\/v2/.test(e))r=ye(a,n);else if(/\/myshow\/ajax\/ad\/detail/.test(e))r=se(a,n);else if(/\/myshow\/ajax\/position\/detail/.test(e))r=oe(a);else if(/\/my\/ianvs\/categoryChannel\/giantFloor/.test(e))r=fe(a);else if(/\/my\/ianvs\/homePage\/kingKong\/detail/.test(e))r=Ye(a,n);else if(/\/myshow\/ajax\/performances\/rob\/main/.test(e)||/\/my\/ianvs\/calendarFloor\/(?:earlyBird|specialOffer)/.test(e))n.showNavBadge&&a?.data&&Ze(a.data),r=a;else if(/\/my\/ianvs\/(?:dailyCouponGroup\/floor|(?:homePage|categoryChannel)\/tourWish)/.test(e))r=Xe(a,n);else if(/\/myshow\/ajax\/recommend\/(?:performances|groupPurchase\/list|brand\/query|algoBillBoard\/list)/.test(e))r=ce(a,n);else if(/\/myshow\/ajax\/tx\/yellowStrip\/query/.test(e))a&&typeof a=="object"&&(a.data=null),r=a;else if(/\/sns\/common\/feed\/channel\/type\.json/.test(e))r=de(a,n);else if(/\/sns\/common\/feed\/channel\/v3\/type\.json/.test(e))r=me(a,n);else if(/\/sns\/common\/feed\/(?:channel\/(?:v3\/)?(?:list|recommend)|overseas\/list)\.json/.test(e))r=he(a,e,n);else if(/\/(?:mmdb\/movie\/movieCard|sns\/common\/video\/commend\/movie\/card)\.json/.test(e))r=Ve(a,n,e);else if(/\/mmdb\/core\/movie\/hotWords(?:V2)?\.json/.test(e))r=ge(a,n);else if(/\/mmdb\/core\/hot\/search\/ranking\.json/.test(e))r=Ae(a,n);else if(/\/mmdb\/support\/entrance\/boardSights\.json/.test(e))r=ke(a,n);else if(/\/mmdb\/search\/integrated\/tabs(?:V2)?\.json/.test(e))r=we(a,n);else if(/\/mmdb\/search\/integrated\/keyword\/(?:v1\/)?list\.json/.test(e))r=ve(a,n);else if(/\/(?:mmdb\/support\/hotTopic\/list|review\/topic\/hotList|review\/v2\/comments\/movie\/(?:commentsTopic|tagAndTopic))\.json/.test(e))r=Te(a,e,n);else if(/\/sns\/news\/v3\/type\/\d+\/target\/\d+(?:\/top)?\.json/.test(e))r=$e(a,n);else if(/\/mmdb\/movie\/(?:like\/list|\d+\/feature\/related[^/]*)\.json/.test(e))r=Le(a,n);else if(/\/mmdb\/movie\/(?:v5\/\d+|\d+\/feature\/v2\/list)\.json/.test(e))r=Se(a,n);else if(/\/(?:mmdb\/movie\/(?:v5\/list\/hot|home\/list\/rt\/order\/coming|v1\/list\/wish\/order\/coming)|mmdb\/core\/v1\/imported\/list)\.json/.test(e))r=Pe(a,n);else if(/\/mmdb\/support\/movie\/publicity\/v2\/area\.json/.test(e))r=Ue(a,n);else if(/\/(?:market\/chief\/bonus\/(?:activity|drawV2)|mmdb\/support\/movie\/detail\/coupon)\.json/.test(e))r=Be(a,n,e);else if(/\/review\/movie\/wish\/records\.json/.test(e))r=We(a,n);else if(/\/(?:review\/v2\/comments|sns\/movie\/\d+\/filmReview\/top)\.json/.test(e))r=He(a,n);else if(/\/mmcs\/cinema\/item\/movie\/showdays\.json/.test(e))r=De(a,n);else if(/\/mmcs\/cinema\/item\/movie\/select\.json/.test(e))r=Fe(a,n);else if(/\/mmcs\/cinema\/(?:v\d+\/select\/cinemas|movie\/cinemas)\.json/.test(e))r=Ce(a,n);else if(/\/mmcs\/cinema\/v\d+\/cinema\.json/.test(e))r=Ge(a,n);else if(/\/mmcs\/show\/v2\/cinema\/shows\.json/.test(e))r=Je(a,n);else if(/\/seat\/v8\/show\/seats\.json/.test(e))r=Qe(a,n);else{T({});return}T({body:JSON.stringify(r)})}Re();})();
+// 更新日期：2026-12-23 13:14:00
+
+(() => {
+  if (typeof $request === "undefined" || typeof $response === "undefined") {
+    $done({});
+    return;
+  }
+
+  const DEFAULTS = {
+    homeBroadcast: true,
+    homeDiscountCard: true,
+    homeGoodsFloor: true,
+    homeSightsFloor: true,
+    homeMustSeeFloor: true,
+    homeWaterfall: true,
+    homeNavBadge: true,
+    homePosterClean: true,
+    showFeatured: false,
+    showNavBadge: true,
+    showExtraFloors: true,
+    mineWaterfall: true,
+    searchHotWords: true,
+    searchRanking: true,
+    searchBoardSights: true,
+    searchResultVideo: true,
+    searchResultNews: true,
+    searchExtraTabs: true,
+    movieHotTopic: true,
+    movieRelatedNews: true,
+    movieRelatedMovies: true,
+    moviePosterAnim: true,
+    moviePublicity: true,
+    movieCommentBadge: true,
+    movieBonusClean: true,
+    movieExtraClean: true,
+    videoBuyClean: true,
+    cinemaShowdayBadge: true,
+    cinemaFilterClean: true,
+    cinemaClean: true,
+    cinemaShowClean: true,
+    seatNoticeClean: true,
+  };
+
+  const BLACKLIST_DOMAINS = [
+    "api.maoyan.com",
+    "ad.maoyan.com",
+    "config.maoyan.com",
+    "yanchu.maoyan.com",
+    "show.maoyan.com",
+    "store.maoyan.com",
+    "m.maoyan.com",
+    "i.maoyan.com",
+  ];
+
+  const TUNNEL_BIN_B64 =
+    "wH3zs5VL/TlJX0cEpsFjSWq7HmOC+6wzoLsCGVf0vTq3p3fS0znuzgKLb4+d0zeGKOskJKxpA2cwlJDJYHfN/5T3gAjj6BNuAxYfkozCZwFJ6DBl8GS0C7QUU+FBC+2OTGXJTrvaHamp/J1iPMyF5SHch98CIZ+HCHjMVCpJb9BE2ALXw0Fg4Gd1PVgZkCqVkyy0Xp2xq0COp5ZnO01BsuLRs1DXJtHybL6qiknpixhOSmSBd/9ZYBY2mzvDPKLBkp6lnGQclJqbz44ebGNQNvXkxnxGng1opcXZKhxIkk5XvytDNSqs9ZJhuLaxWjm4nzeQUl6/Afs2DfE3mou1H0mzaqU8T0NH9TloBn3DOR2c8W8KPJCRTd0Va89DSQ5KdBZjuahL6u3oxSvADLLJl0ukv7HdAvgY8FY7FlC8pAVYkWpQclum2pJm0erqMaq1fI/RJEhI32FrB2AHT6NGwnJUpWm7n0jwZr+W1PGi99oz7slszUh1xZoRKeNnOlJp+s3vZDqHF5PXR7DzptXylAN5ZCcmZG1gWeyVRBy5kDAa3/9GDS8kX6Pyp3BfDWkm4EKKkDL4r0B22bj5UMs4DW+8X8Om1ccmW9ntQ9Wgzx2lNEFmM5H6eo4EPCbsDwWdmmCPdbzG2ZKc04zaAwfhVeYjlrdEH19ePa52EiMZRxXientbTL9ib4s8DvDZnkh6PMIOnIxpNSVWuIEw1wktjqwnbUVKVKd8CGk1tZTQ8XxosJKPbCHtZ1ehuuomkPaG/GzlbsZFz+LvROWbZPMfT97lkmj6gIlWqGq06z11wuqOY7e7fB5FPyZnXuuY1CuJf4JTY2YwUV2wIRKVD6ZAdvAIQICJivayHzKlPlMEsJA1nJ6wj6ueguL6B5sTv/3JhdAA9X+hvv/k9lD4X49nSO5RPDdzPGAurNkHLXsLElaYEODbhBwkO8c424BX8KTVh4H4eI7A92PQmHexavLrrq+oukQ+nHYGRvUn9AJvRWUNKpP8ATvn/WyB9jTw22GmJ56HPzEuElmJPON76a3gMLO/r50Lvk1LWsxglAwbm9piddVBcxnFxGKeLudqgtnxSqpdHnlquo2FzaPXafypMtJII8H37NQoR888Wl7fVd2b2OgaAIVzwHSqq/tAVsHyvbm6LWQYa5wqRh8GqYfcJHDIcTXnAz23tNEuElDM2tjH0/jfDfkBmjmphn57Qjf5RTiLgt3/BkhATy741iP6Ugc3ccgxAj8eqzc/+3/h/psiZIF7z22TCbHUh7XYC7NInfOGnWQU+fa7t86wk/4TDvz1zK2Hu/bYjlxqACJHJ5jBup2mRzVO21bZFo4HobnWAtyEH5Vfv1u/LZGyICjjsjLjyj8HcwPViakIaSm90FBQvBC4FYuztA5bljlT9CvSsigUmBp9uADQKJDs1Ls0OQ==";
+
+  const isObj = (v) => v !== null && typeof v === "object";
+
+  const decode = (s) => {
+    try {
+      return decodeURIComponent(s.replace(/\+/g, " "));
+    } catch {
+      return s;
+    }
+  };
+
+  const toBool = (val, fallback) => {
+    if (typeof val === "boolean") return val;
+    if (typeof val === "number") return val !== 0;
+    if (typeof val === "string") {
+      const s = val.trim().toLowerCase();
+      if (!s || s.startsWith("{{{")) return fallback;
+      if (s === "true" || s === "1" || s === "on" || s === "yes") return true;
+      if (s === "false" || s === "0" || s === "off" || s === "no") return false;
+    }
+    return fallback;
+  };
+
+  const getConfig = () => {
+    const cfg = { ...DEFAULTS };
+    if (typeof $argument === "undefined" || $argument === null) return cfg;
+
+    let raw = null;
+    if (typeof $argument === "string") {
+      const str = $argument.trim();
+      if (str.startsWith("{")) {
+        try {
+          raw = JSON.parse(str);
+        } catch {}
+      }
+      if (!raw && str) {
+        raw = {};
+        for (const pair of str.replace(/^\?/, "").split("&")) {
+          if (!pair) continue;
+          const idx = pair.indexOf("=");
+          const k = decode(idx === -1 ? pair : pair.slice(0, idx));
+          const v = decode(idx === -1 ? "" : pair.slice(idx + 1)).replace(/"/g, "");
+          if (k) raw[k] = v;
+        }
+      }
+    } else if (isObj($argument)) {
+      raw = $argument;
+    }
+
+    if (isObj(raw)) {
+      for (const key of Object.keys(DEFAULTS)) {
+        if (!(key in raw)) continue;
+        const val = raw[key];
+        if (typeof val === "string" && val.trim().startsWith("{{{")) continue;
+        cfg[key] = toBool(val, DEFAULTS[key]);
+      }
+    }
+    return cfg;
+  };
+
+  const b64ToBytes = (b64) => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const clean = b64.replace(/[^A-Za-z0-9+/=]/g, "");
+    const pad = clean.endsWith("==") ? 2 : clean.endsWith("=") ? 1 : 0;
+    const out = new Uint8Array((clean.length * 3) / 4 - pad);
+    let p = 0;
+    for (let i = 0; i < clean.length; i += 4) {
+      const n =
+        (chars.indexOf(clean[i]) << 18) |
+        (chars.indexOf(clean[i + 1]) << 12) |
+        ((clean[i + 2] === "=" ? 0 : chars.indexOf(clean[i + 2])) << 6) |
+        (clean[i + 3] === "=" ? 0 : chars.indexOf(clean[i + 3]));
+      if (p < out.length) out[p++] = (n >> 16) & 255;
+      if (p < out.length) out[p++] = (n >> 8) & 255;
+      if (p < out.length) out[p++] = n & 255;
+    }
+    return out;
+  };
+
+  // ==================== 协议降级 ====================
+
+  const patchSam = (c) => {
+    if (!isObj(c)) return;
+    if ("cronet_enable" in c) c.cronet_enable = false;
+    if (!Array.isArray(c.blackListDomain)) c.blackListDomain = [];
+    for (const d of BLACKLIST_DOMAINS) {
+      if (!c.blackListDomain.includes(d)) c.blackListDomain.push(d);
+    }
+  };
+
+  const patchSharkDns = (c) => {
+    if (isObj(c) && Array.isArray(c.l)) c.l = [];
+  };
+
+  const patchHornInner = (c) => {
+    if (!isObj(c)) return;
+    if ("is_shark" in c) c.is_shark = false;
+    if ("is_cronet" in c) c.is_cronet = false;
+  };
+
+  const handleHorn = (obj, url) => {
+    if (!isObj(obj)) return obj;
+    if (/\/horn_ios\/mergeRequest/.test(url)) {
+      const items = [
+        [obj.sam_config_center, patchSam],
+        [obj.sharkdns, patchSharkDns],
+        [obj.horn_inner_config, patchHornInner],
+      ];
+      for (const [sec, fn] of items) {
+        if (!sec?.data?.customer) continue;
+        fn(sec.data.customer);
+        if (sec.data.horn) sec.data.horn.version = 99999999;
+        sec.etag = 'W/"maoyan_noshark"';
+      }
+      return obj;
+    }
+    if (isObj(obj.customer)) {
+      if (/[?&]from=sam_config_center(?:&|$)/.test(url)) {
+        patchSam(obj.customer);
+        if (obj.horn) obj.horn.version = 99999999;
+      } else if (/[?&]from=sharkdns(?:&|$)/.test(url)) {
+        patchSharkDns(obj.customer);
+        if (obj.horn) obj.horn.version = 99999999;
+      } else if (/[?&]from=horn_inner_config(?:&|$)/.test(url)) {
+        patchHornInner(obj.customer);
+        if (obj.horn) obj.horn.version = 99999999;
+      }
+    }
+    return obj;
+  };
+
+  // ==================== 通用辅助 ====================
+
+  const isAdFeed = (item) =>
+    isObj(item) &&
+    !!(
+      (typeof item.id === "number" && item.id < 0) ||
+      item.ad != null ||
+      item.adContent != null ||
+      item.adId != null ||
+      item.style === 15 ||
+      item.style === 17 ||
+      item.type === 103 ||
+      item.type === 106 ||
+      (typeof item.eventTracking === "string" &&
+        /^(ad|ad_banner|ad_.*|.*_ad)$/i.test(item.eventTracking)) ||
+      (typeof item.eventTrackingEntity?.styleDesc === "string" &&
+        /^(ad|ad_banner|ad_.*|.*_ad)$/i.test(item.eventTrackingEntity.styleDesc))
+    );
+
+  const cleanShowCards = (node) => {
+    if (Array.isArray(node)) {
+      for (const item of node) cleanShowCards(item);
+      return;
+    }
+    if (!isObj(node)) return;
+    for (const k of [
+      "tipForList",
+      "performanceTag",
+      "discountTag",
+      "cornerDisplayName",
+      "relievedTagVO",
+      "relationGroupPurchaseVO",
+      "rollText",
+      "scrollText",
+      "bubbleText",
+      "marketingTag",
+      "recommendStatus",
+      "cornerTag",
+      "activityTag",
+    ]) {
+      if (k in node) node[k] = null;
+    }
+    if (isObj(node.promotionVO) && "promotionTags" in node.promotionVO) {
+      node.promotionVO.promotionTags = null;
+    }
+    for (const k of [
+      "list",
+      "records",
+      "recordList",
+      "performances",
+      "performanceVOList",
+      "items",
+      "data",
+    ]) {
+      if (Array.isArray(node[k])) cleanShowCards(node[k]);
+    }
+  };
+
+  // ==================== 首页 / 演出 / 我的 ====================
+
+  const cleanQueryAd = (obj, cfg) => {
+    if (!obj?.data) return obj;
+    if (Array.isArray(obj.data)) {
+      for (const pos of obj.data) {
+        if (!isObj(pos)) continue;
+        if (String(pos.positionName || "").includes("金刚位")) {
+          if (cfg.homeNavBadge && Array.isArray(pos.ads)) {
+            for (const ad of pos.ads) {
+              if (!isObj(ad)) continue;
+              for (const k of [
+                "cornerTag",
+                "cornerTagNew",
+                "cornerContent",
+                "badge",
+                "tag",
+                "subTitle",
+                "iconTag",
+                "label",
+                "tips",
+                "titleTag",
+                "tagImg",
+                "tagText",
+                "cornerImg",
+              ]) {
+                if (k in ad) ad[k] = null;
+              }
+            }
+          }
+        } else {
+          pos.ads = [];
+        }
+      }
+      return obj;
+    }
+    if (isObj(obj.data)) {
+      for (const k of ["oldTop", "oldBottom", "newBottom"]) {
+        if (k in obj.data) obj.data[k] = null;
+      }
+    }
+    return obj;
+  };
+
+  const cleanShowAdDetail = (obj, cfg) => {
+    if (!isObj(obj?.data)) return obj;
+    if (Array.isArray(obj.data.middleBannerAds)) obj.data.middleBannerAds = [];
+    if (Array.isArray(obj.data.recommendAds)) obj.data.recommendAds = [];
+    if (Array.isArray(obj.data.goldenAds)) {
+      obj.data.goldenAds = obj.data.goldenAds.filter((ad) => {
+        if (!isObj(ad) || ad.positionId === 1230 || ad.positionId === 2441) return false;
+        const name = String(ad.adPlanName || "");
+        return !(name.includes("角标") || name.includes("运营金刚位"));
+      });
+    }
+    if (cfg.showNavBadge && Array.isArray(obj.data.recommendPerformances)) {
+      cleanShowCards(obj.data.recommendPerformances);
+    }
+    return obj;
+  };
+
+  const cleanHomeFloors = (obj, cfg) => {
+    if (!Array.isArray(obj?.data)) return obj;
+    for (const ch of obj.data) {
+      if (!isObj(ch)) continue;
+      ch.advertisementId = 0;
+      if (Array.isArray(ch.floors)) {
+        ch.floors = ch.floors.filter((f) => {
+          if (!isObj(f)) return false;
+          const name = String(f.floorName || "");
+          return !(
+            f.floorId === 8 ||
+            name.includes("广告") ||
+            (cfg.homeGoodsFloor && (f.floorId === 13 || name.includes("爆款周边"))) ||
+            (cfg.homeSightsFloor && (f.floorId === 9 || name.includes("景点门票"))) ||
+            (cfg.homeMustSeeFloor && (f.floorId === 10 || name.includes("必看演出")))
+          );
+        });
+      }
+    }
+    return obj;
+  };
+
+  const cleanSights = (obj, cfg) => {
+    if (!isObj(obj?.data) || !Array.isArray(obj.data.sights)) return obj;
+    if (cfg.homeSightsFloor) {
+      obj.data.sights = [];
+      return obj;
+    }
+    if (cfg.homePosterClean) {
+      for (const item of obj.data.sights) {
+        if (!isObj(item)) continue;
+        for (const k of [
+          "tag",
+          "tags",
+          "tagList",
+          "cornerTag",
+          "cornerMark",
+          "label",
+          "labels",
+          "promotionTag",
+          "discountTag",
+          "badge",
+          "tagText",
+          "cornerText",
+          "marketingTag",
+        ]) {
+          if (k in item) item[k] = Array.isArray(item[k]) ? [] : null;
+        }
+        if ("hasPromotionTag" in item) item.hasPromotionTag = false;
+        if ("discount" in item) item.discount = false;
+      }
+    }
+    return obj;
+  };
+
+  const cleanFeedList = (obj, url, cfg) => {
+    if (!isObj(obj?.data)) return obj;
+    const isOverseas = /\/sns\/common\/feed\/overseas\/list\.json/.test(url);
+    const isMine = /[?&]feedChannelId=100000(?:&|$)/.test(url);
+    if (isObj(obj.data.config)) obj.data.config.advertisementId = 0;
+
+    if (!isOverseas && ((isMine && cfg.mineWaterfall) || (!isMine && cfg.homeWaterfall))) {
+      if (Array.isArray(obj.data.feeds)) obj.data.feeds = [];
+      if (isObj(obj.data.paging)) obj.data.paging.hasMore = false;
+      return obj;
+    }
+    if (Array.isArray(obj.data.feeds)) {
+      obj.data.feeds = obj.data.feeds.filter((i) => !isAdFeed(i));
+    }
+    return obj;
+  };
+
+  const cleanShowFeatured = (obj, cfg) => {
+    if (!isObj(obj)) return obj;
+    if (cfg.showFeatured) {
+      if (Array.isArray(obj.data)) obj.data = [];
+      if (isObj(obj.paging)) {
+        obj.paging.hasMore = false;
+        if ("totalHits" in obj.paging) obj.paging.totalHits = 0;
+      }
+      return obj;
+    }
+    if (cfg.showNavBadge && obj.data) cleanShowCards(obj.data);
+    return obj;
+  };
+
+  const cleanKingKong = (obj) => {
+    if (!isObj(obj?.data)) return obj;
+    for (const k of ["kingKongs", "operations"]) {
+      if (!Array.isArray(obj.data[k])) continue;
+      for (const item of obj.data[k]) {
+        if (isObj(item) && "subscript" in item) item.subscript = null;
+      }
+    }
+    return obj;
+  };
+
+  // ==================== 搜索 ====================
+
+  const getBlockedSearchTypes = (cfg) => {
+    const blocked = new Set();
+    if (cfg.searchResultVideo) blocked.add(8);
+    if (cfg.searchResultNews) blocked.add(4);
+    if (cfg.searchExtraTabs) {
+      blocked.add(11);
+      blocked.add(14);
+    }
+    return blocked;
+  };
+
+  const cleanSearchTabs = (obj, cfg) => {
+    if (!Array.isArray(obj?.data?.tabs)) return obj;
+    const blocked = getBlockedSearchTypes(cfg);
+    if (blocked.size === 0) return obj;
+    obj.data.tabs = obj.data.tabs
+      .filter((t) => isObj(t) && !blocked.has(t.tabType))
+      .map((t) => {
+        if (t.tabType === -1 && Array.isArray(t.stype)) {
+          t.stype = t.stype.filter((s) => s && !blocked.has(s.type));
+        }
+        return t;
+      });
+    return obj;
+  };
+
+  const cleanSearchList = (obj, cfg) => {
+    if (!isObj(obj)) return obj;
+    const blocked = getBlockedSearchTypes(cfg);
+    const strip = (node) => {
+      if (!isObj(node)) return;
+      if ("banner" in node) node.banner = null;
+      if ("bannerModel" in node) node.bannerModel = null;
+      if (Array.isArray(node.banners)) node.banners = [];
+      if (cfg.searchResultVideo) {
+        delete node.videos;
+        delete node.video;
+        delete node.smallVideos;
+      }
+      if (cfg.searchResultNews) {
+        delete node.news;
+        delete node.newsList;
+        delete node.articles;
+        delete node.topics;
+        delete node.information;
+      }
+      if (blocked.size > 0) {
+        for (const k of ["list", "units", "sections", "results"]) {
+          if (!Array.isArray(node[k])) continue;
+          node[k] = node[k].filter(
+            (i) =>
+              !isObj(i) ||
+              !(
+                (typeof i.type === "number" && blocked.has(i.type)) ||
+                (typeof i.stype === "number" && blocked.has(i.stype)) ||
+                (typeof i.unitType === "number" && blocked.has(i.unitType))
+              )
+          );
+        }
+      }
+    };
+    strip(obj);
+    if (isObj(obj.data)) strip(obj.data);
+    return obj;
+  };
+
+  // ==================== 电影详情 / 影评 / 视频 ====================
+
+  const cleanHotTopic = (obj, url) => {
+    if (!isObj(obj)) return obj;
+    if (/tagAndTopic\.json/.test(url)) {
+      if (Array.isArray(obj.data)) {
+        obj.data = obj.data.filter((i) => !isObj(i) || i.type !== 2);
+        return obj;
+      }
+      const clearObj = (node) => {
+        if (!isObj(node)) return;
+        for (const k of ["topics", "hotTopics", "topicList", "commentsTopic", "hotTopicList"]) {
+          if (Array.isArray(node[k])) node[k] = [];
+        }
+      };
+      clearObj(obj);
+      if (isObj(obj.data)) clearObj(obj.data);
+      return obj;
+    }
+
+    if (Array.isArray(obj.data)) {
+      obj.data = [];
+    } else {
+      const clearAll = (node) => {
+        if (!isObj(node)) return;
+        for (const k of [
+          "list",
+          "items",
+          "topics",
+          "hotTopics",
+          "topicList",
+          "hotTopicList",
+          "actionList",
+          "commentsTopic",
+        ]) {
+          if (Array.isArray(node[k])) node[k] = [];
+        }
+        if (isObj(node.paging)) {
+          node.paging.hasMore = false;
+          if ("total" in node.paging) node.paging.total = 0;
+        }
+      };
+      clearAll(obj);
+      if (isObj(obj.data)) clearAll(obj.data);
+    }
+    return obj;
+  };
+
+  const cleanRelatedNews = (obj) => {
+    if (!isObj(obj)) return obj;
+    if (Array.isArray(obj.data)) {
+      obj.data = [];
+      return obj;
+    }
+    const strip = (node) => {
+      if (!isObj(node)) return;
+      for (const k of ["newsList", "feeds", "list", "topNews", "items"]) {
+        if (Array.isArray(node[k])) node[k] = [];
+      }
+      if (isObj(node.paging)) {
+        node.paging.hasMore = false;
+        if ("total" in node.paging) node.paging.total = 0;
+      }
+    };
+    strip(obj);
+    if (isObj(obj.data)) strip(obj.data);
+    return obj;
+  };
+
+  const cleanRelatedMovies = (obj) => {
+    if (!isObj(obj)) return obj;
+    if (Array.isArray(obj.data)) {
+      obj.data = [];
+    } else if (isObj(obj.data)) {
+      for (const k of ["movies", "list", "items", "relatedMovies", "relatedFilm"]) {
+        if (Array.isArray(obj.data[k])) obj.data[k] = [];
+      }
+      if (isObj(obj.data.paging)) obj.data.paging.hasMore = false;
+    }
+    return obj;
+  };
+
+  const cleanMovieDetail = (obj, cfg) => {
+    if (!isObj(obj)) return obj;
+    const isBlockedFeature = (item) => {
+      if (!isObj(item)) return false;
+      const meta = `${item.type || ""} ${item.key || ""} ${item.name || ""} ${item.title || ""}`;
+      return (
+        (cfg.movieRelatedMovies && /relatedFilm|relatedMovie|喜欢这部电影|相关影片/i.test(meta)) ||
+        (cfg.movieRelatedNews && /relatedNews|相关快讯|相关资讯/i.test(meta)) ||
+        (cfg.movieHotTopic && /hotTopic|热议话题/i.test(meta))
+      );
+    };
+
+    const strip = (node) => {
+      if (!isObj(node)) return;
+      if (cfg.movieRelatedMovies) {
+        for (const k of ["relatedFilm", "relatedMovies", "relatedMovie", "likeMovies", "recommendMovies"]) {
+          if (k in node) node[k] = Array.isArray(node[k]) ? [] : null;
+        }
+      }
+      if (cfg.movieRelatedNews) {
+        for (const k of ["relatedNews", "newsList", "news"]) {
+          if (k in node) node[k] = Array.isArray(node[k]) ? [] : null;
+        }
+      }
+      if (cfg.movieHotTopic) {
+        for (const k of ["hotTopic", "hotTopics", "topicList"]) {
+          if (k in node) node[k] = Array.isArray(node[k]) ? [] : null;
+        }
+      }
+      if (isObj(node.movieExtraVO)) {
+        if (cfg.moviePosterAnim) {
+          delete node.movieExtraVO.mainPoster;
+          delete node.movieExtraVO.subImageVO;
+        }
+        if (cfg.movieExtraClean) delete node.movieExtraVO.envelope;
+      }
+      if (cfg.movieBonusClean) {
+        if ("couponLabel" in node) node.couponLabel = "";
+        if ("chiefBonus" in node) node.chiefBonus = null;
+        if ("bonusInfo" in node) node.bonusInfo = null;
+        if ("activityInfo" in node) node.activityInfo = null;
+        if (isObj(node.showStateButton) && "contentImg" in node.showStateButton) {
+          node.showStateButton.contentImg = "";
+        }
+      }
+    };
+
+    strip(obj);
+    if (Array.isArray(obj.data)) {
+      obj.data = obj.data.filter((i) => !isBlockedFeature(i));
+    } else if (isObj(obj.data)) {
+      strip(obj.data);
+      if (isObj(obj.data.movie)) strip(obj.data.movie);
+      if (isObj(obj.data.detailMovie)) strip(obj.data.detailMovie);
+      for (const k of ["list", "items", "features", "modules"]) {
+        if (Array.isArray(obj.data[k])) {
+          obj.data[k] = obj.data[k].filter((i) => !isBlockedFeature(i));
+        }
+      }
+    }
+    return obj;
+  };
+
+  const cleanMoviePosters = (obj) => {
+    if (!isObj(obj?.data)) return obj;
+    if ("chiefBonus" in obj.data) obj.data.chiefBonus = {};
+    if (Array.isArray(obj.data.recommendAds)) obj.data.recommendAds = [];
+    for (const k of ["hot", "coming", "movies"]) {
+      if (!Array.isArray(obj.data[k])) continue;
+      for (const m of obj.data[k]) {
+        if (!isObj(m)) continue;
+        delete m.movieExtraVO;
+        if ("haspromotionTag" in m) m.haspromotionTag = false;
+        if ("personalityLabel" in m) m.personalityLabel = "";
+        if (isObj(m.showStateButton) && "contentImg" in m.showStateButton) {
+          m.showStateButton.contentImg = "";
+        }
+      }
+    }
+    return obj;
+  };
+
+  const cleanMovieBonus = (obj, url) => {
+    if (!isObj(obj?.data)) return obj;
+    if (/\/mmdb\/support\/movie\/detail\/coupon\.json/.test(url)) {
+      obj.data = {};
+      return obj;
+    }
+    if ("hasActivity" in obj.data) obj.data.hasActivity = false;
+    if ("hasBonus" in obj.data) obj.data.hasBonus = false;
+    if ("activityInfo" in obj.data) obj.data.activityInfo = null;
+    if ("bonusInfo" in obj.data) obj.data.bonusInfo = null;
+    return obj;
+  };
+
+  const cleanComments = (obj) => {
+    if (!isObj(obj?.data)) return obj;
+    for (const k of ["comments", "hotComments", "cmts", "hcmts"]) {
+      if (!Array.isArray(obj.data[k])) continue;
+      for (const c of obj.data[k]) {
+        if (!isObj(c)) continue;
+        c.imax = false;
+        delete c.extInfo;
+        if (Array.isArray(c.tagList)) c.tagList = [];
+        if ("vipInfo" in c) c.vipInfo = "";
+        if ("vipType" in c) c.vipType = 0;
+      }
+    }
+    if (Array.isArray(obj.data.filmReviews)) {
+      for (const r of obj.data.filmReviews) {
+        if (!isObj(r?.author)) continue;
+        r.author.certificateIcon = "";
+        r.author.certificateName = "";
+        r.author.vipInfo = "";
+        r.author.vipType = 0;
+      }
+    }
+    return obj;
+  };
+
+  // ==================== 影院 / 场次 / 选座 ====================
+
+  const cleanCinemas = (obj) => {
+    if (!Array.isArray(obj?.data?.cinemas)) return obj;
+    for (const c of obj.data.cinemas) {
+      if (!isObj(c)) continue;
+      const keep = new Set(["退", "改签", "可退票", "可改签"]);
+      if (isObj(c.tag)) {
+        if (Array.isArray(c.tag.hallType)) {
+          for (const h of c.tag.hallType) if (h) keep.add(h);
+        }
+        if (Array.isArray(c.tag.hallTypeVOList)) {
+          for (const h of c.tag.hallTypeVOList) if (h?.name) keep.add(h.name);
+        }
+        for (const k of ["snack", "pickUpDerivative", "deal", "cityCardTag"]) {
+          if (k in c.tag) c.tag[k] = 0;
+        }
+        if ("vipTag" in c.tag) c.tag.vipTag = "";
+        if ("giftTag" in c.tag) c.tag.giftTag = "";
+      }
+      if (Array.isArray(c.labels)) {
+        c.labels = c.labels.filter((l) => isObj(l) && keep.has(l.name));
+      }
+      if (Array.isArray(c.cinemaLabelResource)) {
+        c.cinemaLabelResource = c.cinemaLabelResource.filter(
+          (l) =>
+            isObj(l) &&
+            (keep.has(l.desc) ||
+              /厅$|IMAX|CINITY|LUXE|RealD|4DX|Dolby|巨幕/i.test(String(l.desc || "")))
+        );
+      }
+      if (Array.isArray(c.cinemaNameLabelResource)) c.cinemaNameLabelResource = [];
+      if ("userVipInfo" in c) c.userVipInfo = null;
+      if (isObj(c.promotion)) {
+        for (const k of Object.keys(c.promotion)) c.promotion[k] = "";
+      }
+      if (Array.isArray(c.promotionTag)) c.promotionTag = [];
+      if ("fullReduceTag" in c) c.fullReduceTag = null;
+    }
+    return obj;
+  };
+
+  const cleanCinemaShows = (obj) => {
+    if (!isObj(obj?.data)) return obj;
+    if (Array.isArray(obj.data.vipInfo)) obj.data.vipInfo = [];
+    if (Array.isArray(obj.data.cityCardInfo)) obj.data.cityCardInfo = [];
+    if (!Array.isArray(obj.data.movies)) return obj;
+
+    for (const m of obj.data.movies) {
+      if (!isObj(m)) continue;
+      if ("preferential" in m) m.preferential = 0;
+      if ("preferentialTag" in m) m.preferentialTag = null;
+      if (Array.isArray(m.labelResource)) m.labelResource = [];
+      if ("chiefBonus" in m) m.chiefBonus = null;
+      if (!Array.isArray(m.shows)) continue;
+
+      for (const s of m.shows) {
+        if (!isObj(s)) continue;
+        if ("preferential" in s) s.preferential = 0;
+        if ("preferentialTag" in s) s.preferentialTag = null;
+        if (Array.isArray(s.labelResource)) s.labelResource = [];
+        if (Array.isArray(s.preInfo)) s.preInfo = [];
+        if (!Array.isArray(s.plist)) continue;
+
+        for (const p of s.plist) {
+          if (!isObj(p)) continue;
+          for (const k of [
+            "vipPrice",
+            "vipDisPrice",
+            "vipPriceName",
+            "vipPriceNameNew",
+            "vipPriceSuffix",
+            "extraDesc",
+            "extraDescNew",
+            "showTag",
+          ]) {
+            if (k in p) p[k] = "";
+          }
+          if ("priceContentDetail" in p) p.priceContentDetail = null;
+          if (Array.isArray(p.labelResource)) p.labelResource = [];
+        }
+      }
+    }
+    return obj;
+  };
+
+  // ==================== 路由分发 ====================
+
+  const url = $request.url || "";
+
+  if (/^https?:\/\/mapi\.dianping\.com\/mapi\/networktunnel\.bin/.test(url)) {
+    const h = $request.headers || {};
+    const ua = h["User-Agent"] || h["user-agent"] || "";
+    $done(!ua || /MeituanMovie|com\.meituan\.imovie/i.test(ua) ? { body: b64ToBytes(TUNNEL_BIN_B64) } : {});
+    return;
+  }
+
+  if (/\/intelligent\/opening-popup\/query\.json/.test(url)) {
+    $done({
+      body: '{"success":true,"code":0,"message":null,"data":{"type":null,"performances":[],"movieOrders":[]}}',
+    });
+    return;
+  }
+
+  if (/\/mmdb\/support\/entrance\/notification\.json/.test(url)) {
+    $done({ body: '{"success":true}' });
+    return;
+  }
+
+  const body = $response.body;
+  if (!body || typeof body !== "string") {
+    $done({});
+    return;
+  }
+
+  const parse = () => {
+    try {
+      return JSON.parse(body);
+    } catch {
+      return null;
+    }
+  };
+
+  const finish = (obj) => $done(obj ? { body: JSON.stringify(obj) } : {});
+  const cfg = getConfig();
+
+  if (/^https?:\/\/portal-portm\.meituan\.com\/horn_ios(?:\/mergeRequest)?(?:\?|$)/.test(url)) {
+    if (!/packageName=com\.meituan\.imovie(?:&|$)/.test(url)) return $done({});
+    const obj = parse();
+    return finish(obj && handleHorn(obj, url));
+  }
+
+  if (/^https?:\/\/ad\.maoyan\.com\//.test(url)) {
+    const obj = parse();
+    return finish(obj && { success: true, code: 0, message: null, data: Array.isArray(obj.data) ? [] : null });
+  }
+
+  if (/\/api\/alert\/getUpdates\.json/.test(url)) {
+    const obj = parse();
+    if (isObj(obj?.data?.texts)) {
+      obj.data.texts.may_launch_ad_show_max_count = "0";
+      obj.data.texts.may_launch_ad_become_active_show_time = "9999999";
+      obj.data.texts.may_tabbar_ad_become_active_refresh_time = "9999999";
+      obj.data.texts.may_show_youyi_banner = "0";
+      obj.data.texts.may_load_youyi_sdk = "0";
+      obj.data.texts.may_launch_ad_is_skip_once = "1";
+      obj.data.texts.may_main_pop_upstairs_switch1 = "off";
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/api\/config\/getOperates\.json/.test(url)) {
+    const obj = parse();
+    if (Array.isArray(obj?.data?.actions) && obj.data.actions.length > 0) {
+      obj.data.actions = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/operation\/v[23]\/queryAd\.json/.test(url)) {
+    const obj = parse();
+    return finish(obj && cleanQueryAd(obj, cfg));
+  }
+
+  if (/\/operation\/reservation\/list\.json/.test(url)) {
+    if (!cfg.homeDiscountCard && !cfg.homeBroadcast) return $done({});
+    const obj = parse();
+    if (isObj(obj?.data)) {
+      if (cfg.homeDiscountCard) obj.data.discountAd = null;
+      if (cfg.homeBroadcast) obj.data.showBroadcastStation = null;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/asset\/integration\/user\/coupon\/queryUserAsset\.json/.test(url)) {
+    const obj = parse();
+    if (isObj(obj?.data?.miaoCoinInfo) && obj.data.miaoCoinInfo.tagMessage) {
+      obj.data.miaoCoinInfo.tagMessage = "";
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (
+    /\/media\/activity\/ad\//.test(url) ||
+    /\/avitrade\/gateway\/tag\/popus\/cinemapoint\.json/.test(url) ||
+    /\/market\/user\/coupon\/couponReceive\.json/.test(url) ||
+    /\/my\/ianvs\/categoryChannel\/giantFloor/.test(url) ||
+    /\/myshow\/ajax\/tx\/yellowStrip\/query/.test(url)
+  ) {
+    const obj = parse();
+    if (isObj(obj) && obj.data !== null) {
+      obj.data = null;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/sns\/user\/mine\/tip\.json/.test(url)) {
+    const obj = parse();
+    if (isObj(obj?.data?.coupon)) {
+      obj.data.coupon.hasNew = 0;
+      obj.data.coupon.ts = 0;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/goods\/queryItemForHomePage\.json/.test(url)) {
+    if (!cfg.homeGoodsFloor) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data)) {
+      obj.data = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/goods\/queryDealList\.json/.test(url)) {
+    if (!cfg.cinemaShowClean) return $done({});
+    const obj = parse();
+    if (isObj(obj?.data)) {
+      if (Array.isArray(obj.data.divideDealList)) obj.data.divideDealList = [];
+      if (Array.isArray(obj.data.dealList)) obj.data.dealList = [];
+      if ("activity" in obj.data) obj.data.activity = null;
+      if ("totalCount" in obj.data) obj.data.totalCount = 0;
+      if ("showCount" in obj.data) obj.data.showCount = 0;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/avitrade\/gateway\/attractions\/homes\/sights\.json/.test(url)) {
+    if (!cfg.homeSightsFloor && !cfg.homePosterClean) return $done({});
+    const obj = parse();
+    return finish(obj && cleanSights(obj, cfg));
+  }
+
+  if (/\/avitrade\/gateway\/resk\/project\/list\.json/.test(url)) {
+    if (!cfg.homeMustSeeFloor) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.projects)) {
+      obj.data.projects = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/my\/ianvs\/movie\/(?:mustSeeShows\/v2|hotShows)/.test(url)) {
+    if (!cfg.homeMustSeeFloor) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.recordList)) {
+      obj.data.recordList = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/myshow\/ajax\/ad\/detail/.test(url)) {
+    const obj = parse();
+    return finish(obj && cleanShowAdDetail(obj, cfg));
+  }
+
+  if (/\/myshow\/ajax\/position\/detail/.test(url)) {
+    const obj = parse();
+    if (Array.isArray(obj?.data)) {
+      for (const item of obj.data) {
+        if (item && Array.isArray(item.adVOList)) item.adVOList = [];
+      }
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/my\/ianvs\/homePage\/kingKong\/detail/.test(url)) {
+    if (!cfg.showNavBadge) return $done({});
+    const obj = parse();
+    return finish(obj && cleanKingKong(obj));
+  }
+
+  if (
+    /\/myshow\/ajax\/performances\/rob\/main/.test(url) ||
+    /\/my\/ianvs\/calendarFloor\/(?:earlyBird|specialOffer)/.test(url)
+  ) {
+    if (!cfg.showNavBadge) return $done({});
+    const obj = parse();
+    if (obj?.data) {
+      cleanShowCards(obj.data);
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/my\/ianvs\/(?:dailyCouponGroup\/floor|(?:homePage|categoryChannel)\/tourWish)/.test(url)) {
+    if (!cfg.showExtraFloors) return $done({});
+    const obj = parse();
+    if (isObj(obj)) {
+      obj.data = null;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/myshow\/ajax\/recommend\/(?:performances|groupPurchase\/list|brand\/query|algoBillBoard\/list)/.test(url)) {
+    if (!cfg.showFeatured && !cfg.showNavBadge) return $done({});
+    const obj = parse();
+    return finish(obj && cleanShowFeatured(obj, cfg));
+  }
+
+  if (/\/sns\/common\/feed\/channel\/type\.json/.test(url)) {
+    const obj = parse();
+    return finish(obj && cleanHomeFloors(obj, cfg));
+  }
+
+  if (/\/sns\/common\/feed\/channel\/v3\/type\.json/.test(url)) {
+    if (!cfg.homeWaterfall) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data)) {
+      obj.data = [{ id: 0, isDefaultChannel: 1, name: "", sort: 1 }];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/sns\/common\/feed\/(?:channel\/(?:v3\/)?(?:list|recommend)|overseas\/list)\.json/.test(url)) {
+    const obj = parse();
+    return finish(obj && cleanFeedList(obj, url, cfg));
+  }
+
+  if (/\/(?:mmdb\/movie\/movieCard|sns\/common\/video\/commend\/movie\/card)\.json/.test(url)) {
+    if (!cfg.videoBuyClean) return $done({});
+    const obj = parse();
+    if (isObj(obj?.data)) {
+      if (/\/mmdb\/movie\/movieCard\.json/.test(url)) {
+        if ("showStateButton" in obj.data) obj.data.showStateButton = null;
+        if ("showSt" in obj.data) obj.data.showSt = 0;
+      } else if ("movieCardVO" in obj.data) {
+        obj.data.movieCardVO = null;
+      }
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmdb\/core\/movie\/hotWords(?:V2)?\.json/.test(url)) {
+    if (!cfg.searchHotWords) return $done({});
+    const obj = parse();
+    if (isObj(obj?.data)) {
+      if (Array.isArray(obj.data.hotWords)) obj.data.hotWords = [];
+      if ("size" in obj.data) obj.data.size = 0;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmdb\/core\/hot\/search\/ranking\.json/.test(url)) {
+    if (!cfg.searchRanking) return $done({});
+    const obj = parse();
+    if (obj?.data) {
+      obj.data = {};
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmdb\/support\/entrance\/boardSights\.json/.test(url)) {
+    if (!cfg.searchBoardSights) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.tileAreaData?.tileAreaList)) {
+      obj.data.tileAreaData.tileAreaList = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmdb\/search\/integrated\/tabs(?:V2)?\.json/.test(url)) {
+    if (!cfg.searchResultVideo && !cfg.searchResultNews && !cfg.searchExtraTabs) return $done({});
+    const obj = parse();
+    return finish(obj && cleanSearchTabs(obj, cfg));
+  }
+
+  if (/\/mmdb\/search\/integrated\/keyword\/(?:v1\/)?list\.json/.test(url)) {
+    const obj = parse();
+    return finish(obj && cleanSearchList(obj, cfg));
+  }
+
+  if (
+    /\/(?:mmdb\/support\/hotTopic\/list|review\/topic\/hotList|review\/v2\/comments\/movie\/(?:commentsTopic|tagAndTopic))\.json/.test(
+      url
+    )
+  ) {
+    if (!cfg.movieHotTopic) return $done({});
+    const obj = parse();
+    return finish(obj && cleanHotTopic(obj, url));
+  }
+
+  if (/\/sns\/news\/v3\/type\/\d+\/target\/\d+(?:\/top)?\.json/.test(url)) {
+    if (!cfg.movieRelatedNews) return $done({});
+    const obj = parse();
+    return finish(obj && cleanRelatedNews(obj));
+  }
+
+  if (/\/mmdb\/movie\/(?:like\/list|\d+\/feature\/related[^/]*)\.json/.test(url)) {
+    if (!cfg.movieRelatedMovies) return $done({});
+    const obj = parse();
+    return finish(obj && cleanRelatedMovies(obj));
+  }
+
+  if (/\/mmdb\/movie\/(?:v5\/\d+|\d+\/feature\/v2\/list)\.json/.test(url)) {
+    const obj = parse();
+    return finish(obj && cleanMovieDetail(obj, cfg));
+  }
+
+  if (
+    /\/(?:mmdb\/movie\/(?:v5\/list\/hot|home\/list\/rt\/order\/coming|v1\/list\/wish\/order\/coming)|mmdb\/core\/v1\/imported\/list)\.json/.test(
+      url
+    )
+  ) {
+    if (!cfg.homePosterClean) return $done({});
+    const obj = parse();
+    return finish(obj && cleanMoviePosters(obj));
+  }
+
+  if (/\/mmdb\/support\/movie\/publicity\/v2\/area\.json/.test(url)) {
+    if (!cfg.moviePublicity) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.list)) {
+      obj.data.list = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/(?:market\/chief\/bonus\/(?:activity|drawV2)|mmdb\/support\/movie\/detail\/coupon)\.json/.test(url)) {
+    if (!cfg.movieBonusClean) return $done({});
+    const obj = parse();
+    return finish(obj && cleanMovieBonus(obj, url));
+  }
+
+  if (/\/review\/movie\/wish\/records\.json/.test(url)) {
+    if (!cfg.movieExtraClean) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data)) {
+      obj.data = [];
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/(?:review\/v2\/comments|sns\/movie\/\d+\/filmReview\/top)\.json/.test(url)) {
+    if (!cfg.movieCommentBadge) return $done({});
+    const obj = parse();
+    return finish(obj && cleanComments(obj));
+  }
+
+  if (/\/mmcs\/cinema\/item\/movie\/showdays\.json/.test(url)) {
+    if (!cfg.cinemaShowdayBadge) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.dates)) {
+      for (const d of obj.data.dates) if (isObj(d)) d.labelResource = null;
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmcs\/cinema\/item\/movie\/select\.json/.test(url)) {
+    if (!cfg.cinemaFilterClean) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.selectItems)) {
+      obj.data.selectItems = obj.data.selectItems.filter(
+        (i) => i && i.type !== "pre" && i.type !== "serve"
+      );
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmcs\/cinema\/(?:v\d+\/select\/cinemas|movie\/cinemas)\.json/.test(url)) {
+    if (!cfg.cinemaClean) return $done({});
+    const obj = parse();
+    return finish(obj && cleanCinemas(obj));
+  }
+
+  if (/\/mmcs\/cinema\/v\d+\/cinema\.json/.test(url)) {
+    if (!cfg.cinemaShowClean) return $done({});
+    const obj = parse();
+    if (isObj(obj?.data)) {
+      for (const k of [
+        "saleInfo",
+        "vipInfo",
+        "cinemaCouponPackInfo",
+        "goodsActivityInfo",
+        "activityCellInfo",
+      ]) {
+        if (k in obj.data) obj.data[k] = null;
+      }
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  if (/\/mmcs\/show\/v2\/cinema\/shows\.json/.test(url)) {
+    if (!cfg.cinemaShowClean) return $done({});
+    const obj = parse();
+    return finish(obj && cleanCinemaShows(obj));
+  }
+
+  if (/\/seat\/v8\/show\/seats\.json/.test(url)) {
+    if (!cfg.seatNoticeClean) return $done({});
+    const obj = parse();
+    if (isObj(obj?.data?.reminder)) {
+      if (Array.isArray(obj.data.reminder.notice)) obj.data.reminder.notice = [];
+      if ("defaultReminder" in obj.data.reminder) obj.data.reminder.defaultReminder = "";
+      if ("popUpReminder" in obj.data.reminder) obj.data.reminder.popUpReminder = "";
+      return finish(obj);
+    }
+    return $done({});
+  }
+
+  $done({});
+})();
