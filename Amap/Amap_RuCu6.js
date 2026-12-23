@@ -1,4 +1,4 @@
-// 更新日期：2026-12-14 22:53:00
+// 更新日期：2026-12-24 07:13:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -178,6 +178,8 @@
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
       // 整体图层
       const items = [
+        "3D_icon", // 首页 3D 图层图标
+        "3D_icon_satellite", // 卫星图层 3D 图标
         "EndNaviC3AdCard",
         "Naviendpage_Searchwords",
         "SplashScreenControl",
@@ -195,6 +197,7 @@
         "hotel_tipsicon",
         "hotsaleConfig", // 酒店限时抢购
         "landing_page_info", // 发现吃喝玩乐好去处
+        "main_map_entry", // 首页右上角入口（上报、组队等）
         "map_weather_switch", // 天气
         "maplayers", // 赏花地图
         "navi_end", // 导航结束 领油滴
