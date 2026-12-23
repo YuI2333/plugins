@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 07:13:00
+// 更新日期：2026-12-24 07:21:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -178,14 +178,14 @@
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
       // 整体图层
       const items = [
-        "3D_icon", // 首页 3D 图层图标
-        "3D_icon_satellite", // 卫星图层 3D 图标
+        "2026_feedback_entry", // 反馈入口
         "EndNaviC3AdCard",
         "Naviendpage_Searchwords",
         "SplashScreenControl",
         "TipsTaxiButton", // 选路线页面 打车图标
         "amapCoin",
         "favorites_info", // 收藏夹顶部横图推广
+        "feedback", // 反馈配置
         "feedback_banner", // 店主专属通道
         // "footprint", // 足迹（保留以配合我的页面足迹卡片）
         "his_input_tip",
@@ -197,13 +197,13 @@
         "hotel_tipsicon",
         "hotsaleConfig", // 酒店限时抢购
         "landing_page_info", // 发现吃喝玩乐好去处
-        "main_map_entry", // 首页右上角入口（上报、组队等）
         "map_weather_switch", // 天气
         "maplayers", // 赏花地图
         "navi_end", // 导航结束 领油滴
         "nearby_business_popup",
         "nearby_map_entry_guide",
         "nearby_map_pull_down_guide",
+        "one_key_feedback", // 一键反馈
         "operation_layer", // 首页右上角图层
         "poi_rec",
         // "preword",
