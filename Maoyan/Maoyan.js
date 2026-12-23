@@ -1,4 +1,4 @@
-// 更新日期：2026-12-23 13:14:00
+// 更新日期：2026-12-23 15:38:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -235,6 +235,7 @@
       "records",
       "recordList",
       "performances",
+      "performanceList",
       "performanceVOList",
       "items",
       "data",
@@ -300,6 +301,21 @@
     }
     if (cfg.showNavBadge && Array.isArray(obj.data.recommendPerformances)) {
       cleanShowCards(obj.data.recommendPerformances);
+    }
+    return obj;
+  };
+
+  const cleanShowDetail = (obj) => {
+    if (!isObj(obj?.data)) return obj;
+    const videoInfo = obj.data.projectParticularsVO?.newVideoInfo;
+    if (isObj(videoInfo) && Array.isArray(videoInfo.headVideos)) {
+      videoInfo.headVideos = [];
+    }
+    const cards = obj.data.contentVO?.cityStations?.cardInfos;
+    if (Array.isArray(cards)) {
+      for (const c of cards) {
+        if (isObj(c) && "cardStatus" in c) c.cardStatus = 0;
+      }
     }
     return obj;
   };
@@ -954,9 +970,16 @@
     return finish(obj && cleanKingKong(obj));
   }
 
+  if (/\/my\/odea\/project\/detail/.test(url)) {
+    if (!cfg.showNavBadge) return $done({});
+    const obj = parse();
+    return finish(obj && cleanShowDetail(obj));
+  }
+
   if (
     /\/myshow\/ajax\/performances\/rob\/main/.test(url) ||
-    /\/my\/ianvs\/calendarFloor\/(?:earlyBird|specialOffer)/.test(url)
+    /\/my\/ianvs\/calendarFloor\/(?:earlyBird|specialOffer)/.test(url) ||
+    /\/myshow\/ajax\/popular\/performances\//.test(url)
   ) {
     if (!cfg.showNavBadge) return $done({});
     const obj = parse();
@@ -1151,7 +1174,7 @@
     return $done({});
   }
 
-  if (/\/mmcs\/cinema\/(?:v\d+\/select\/cinemas|movie\/cinemas)\.json/.test(url)) {
+  if (/\/(?:mmcs\/cinema\/(?:v\d+\/select\/cinemas|movie\/cinemas)\.json|asgard\/hotCinema\/cinemaList)/.test(url)) {
     if (!cfg.cinemaClean) return $done({});
     const obj = parse();
     return finish(obj && cleanCinemas(obj));
@@ -1164,6 +1187,7 @@
       for (const k of [
         "saleInfo",
         "vipInfo",
+        "couponInfo",
         "cinemaCouponPackInfo",
         "goodsActivityInfo",
         "activityCellInfo",
