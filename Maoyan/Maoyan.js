@@ -1,4 +1,4 @@
-// 更新日期：2026-12-23 15:38:00
+// 更新日期：2026-12-23 16:09:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -214,6 +214,7 @@
       "tipForList",
       "performanceTag",
       "discountTag",
+      "minDiscount",
       "cornerDisplayName",
       "relievedTagVO",
       "relationGroupPurchaseVO",
@@ -227,8 +228,16 @@
     ]) {
       if (k in node) node[k] = null;
     }
+    if ("generalAgent" in node) node.generalAgent = 0;
     if (isObj(node.promotionVO) && "promotionTags" in node.promotionVO) {
       node.promotionVO.promotionTags = null;
+    }
+    if (isObj(node.projectExtendVO)) {
+      for (const k of Object.keys(node.projectExtendVO)) {
+        if (/^(?:maxDisc|discTicket|activityId)/.test(k)) {
+          node.projectExtendVO[k] = typeof node.projectExtendVO[k] === "number" ? 0 : null;
+        }
+      }
     }
     for (const k of [
       "list",
