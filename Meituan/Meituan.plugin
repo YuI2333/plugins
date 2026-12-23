@@ -1,15 +1,8 @@
 #!name = 美团
-#!desc = 净化开屏、更新弹窗、首页分类角标、底栏视频与小团、搜索热词、购物车推荐、我的页营销、单车福利广告及小象超市首页、分类、商品详情、购物车与我的页；完全放行酒旅并保留外卖/单车/MSC Shark 降载提速。
+#!desc = 自用，基于TomCatXue
 #!author = nono, TomCatXue
-#!homepage = https://github.com/TomCatXue/MyCookieCenter
 #!icon = https://raw.githubusercontent.com/TomCatXue/MyCookieCenter/refs/heads/main/icons/meituan.png
-#!source = 49ae78142a1c7dcfb37bd0e18b6094e2c7dee2e605b7aaeb0ee2314cfbbf4544, 7757150d3f2ab872cca4693d42e38b691e738a398a474ec30bbf171b641dae48
-#!system = iOS,iPadOS
-#!loon_version = 3.5.1(998)
-#!type = normal
-#!version = 1.4.3
 #!date = 2026-12-23 22:01:00
-#!tag = 去广告, 美团
 
 # 基于 nono（Xiang-0925/Loon-Plugins）精简稳定版优化，并结合 12.71.402 多轮 HAR 抓包升级：
 # 1. 全部拦截策略改为 REJECT-NO-DROP，防止高频命中降级为 REJECT-DROP 静默丢包。
