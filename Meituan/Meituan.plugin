@@ -2,7 +2,7 @@
 #!desc = 自用，净化各种页面
 #!author = nono, TomCatXue
 #!icon = https://raw.githubusercontent.com/TomCatXue/MyCookieCenter/refs/heads/main/icons/meituan.png
-#!date = 2026-12-24 13:00:00
+#!date = 2026-12-24 17:04:00
 
 [Argument]
 CleanBikeAds = switch,true,tag=[单车] 清理福利与下方广告,desc=清空骑车页回归用户福利卡、卖卡横幅与下方广平/引流广告，保留扫车找车与特惠购卡/调研有礼/福利领卡
@@ -87,7 +87,7 @@ response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.co
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v1\/queryFreeVegetableBubble(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":null}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v1\/unclaimed_coupon_bubble(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":{"hasUnclaimedCoupon":false}}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/jigsaw\/code\/(?:category-list-search-default-words|shopping-cart-festival-guide-bubbles|category-banner-\d+)\/poi\/\d+(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"resourceList":[],"styleMap":{}}}`, 200)
-response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/pit\/poi\/\d+\/card\/list(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"contents":[],"categoryList":[]}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/pit\/poi\/\d+\/card\/list(?:\?|$)/i && !(${request.body} ~= /"sceneCode"\s*:\s*"addon_helper/i) then response.body.mock("json", `{"code":0,"data":{"contents":[],"categoryList":[]}}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/banner\/poi\/\d+\/spot\/7(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"bannerList":[]}}`, 200)
 
 # 小象超市去缓存防 304
