@@ -1,7 +1,7 @@
 #!name = 猫眼
 #!desc = 自用，各种页面净化
-#!author = 杏九
-#!date = 2026-12-23 16:01:00
+#!author = 基于杏九
+#!date = 2026-12-24 20:58:00
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ab/4b/ba/ab4bbaed-c38d-7e93-325b-45f092f4eccd/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 
 [Argument]
@@ -11,10 +11,10 @@ homeGoodsFloor = switch, true, false, tag=隐藏首页中部爆款周边楼层, 
 homeSightsFloor = switch, true, false, tag=隐藏首页景点门票楼层, desc=隐藏首页中部「景点门票」横滑楼层
 homeMustSeeFloor = switch, true, false, tag=隐藏首页必看演出楼层, desc=隐藏首页中部「必看演出 / 密室玩乐」楼层
 homeWaterfall = switch, true, false, tag=隐藏首页底部瀑布流, desc=隐藏国内首页底部推荐瀑布流与分类栏（保留香港瀑布流 信息流广告仍屏蔽）
-homeNavBadge = switch, true, false, tag=隐藏首页分类按钮角标, desc=隐藏首页顶部分类按钮上的活动角标（如圣诞等）
-homePosterClean = switch, true, false, tag=隐藏首页缩略图动画与冗余, desc=隐藏首页影片与景点缩略图的滚动红包文字、动态海报、特惠及已领券角标
+homeNavBadge = switch, true, false, tag=隐藏首页分类按钮角标, desc=隐藏首页顶部分类按钮上的活动角标（如跨年、圣诞等）
+homePosterClean = switch, true, false, tag=隐藏首页缩略图动画与冗余, desc=隐藏首页影片与景点缩略图的滚动红包文字、动态海报、特惠及已领券角标，并关闭热门演出封面底部循环文字
 showFeatured = switch, false, true, tag=隐藏演出页精选专区, desc=隐藏演出页底部的「精选专区」双列瀑布流、品牌卡、榜单卡与限时团购卡（默认保留）
-showNavBadge = switch, true, false, tag=隐藏演出页角标与冗余, desc=隐藏演出页分类按钮角标、缩略图滚动促销文字、热门演出折扣文字、演出详情页顶部视频及各站点热卖角标
+showNavBadge = switch, true, false, tag=隐藏演出页角标与冗余, desc=隐藏演出页分类按钮角标、缩略图滚动促销文字、热门演出折扣文字、演出详情页顶部视频、各站点热卖角标及底部预订按钮冗余
 showExtraFloors = switch, true, false, tag=隐藏演出页神券与巡演预约, desc=隐藏演出页「天天神券」卡片与「明星巡演预约 / 求加场」模块
 mineWaterfall = switch, true, false, tag=隐藏我的页底部瀑布流, desc=隐藏我的页底部的推荐瀑布流（关闭恢复 广告卡仍屏蔽）
 searchHotWords = switch, true, false, tag=隐藏搜索框热词, desc=隐藏搜索框预设热词与大家都在搜
@@ -75,7 +75,7 @@ http-response ^https?:\/\/portal-portm\.meituan\.com\/horn_ios(\/mergeRequest)?(
 http-response ^https?:\/\/api\.maoyan\.com\/(intelligent\/opening-popup\/query|operation\/(v[23]\/queryAd|reservation\/list)|asset\/integration\/user\/coupon\/queryUserAsset|media\/activity\/ad\/.+|avitrade\/gateway\/(tag\/popus\/cinemapoint|attractions\/homes\/sights|resk\/project\/list)|goods\/(queryItemForHomePage|queryDealList)|market\/user\/coupon\/couponReceive|mmdb\/support\/entrance\/(notification|boardSights)|sns\/user\/mine\/tip|sns\/common\/(feed\/(channel\/(type|v3\/type|v3\/list|list|recommend)|overseas\/list)|video\/commend\/movie\/card)|mmdb\/core\/(movie\/hotWords(V2)?|hot\/search\/ranking|v1\/imported\/list)|mmdb\/search\/integrated\/(tabs(V2)?|keyword\/(v1\/)?list)|mmdb\/movie\/(movieCard|v5\/list\/hot|home\/list\/rt\/order\/coming|v1\/list\/wish\/order\/coming)|mmcs\/(cinema\/(v\d+\/(select\/cinemas|cinema)|movie\/cinemas|item\/movie\/(showdays|select))|show\/v2\/cinema\/shows)|seat\/v8\/show\/seats)\.json script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.js, requires-body=true, timeout=10, argument={homeBroadcast,homeDiscountCard,homeGoodsFloor,homeSightsFloor,homeMustSeeFloor,homeWaterfall,mineWaterfall,searchHotWords,searchRanking,searchBoardSights,searchResultVideo,searchResultNews,searchExtraTabs,homeNavBadge,homePosterClean,cinemaClean,cinemaShowdayBadge,cinemaFilterClean,cinemaShowClean,seatNoticeClean,videoBuyClean}, tag=猫眼核心净化
 http-response ^https?:\/\/api\.maoyan\.com\/(mmdb\/support\/(hotTopic\/list|movie\/(publicity\/v2\/area|detail\/coupon))|market\/chief\/bonus\/(activity|drawV2)|review\/(topic\/hotList|movie\/wish\/records|v2\/comments(\/movie\/(commentsTopic|tagAndTopic))?)|sns\/(news\/v3\/type\/\d+\/target\/\d+(\/top)?|movie\/\d+\/filmReview\/top)|mmdb\/movie\/(like\/list|v5\/\d+|\d+\/feature\/(v2\/list|related[^\/]*)))\.json script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.js, requires-body=true, timeout=10, argument={movieHotTopic,movieRelatedNews,movieRelatedMovies,moviePosterAnim,moviePublicity,movieCommentBadge,movieBonusClean,movieExtraClean}, tag=猫眼电影详情页净化
 http-response ^https?:\/\/config\.maoyan\.com\/api\/(alert\/getUpdates|config\/getOperates)\.json script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.js, requires-body=true, timeout=10, tag=猫眼广告配置净化
-http-response ^https?:\/\/yanchu\.maoyan\.com\/(myshow\/ajax\/(ad\/detail|position\/detail|performances\/rob\/main|recommend\/(performances|groupPurchase\/list|brand\/query|algoBillBoard\/list)|tx\/yellowStrip\/query)|my\/(ianvs\/(categoryChannel\/(giantFloor|tourWish)|homePage\/(kingKong\/detail|tourWish)|dailyCouponGroup\/floor|calendarFloor\/(earlyBird|specialOffer)|movie\/(mustSeeShows\/v2|hotShows))|odea\/project\/detail)) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.js, requires-body=true, timeout=10, argument={homeMustSeeFloor,showFeatured,showNavBadge,showExtraFloors}, tag=猫眼演出页净化
+http-response ^https?:\/\/yanchu\.maoyan\.com\/(myshow\/ajax\/(ad\/detail|position\/detail|performances\/rob\/main|recommend\/(performances|groupPurchase\/list|brand\/query|algoBillBoard\/list)|tx\/yellowStrip\/query)|my\/(ianvs\/(categoryChannel\/(giantFloor|tourWish)|homePage\/(kingKong\/detail|tourWish)|dailyCouponGroup\/floor|calendarFloor\/(earlyBird|specialOffer)|movie\/(mustSeeShows\/v2|hotShows))|odea\/project\/detail)) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.js, requires-body=true, timeout=10, argument={homeMustSeeFloor,homePosterClean,showFeatured,showNavBadge,showExtraFloors}, tag=猫眼演出页净化
 http-response ^https?:\/\/i\.maoyan\.com\/asgard\/(hotsecondapi\/maoyansh\/myshow\/ajax\/popular\/performances\/|hotCinema\/cinemaList) script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.js, requires-body=true, timeout=10, argument={showNavBadge,cinemaClean}, tag=猫眼热门页净化
 
 [MitM]
