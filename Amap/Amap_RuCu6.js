@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 07:57:00
+// 更新日期：2026-12-24 08:01:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -185,7 +185,6 @@
         "TipsTaxiButton", // 选路线页面 打车图标
         "amapCoin",
         "favorites_info", // 收藏夹顶部横图推广
-        "feedback", // 反馈配置
         "feedback_banner", // 店主专属通道
         // "footprint", // 足迹（保留以配合我的页面足迹卡片）
         "his_input_tip",
@@ -203,7 +202,6 @@
         "nearby_business_popup",
         "nearby_map_entry_guide",
         "nearby_map_pull_down_guide",
-        "one_key_feedback", // 一键反馈
         "operation_layer", // 首页右上角图层
         "poi_rec",
         // "preword",
@@ -243,31 +241,6 @@
             obj.data[i] = { status: 1, version: "", value: "" };
             modified = true;
           }
-        }
-        // 过滤首页图标与视觉升级灰度实验标记
-        const tmInfo = obj.data._testmark_info;
-        if (tmInfo && typeof tmInfo.value === "string" && tmInfo.value) {
-          try {
-            const tm = JSON.parse(tmInfo.value);
-            if (tm && typeof tm === "object") {
-              let tmChanged = false;
-              const dropRe = /^(?:homeMapIcon|visualupgrade)(?:_|$)/i;
-              for (const k of ["config_id", "filter_id", "test_info", "testmark_id"]) {
-                if (typeof tm[k] === "string" && tm[k]) {
-                  const parts = tm[k].split("|");
-                  const next = parts.filter((p) => !dropRe.test(p));
-                  if (next.length !== parts.length) {
-                    tm[k] = next.join("|");
-                    tmChanged = true;
-                  }
-                }
-              }
-              if (tmChanged) {
-                tmInfo.value = JSON.stringify(tm);
-                modified = true;
-              }
-            }
-          } catch (e) {}
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
