@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 08:01:00
+// 更新日期：2026-12-14 22:53:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -178,7 +178,6 @@
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
       // 整体图层
       const items = [
-        "2026_feedback_entry", // 反馈入口
         "EndNaviC3AdCard",
         "Naviendpage_Searchwords",
         "SplashScreenControl",
