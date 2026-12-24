@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 21:22:00
+// 更新日期：2026-12-24 21:36:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -623,14 +623,12 @@
           if (k in node) node[k] = Array.isArray(node[k]) ? [] : null;
         }
       }
-      if (cfg.moviePosterAnim) {
-        if ("topHorizontalPoster" in node) node.topHorizontalPoster = null;
-        if ("wishAnimation" in node) node.wishAnimation = null;
-      }
       if (isObj(node.movieExtraVO)) {
         if (cfg.moviePosterAnim) {
           delete node.movieExtraVO.mainPoster;
           delete node.movieExtraVO.subImageVO;
+          delete node.movieExtraVO.topHorizontalPoster;
+          delete node.movieExtraVO.wishAnimation;
         }
         if (cfg.movieExtraClean) delete node.movieExtraVO.envelope;
       }
