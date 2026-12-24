@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 08:23:00
+// 更新日期：2026-12-24 08:31:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -176,77 +176,23 @@
       filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
       filterArr(obj?.data?.front_end, "download", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
-      // 整体图层
-      const items = [
-        "2026_feedback_entry", // 反馈入口
-        "EndNaviC3AdCard",
-        "LaunchDynamicResource",
-        "MapSpecialChange",
-        "MaphomeOperateConfig",
-        "Naviendpage_Searchwords",
-        "SplashScreenControl",
-        "TipsTaxiButton", // 选路线页面 打车图标
-        "amapCoin",
-        "amap_basemap_config",
-        "favorites_info", // 收藏夹顶部横图推广
-        "feedback_banner", // 店主专属通道
-        // "footprint", // 足迹（保留以配合我的页面足迹卡片）
-        "his_input_tip",
-        "home_business_position_config", // 首页右上角动图
-        "homepage_resource_config",
-        "hotel_activity",
-        "hotel_fillin_opt",
-        "hotel_loop",
-        // "hotel_portal", // 附近-酒店-页面布局
-        "hotel_tipsicon",
-        "hotsaleConfig", // 酒店限时抢购
-        "icon_show",
-        "landing_page_info", // 发现吃喝玩乐好去处
-        "map_weather_switch", // 天气
-        "maplayers", // 赏花地图
-        "navi_end", // 导航结束 领油滴
-        "nearby_business_popup",
-        "nearby_map_entry_guide",
-        "nearby_map_pull_down_guide",
-        "operation_layer", // 首页右上角图层
-        "poi_rec",
-        // "preword",
-        "route_banner", // 搜索路线 免费抽机票
-        "routeresult_banner",
-        // "search_homepage",
-        // "search_keyword",
-        // "search_moni",
-        // "search_perf",
-        // "search_poi_recommend",
-        // "search_service_adcode",
-        // "search_word",
-        "sportsGroupConfig",
-        "sportsHealthConfig",
-        "sportsHomeConfig",
-        "sportsRouteConfig",
-        "sportsTaskConfig",
-        "sports_walk",
-        "small_biz_b2b_kb", // 入驻高德
-        "small_biz_case", // 推广
-        "small_biz_fun",
-        "small_biz_index",
-        "small_biz_news",
-        "splashscreen",
-        "splashview_config",
-        "sur_bar", // 十一特惠
-        "taxi_activity", // 打车活动
-        "testflight_adiu",
-        "tf_remind", // tf测试版
-        "tips_bar_black_list",
-        "vip"
-      ];
+      // 临时排查：打印本次响应中 value 非空的 key，并全量清空
       if (obj?.data && typeof obj.data === "object") {
-        for (const i of items) {
-          const cur = obj.data[i];
+        const keys = Object.keys(obj.data).sort();
+        const nonEmptyKeys = [];
+        for (const k of keys) {
+          const cur = obj.data[k];
+          if (cur && typeof cur.value === "string" && cur.value.length > 0) {
+            nonEmptyKeys.push(k);
+          }
           if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
-            obj.data[i] = { status: 1, version: "", value: "" };
+            obj.data[k] = { status: 1, version: "", value: "" };
             modified = true;
           }
+        }
+        console.log(`[Amap AOCS] 总Key数:${keys.length}, 有值Key数:${nonEmptyKeys.length}`);
+        if (nonEmptyKeys.length > 0) {
+          console.log(`[Amap AOCS 有值Key] ${nonEmptyKeys.join(", ")}`);
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
