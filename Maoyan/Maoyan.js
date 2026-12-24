@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 21:36:00
+// 更新日期：2026-12-24 21:41:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -623,6 +623,7 @@
           if (k in node) node[k] = Array.isArray(node[k]) ? [] : null;
         }
       }
+      if (cfg.moviePosterAnim && "egg" in node) node.egg = false;
       if (isObj(node.movieExtraVO)) {
         if (cfg.moviePosterAnim) {
           delete node.movieExtraVO.mainPoster;
