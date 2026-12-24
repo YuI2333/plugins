@@ -1,6 +1,7 @@
 #!name = QQ音乐简洁版
 #!desc = 自用，去搜索框热词、快捷功能图标、广告位及全部热搜榜单
 #!date = 2026-12-24 22:10:00
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/QQMusic/QQMusic_Lite.PNG
 
 [Rewrite]
 ^https:\/\/u\d*\.y\.qq\.com\/cgi-bin\/musicu\.fcg response-body-json-jq 'if (type == "object") and has("music.musicsearch.HotkeyService.GetHotkeyAllBusinessForQQMusicMobile") and (."music.musicsearch.HotkeyService.GetHotkeyAllBusinessForQQMusicMobile".data? | type == "object") then ."music.musicsearch.HotkeyService.GetHotkeyAllBusinessForQQMusicMobile".data |= (.vec_reckey = [] | .map_business_reckey = {} | .business_en_cn = [] | .map_business_hotkey = {} | (if (.ads? | type == "object") then .ads.vec_ads = [] else . end) | (if (.functions? | type == "object") then .functions.vec_func = [] else . end)) else . end'
