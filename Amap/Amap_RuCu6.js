@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 09:03:00
+// 更新日期：2026-12-24 11:35:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -232,32 +232,25 @@
         "testflight_adiu",
         "tf_remind", // tf测试版
         "tips_bar_black_list",
-        "vip"
+        "vip",
+        // 二分排查 R6：测试前半段 9 个 Key
+        "engine_render",
+        "engine_tbt",
+        "engine_vae",
+        "enhance_mode",
+        "entirely_screen_config",
+        "etd_cloud",
+        "expandCoupon",
+        "external_app_switch",
+        "external_traffic_light"
       ];
       if (obj?.data && typeof obj.data === "object") {
-        const baseSet = new Set(items);
         for (const i of items) {
           const cur = obj.data[i];
           if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
             obj.data[i] = { status: 1, version: "", value: "" };
             modified = true;
           }
-        }
-        // 二分排查 R5：清空剩余有序 Key 的 37.5% ~ 40.625%
-        const allKeys = Object.keys(obj.data).sort();
-        if (allKeys.length > 50) {
-          const restKeys = allKeys.filter((k) => !baseSet.has(k));
-          const start = Math.floor((restKeys.length * 3) / 8);
-          const end = Math.floor((restKeys.length * 13) / 32);
-          const testKeys = restKeys.slice(start, end);
-          for (const k of testKeys) {
-            const cur = obj.data[k];
-            if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
-              obj.data[k] = { status: 1, version: "", value: "" };
-              modified = true;
-            }
-          }
-          console.log(`[Amap 二分 R5] 测 37.5%~40.625% (${testKeys.length}个): ${testKeys.join(", ")}`);
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
