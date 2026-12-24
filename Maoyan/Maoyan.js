@@ -1,4 +1,4 @@
-// 更新日期：2026-12-23 16:09:00
+// 更新日期：2026-12-24 20:58:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -293,6 +293,19 @@
       for (const k of ["oldTop", "oldBottom", "newBottom"]) {
         if (k in obj.data) obj.data[k] = null;
       }
+      if (cfg.homeNavBadge && Array.isArray(obj.data.newTop?.ads)) {
+        for (const ad of obj.data.newTop.ads) {
+          if (!isObj(ad) || !Array.isArray(ad.materialItems)) continue;
+          for (const item of ad.materialItems) {
+            if (!isObj(item)) continue;
+            if (item.code === "tagTitleA" || item.code === "tagTitleB") {
+              item.value = "";
+            } else if (item.code === "isGif") {
+              item.value = "0";
+            }
+          }
+        }
+      }
     }
     return obj;
   };
@@ -325,6 +338,14 @@
       for (const c of cards) {
         if (isObj(c) && "cardStatus" in c) c.cardStatus = 0;
       }
+    }
+    const btn = obj.data.baseProjectVO?.buttonContext;
+    if (isObj(btn)) {
+      if (typeof btn.message === "string" && btn.message.includes("特惠预订")) {
+        btn.message = btn.message.replace("特惠预订", "预订");
+      }
+      if ("subTitle" in btn) btn.subTitle = "";
+      if (Array.isArray(btn.avatarUrlList)) btn.avatarUrlList = [];
     }
     return obj;
   };
@@ -948,10 +969,18 @@
   }
 
   if (/\/my\/ianvs\/movie\/(?:mustSeeShows\/v2|hotShows)/.test(url)) {
-    if (!cfg.homeMustSeeFloor) return $done({});
+    if (!cfg.homeMustSeeFloor && !cfg.homePosterClean) return $done({});
     const obj = parse();
     if (Array.isArray(obj?.data?.recordList)) {
-      obj.data.recordList = [];
+      if (cfg.homeMustSeeFloor) {
+        obj.data.recordList = [];
+      } else if (cfg.homePosterClean) {
+        for (const item of obj.data.recordList) {
+          if (isObj(item) && Array.isArray(item.celebrityVOList) && item.celebrityVOList.length > 1) {
+            item.celebrityVOList = [item.celebrityVOList[0]];
+          }
+        }
+      }
       return finish(obj);
     }
     return $done({});
