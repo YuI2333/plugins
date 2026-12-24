@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 08:43:00
+// 更新日期：2026-12-24 08:46:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -179,7 +179,6 @@
       // 整体图层
       const items = [
         "2026_feedback_entry", // 首页右上角反馈按钮
-        "_testmark_info", // 测试清空灰度实验标记以恢复图层图标
         "EndNaviC3AdCard",
         "Naviendpage_Searchwords",
         "SplashScreenControl",
@@ -236,19 +235,28 @@
         "vip"
       ];
       if (obj?.data && typeof obj.data === "object") {
-        const tmVal = obj.data._testmark_info?.value;
-        if (typeof tmVal === "string" && tmVal.length > 0) {
-          const hits = tmVal.match(/[A-Za-z0-9_-]*(?:layer|icon|visual|home)[A-Za-z0-9_-]*/gi);
-          if (hits && hits.length > 0) {
-            console.log(`[Amap _testmark_info 命中] ${[...new Set(hits)].join(", ")}`);
-          }
-        }
+        const baseSet = new Set(items);
         for (const i of items) {
           const cur = obj.data[i];
           if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
             obj.data[i] = { status: 1, version: "", value: "" };
             modified = true;
           }
+        }
+        // 二分排查 R1：清空剩余有序 Key 的前半段
+        const allKeys = Object.keys(obj.data).sort();
+        if (allKeys.length > 50) {
+          const restKeys = allKeys.filter((k) => !baseSet.has(k));
+          const mid = Math.floor(restKeys.length / 2);
+          const testKeys = restKeys.slice(0, mid);
+          for (const k of testKeys) {
+            const cur = obj.data[k];
+            if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
+              obj.data[k] = { status: 1, version: "", value: "" };
+              modified = true;
+            }
+          }
+          console.log(`[Amap 二分 R1] 测前半段 ${testKeys.length}/${restKeys.length} (${testKeys[0]} ~ ${testKeys[testKeys.length - 1]})`);
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
