@@ -2,7 +2,7 @@
 #!desc=自用，增加：信息流广告
 #!author=奶思
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Douban.png
-#!date=2026-12-24 12:27:00
+#!date=2026-12-24 12:34:00
 
 
 [Rule]
@@ -16,7 +16,7 @@ request if ${url} ~= /^https?:\/\/api\.douban\.com\/v\d\/app_ads\//i then reject
 request if ${url} ~= /^https?:\/\/api\.douban\.com\/b.*\/common_ads\?.*/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/img\d\.doubanio\.com\/view\/dale-online\/dale_ad\//i then reject(404)
 request if ${url} ~= /^https?:\/\/frodo\.douban\.com\/api\/v2\/movie\/banner/i then reject(404)
-request if ${url} ~= /^https?:\/\/frodo\.douban\.com\/api\/v2\/erebor\/feed_ad/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/frodo\.douban\.com\/api\/v2\/erebor\/feed_ad/i then reject(404)
 request if ${url} ~= /^https?:\/\/erebor\.douban\.com\/count\/\?ad=/i then reject(404)
 
 
