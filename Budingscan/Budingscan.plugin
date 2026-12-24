@@ -1,7 +1,7 @@
 #!name=布丁扫描
-#!desc=屏蔽布丁扫描检查更新及顶部横幅。
+#!desc=屏蔽检查更新及顶部横幅。
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Budingscan/Buding.PNG
-#!date=2026-12-11 11:12:00
+#!date=2026-12-11 11:22:00
 
 [Rewrite]
 # 布丁扫描屏蔽更新和顶部横幅
