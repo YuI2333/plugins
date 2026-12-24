@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 08:57:00
+// 更新日期：2026-12-24 09:03:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -243,12 +243,12 @@
             modified = true;
           }
         }
-        // 二分排查 R4：清空剩余有序 Key 的 37.5% ~ 43.75%
+        // 二分排查 R5：清空剩余有序 Key 的 37.5% ~ 40.625%
         const allKeys = Object.keys(obj.data).sort();
         if (allKeys.length > 50) {
           const restKeys = allKeys.filter((k) => !baseSet.has(k));
           const start = Math.floor((restKeys.length * 3) / 8);
-          const end = Math.floor((restKeys.length * 7) / 16);
+          const end = Math.floor((restKeys.length * 13) / 32);
           const testKeys = restKeys.slice(start, end);
           for (const k of testKeys) {
             const cur = obj.data[k];
@@ -257,7 +257,7 @@
               modified = true;
             }
           }
-          console.log(`[Amap 二分 R4] 测 37.5%~43.75% (${testKeys.length}/${restKeys.length}: ${testKeys[0]} ~ ${testKeys[testKeys.length - 1]})`);
+          console.log(`[Amap 二分 R5] 测 37.5%~40.625% (${testKeys.length}个): ${testKeys.join(", ")}`);
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
