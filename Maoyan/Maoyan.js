@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 20:58:00
+// 更新日期：2026-12-24 21:03:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -341,9 +341,6 @@
     }
     const btn = obj.data.baseProjectVO?.buttonContext;
     if (isObj(btn)) {
-      if (typeof btn.message === "string" && btn.message.includes("特惠预订")) {
-        btn.message = btn.message.replace("特惠预订", "预订");
-      }
       if ("subTitle" in btn) btn.subTitle = "";
       if (Array.isArray(btn.avatarUrlList)) btn.avatarUrlList = [];
     }
