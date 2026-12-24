@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 21:41:00
+// 更新日期：2026-12-24 21:46:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -1142,6 +1142,16 @@
     if (!cfg.movieRelatedMovies) return $done({});
     const obj = parse();
     return finish(obj && cleanRelatedMovies(obj));
+  }
+
+  if (/\/mmdb\/movie\/tips\/\d+\/list\.json/.test(url)) {
+    if (!cfg.moviePosterAnim) return $done({});
+    const obj = parse();
+    if (Array.isArray(obj?.data?.tips)) {
+      obj.data.tips = [];
+      return finish(obj);
+    }
+    return $done({});
   }
 
   if (/\/mmdb\/movie\/(?:v5\/\d+|\d+\/feature\/v2\/list)\.json/.test(url)) {
