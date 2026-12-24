@@ -2,7 +2,7 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些修改。
 #!author=RuCu6, 可莉, 树先生
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-22 20:36:00
+#!date=2026-12-24 11:48:00
 
 [Rewrite]
 # 开屏广告
@@ -41,7 +41,8 @@ request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:ma
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs(?:\?|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/mapapi\/hint_text\/offline_data(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/(?:center|m5)\.amap\.com\/ws\/message\/notice\/list(?:[\/?]|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:[\/?]|$)/i then reject_dict(200)
+# 首页场景推荐（剔除扫街榜、搜索底纹词与视频横幅，保留正常响应结构覆盖本地缓存）
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= ((if (.toolsRecommend | type) == \"object\" and ((.toolsRecommend.data | type) == \"object\") and ((.toolsRecommend.data.exist_tool | type) == \"array\") then .toolsRecommend.data.exist_tool |= map(select((type == \"object\" and .id == 483) | not)) else . end) | del(.shadingWords, .mallVideoBanner)) else . end")
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/i then reject_dict(200)
 
