@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 21:03:00
+// 更新日期：2026-12-24 21:22:00
 
 (() => {
   if (typeof $request === "undefined" || typeof $response === "undefined") {
@@ -623,6 +623,10 @@
           if (k in node) node[k] = Array.isArray(node[k]) ? [] : null;
         }
       }
+      if (cfg.moviePosterAnim) {
+        if ("topHorizontalPoster" in node) node.topHorizontalPoster = null;
+        if ("wishAnimation" in node) node.wishAnimation = null;
+      }
       if (isObj(node.movieExtraVO)) {
         if (cfg.moviePosterAnim) {
           delete node.movieExtraVO.mainPoster;
@@ -666,6 +670,7 @@
       for (const m of obj.data[k]) {
         if (!isObj(m)) continue;
         delete m.movieExtraVO;
+        if ("hasPromotionTag" in m) m.hasPromotionTag = false;
         if ("haspromotionTag" in m) m.haspromotionTag = false;
         if ("personalityLabel" in m) m.personalityLabel = "";
         if (isObj(m.showStateButton) && "contentImg" in m.showStateButton) {
