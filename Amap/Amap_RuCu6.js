@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 11:35:00
+// 更新日期：2026-12-24 11:37:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -184,6 +184,7 @@
         "SplashScreenControl",
         "TipsTaxiButton", // 选路线页面 打车图标
         "amapCoin",
+        "engine_render", // 二分排查 R7：单测渲染配置
         "favorites_info", // 收藏夹顶部横图推广
         "feedback_banner", // 店主专属通道
         // "footprint", // 足迹（保留以配合我的页面足迹卡片）
@@ -232,17 +233,7 @@
         "testflight_adiu",
         "tf_remind", // tf测试版
         "tips_bar_black_list",
-        "vip",
-        // 二分排查 R6：测试前半段 9 个 Key
-        "engine_render",
-        "engine_tbt",
-        "engine_vae",
-        "enhance_mode",
-        "entirely_screen_config",
-        "etd_cloud",
-        "expandCoupon",
-        "external_app_switch",
-        "external_traffic_light"
+        "vip"
       ];
       if (obj?.data && typeof obj.data === "object") {
         for (const i of items) {
