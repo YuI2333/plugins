@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 08:31:00
+// 更新日期：2026-12-24 08:38:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -176,23 +176,30 @@
       filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
       filterArr(obj?.data?.front_end, "download", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
-      // 临时排查：打印本次响应中 value 非空的 key，并全量清空
+      // 临时排查：按内容关键词反查图层与图标相关 key，并保持全量清空
       if (obj?.data && typeof obj.data === "object") {
         const keys = Object.keys(obj.data).sort();
-        const nonEmptyKeys = [];
+        const layerKeys = [];
+        const mediaKeys = [];
+        const layerRe = /layer|图层/i;
+        const mediaRe = /icon|\.png|\.webp|\.gif|lottie/i;
+
         for (const k of keys) {
           const cur = obj.data[k];
           if (cur && typeof cur.value === "string" && cur.value.length > 0) {
-            nonEmptyKeys.push(k);
+            if (layerRe.test(cur.value)) layerKeys.push(k);
+            if (mediaRe.test(cur.value)) mediaKeys.push(k);
           }
           if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
             obj.data[k] = { status: 1, version: "", value: "" };
             modified = true;
           }
         }
-        console.log(`[Amap AOCS] 总Key数:${keys.length}, 有值Key数:${nonEmptyKeys.length}`);
-        if (nonEmptyKeys.length > 0) {
-          console.log(`[Amap AOCS 有值Key] ${nonEmptyKeys.join(", ")}`);
+        if (layerKeys.length > 0) {
+          console.log(`[Amap AOCS 图层相关(${layerKeys.length})] ${layerKeys.join(", ")}`);
+        }
+        if (mediaKeys.length > 0) {
+          console.log(`[Amap AOCS 图标动图(${mediaKeys.length})] ${mediaKeys.join(", ")}`);
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
