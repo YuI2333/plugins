@@ -1,0 +1,26 @@
+#!name = 优酷净化
+#!desc = 去除视频封面动效、青年模式弹窗、主页下拉信息流卡片及常规广告
+#!author = YuI2333
+#!date = 2026-12-24 22:59:00
+#!icon = https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Youku.png
+#!tag = 去广告
+
+[Rule]
+# 拦截优酷 QUIC，防止绕过 MitM 抓包与脚本注入
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN-SUFFIX,youku.com)),REJECT
+
+[Script]
+# 去青年模式云控弹窗
+http-response ^https?:\/\/dorangesource\.alicdn\.com\/nsd23a4e6c39b64ea5ae0a73172da73e07\.json$ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Youku/Youku.js, requires-body=true, tag=优酷-去青年模式云控
+
+# 首页封面去动效、去下拉卡片、去青年模式提示、去播放页弹窗
+http-response ^https?:\/\/acs\.youku\.com\/gw\/mtop\.youku\.(columbus\.home\.(query|feed)|huluwa\.user\.youthmode\.servermsg|xspace\.play\.position\.preload\.query)\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Youku/Youku.js, requires-body=true, tag=优酷-首页与弹窗净化
+
+# 去除搜索框热词推荐
+http-response ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.relationrecommend\.wirelessrecommend\.recommend\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Youku/Youku.js, requires-body=true, tag=优酷-去搜索热词
+
+# 去除播放页贴片及推广广告
+http-response ^https?:\/\/un-acs\.youku\.com\/gw\/mtop\.youku\.play\.ups\.appinfo\.get\/ script-path=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Youku/Youku.js, requires-body=true, tag=优酷-去播放广告
+
+[MitM]
+hostname = acs.youku.com, un-acs.youku.com, acs.m.taobao.com, dorangesource.alicdn.com
