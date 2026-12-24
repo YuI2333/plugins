@@ -1,4 +1,4 @@
-// 更新日期：2026-12-24 08:38:00
+// 更新日期：2026-12-24 08:43:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -176,30 +176,79 @@
       filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
       filterArr(obj?.data?.front_end, "download", (i) => !/ads-\d+/.test(i?.dynamic_id_s)); // 导航插播语音广告
     } else if (url.includes("/shield/frogserver/aocs/updatable/")) {
-      // 临时排查：按内容关键词反查图层与图标相关 key，并保持全量清空
+      // 整体图层
+      const items = [
+        "2026_feedback_entry", // 首页右上角反馈按钮
+        "_testmark_info", // 测试清空灰度实验标记以恢复图层图标
+        "EndNaviC3AdCard",
+        "Naviendpage_Searchwords",
+        "SplashScreenControl",
+        "TipsTaxiButton", // 选路线页面 打车图标
+        "amapCoin",
+        "favorites_info", // 收藏夹顶部横图推广
+        "feedback_banner", // 店主专属通道
+        // "footprint", // 足迹（保留以配合我的页面足迹卡片）
+        "his_input_tip",
+        "home_business_position_config", // 首页右上角动图
+        "hotel_activity",
+        "hotel_fillin_opt",
+        "hotel_loop",
+        // "hotel_portal", // 附近-酒店-页面布局
+        "hotel_tipsicon",
+        "hotsaleConfig", // 酒店限时抢购
+        "landing_page_info", // 发现吃喝玩乐好去处
+        "map_weather_switch", // 天气
+        "maplayers", // 赏花地图
+        "navi_end", // 导航结束 领油滴
+        "nearby_business_popup",
+        "nearby_map_entry_guide",
+        "nearby_map_pull_down_guide",
+        "operation_layer", // 首页右上角图层
+        "poi_rec",
+        // "preword",
+        "route_banner", // 搜索路线 免费抽机票
+        "routeresult_banner",
+        // "search_homepage",
+        // "search_keyword",
+        // "search_moni",
+        // "search_perf",
+        // "search_poi_recommend",
+        // "search_service_adcode",
+        // "search_word",
+        "sportsGroupConfig",
+        "sportsHealthConfig",
+        "sportsHomeConfig",
+        "sportsRouteConfig",
+        "sportsTaskConfig",
+        "sports_walk",
+        "small_biz_b2b_kb", // 入驻高德
+        "small_biz_case", // 推广
+        "small_biz_fun",
+        "small_biz_index",
+        "small_biz_news",
+        "splashscreen",
+        "splashview_config",
+        "sur_bar", // 十一特惠
+        "taxi_activity", // 打车活动
+        "testflight_adiu",
+        "tf_remind", // tf测试版
+        "tips_bar_black_list",
+        "vip"
+      ];
       if (obj?.data && typeof obj.data === "object") {
-        const keys = Object.keys(obj.data).sort();
-        const layerKeys = [];
-        const mediaKeys = [];
-        const layerRe = /layer|图层/i;
-        const mediaRe = /icon|\.png|\.webp|\.gif|lottie/i;
-
-        for (const k of keys) {
-          const cur = obj.data[k];
-          if (cur && typeof cur.value === "string" && cur.value.length > 0) {
-            if (layerRe.test(cur.value)) layerKeys.push(k);
-            if (mediaRe.test(cur.value)) mediaKeys.push(k);
+        const tmVal = obj.data._testmark_info?.value;
+        if (typeof tmVal === "string" && tmVal.length > 0) {
+          const hits = tmVal.match(/[A-Za-z0-9_-]*(?:layer|icon|visual|home)[A-Za-z0-9_-]*/gi);
+          if (hits && hits.length > 0) {
+            console.log(`[Amap _testmark_info 命中] ${[...new Set(hits)].join(", ")}`);
           }
+        }
+        for (const i of items) {
+          const cur = obj.data[i];
           if (cur && !(cur.status === 1 && cur.version === "" && cur.value === "")) {
-            obj.data[k] = { status: 1, version: "", value: "" };
+            obj.data[i] = { status: 1, version: "", value: "" };
             modified = true;
           }
-        }
-        if (layerKeys.length > 0) {
-          console.log(`[Amap AOCS 图层相关(${layerKeys.length})] ${layerKeys.join(", ")}`);
-        }
-        if (mediaKeys.length > 0) {
-          console.log(`[Amap AOCS 图标动图(${mediaKeys.length})] ${mediaKeys.join(", ")}`);
         }
       }
     } else if (url.includes("/shield/search/nearbyrec_smart")) {
