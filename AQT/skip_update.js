@@ -1,27 +1,26 @@
-// 获取响应体
-let body = $response.body;
+#!name=安全通
+#!desc=自用，屏蔽安全通升级弹窗、小红点、水印、未领积分提示及轨迹上报
+#!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/AQT/AQT.PNG
+#!date=2026-12-25 08:58:00
 
-if (body) {
-    let obj = JSON.parse(body);
+[Rewrite]
+# 1. 屏蔽升级弹窗（含清理标题与提示文案）
+^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/ant-server\/user\/new\/version\/v2(\?.*)?$ response-body-json-jq 'if .data then .data.popupDisplay = 0 | .data.type = 0 | .data.title = "" | .data.msg = "" | (if .data.generalUpdate then .data.generalUpdate.popupDisplay = 0 | .data.generalUpdate.updateType = 0 | .data.generalUpdate.version = "1.0.0" else . end) else . end'
 
-    if (obj.data) {
-        // 1. 将弹窗显示标志设为 0 (通常 1 为显示，0 为不显示)
-        obj.data.popupDisplay = 0;
-        
-        // 2. 将更新类型设为 0 (通常 2 代表强制或建议更新，0 代表无更新)
-        obj.data.type = 0;
+# 2. 去除左上角小红点
+^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/pigeon-server\/hasNew(\?.*)?$ response-body-json-jq 'if .data != null then .data = false else . end'
 
-        // 3. 处理内部的 generalUpdate 对象
-        if (obj.data.generalUpdate) {
-            obj.data.generalUpdate.popupDisplay = 0;
-            obj.data.generalUpdate.updateType = 0;
-            // 可选：将版本号改为一个极小的数字，让 App 认为不需要更新
-            obj.data.generalUpdate.version = "1.0.0";
-        }
-    }
+# 3. 去除消息列表内红点
+^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/pigeon-server\/ctgMsgWB(\?.*)?$ response-body-json-jq 'if .data.list then .data.list |= map(.hasNew = false) else . end'
 
-    // 重新封包
-    body = JSON.stringify(obj);
-}
+# 4. 去除界面水印
+^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/auth-server\/auth\/getPermissions4App(\?.*)?$ response-body-json-jq 'if .data then .data.watermarkId = "" else . end'
 
-$done({ body });
+# 5. 去除未领积分提示
+^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/auth-server\/user\/myInfo\/v1(\?.*)?$ response-body-json-jq 'if .data then .data.unReceivePoints = 0 else . end'
+
+# 6. 拦截位置轨迹上报（返回正常成功响应，防止重试报错）
+^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/bull-server\/userTrack\/saveTracks(\?.*)?$ mock-response-body data-type=text data='{"code":200,"data":null,"message":"SUCCESS"}' status-code=200 headers={"Content-Type":"application/json;charset=UTF-8"}
+
+[MitM]
+hostname = zhscjgyth.scjg.hangzhou.gov.cn
