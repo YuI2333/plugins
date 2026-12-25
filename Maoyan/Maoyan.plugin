@@ -2,7 +2,7 @@
 #!desc = 自用，各种页面净化
 #!author = 杏九
 #!date = 2026-12-24 21:46:00
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ab/4b/ba/ab4bbaed-c38d-7e93-325b-45f092f4eccd/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Maoyan/Maoyan.png
 
 [Argument]
 homeBroadcast = switch, true, false, tag=隐藏首页抢票播报站, desc=隐藏首页顶部金刚位下方的「抢票播报站」卡片
