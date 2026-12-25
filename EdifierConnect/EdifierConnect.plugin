@@ -1,9 +1,13 @@
-#!name=EdifierConnect
-#!desc=自用，去开屏广告
+#!name = EdifierConnect
+#!desc = 自用，去开屏广告及数据上报
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/EdifierConnect/Edifier%20Connect.PNG
+#!date = 2026-12-25 08:18:00
+
+[Rule]
+DOMAIN, analytics.edifier.com, REJECT
 
 [Rewrite]
-request if ${url} ~= /^https?:\/\/admin-app\.edifier\.com\/edifier_provider\/public\/getAppMarqueeForApp/i then reject(200)
+^https?:\/\/admin-app\.edifier\.com\/edifier_provider\/public\/getAppMarqueeForApp reject-dict
 
 [MITM]
 hostname = admin-app.edifier.com
