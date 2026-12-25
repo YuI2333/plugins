@@ -2,7 +2,7 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些补充
 #!author=RuCu6, 可莉, 树先生
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-24 12:14:00
+#!date=2026-12-25 10:51:00
 
 [Rewrite]
 # 开屏广告
@@ -34,7 +34,7 @@ response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/smartui\/near_recommend(?:[
 # 拦截其余 AI 推荐接口
 request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?!home_qs(?:[\/?]|$))/i then reject_dict(200)
 # 首页地图定位标识路线建议
-request if ${url} ~= /^https:\/\/render\.amap\.com\/ws\/render\/api\/data(?:[\/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/render\.amap\.com\/ws\/render\/api\/data(?:[\/?]|$)/i then reject
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/main\/page\/product\/list(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/(?:main-page-assets|main-page-location|ridewalk-end-fc|usr-profile-fc\/homeV2)(?:[\/?]|$)/i then reject_dict(200)
 # 首页地图图层推广
@@ -47,7 +47,7 @@ request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/weather\/v2(?:[\
 request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/i then reject_dict(200)
 
 # 我的页面与消息中心
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.tipData, .wallet, .totalContributeNum) | (if (.memberInfo | type) == \"object\" then .memberInfo |= (.level_name = \"\" | .need_receive = \"0\") else . end) | (if (.cardList | type) == \"array\" then .cardList |= map(select(type == \"object\" and (.dataType | IN(\"MineNewFootprintCard\",\"MineNewBEntranceCardV4\"))) | if .dataType == \"MineNewFootprintCard\" and (.content | type) == \"object\" then .content |= (del(.bottom_resource) | if (.card_data | type) == \"object\" then .card_data |= del(.red_point_key) else . end) elif .dataType == \"MineNewBEntranceCardV4\" and (.content | type) == \"object\" then .content |= (if (.entranceList_1 | type) == \"array\" then .entranceList_1 |= map(select(type == \"object\" and (.id | IN(7,8,14,17,34)))) else . end) else . end) else . end)) else . end")
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.tipData, .wallet, .totalContributeNum) | (if (.memberInfo | type) == \"object\" then .memberInfo |= (.level_name = \"\" | .need_receive = \"0\") else . end) | (if (.cardList | type) == \"array\" then .cardList |= map(select(type == \"object\" and (.dataType | IN(\"MineNewFootprintCard\",\"MineNewBEntranceCardV4\"))) | if .dataType == \"MineNewFootprintCard\" and (.content | type) == \"object\" then .content |= (del(.bottom_resource) | if (.card_data | type) == \"object\" then .card_data |= del(.red_point_key, .bottom_resource, .lottie_url) else . end) elif .dataType == \"MineNewBEntranceCardV4\" and (.content | type) == \"object\" then .content |= (if (.entranceList_1 | type) == \"array\" then .entranceList_1 |= map(select(type == \"object\" and (.id | IN(7,8,14,17,34)))) else . end) else . end) else . end)) else . end")
 response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/raise_list(?:[\/?]|$)/i then response.json.jq("def on_path($p; $t; f): if (try (getpath($p) | type == $t) catch false) then getpath($p) |= f else . end; on_path([\"data\",\"dataList\"]; \"array\"; map(select(if type == \"object\" then (has(\"categoryId\") or ((.data | type) == \"object\" and .data.id == \"M_100007\")) else false end)))")
 
 # 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片
