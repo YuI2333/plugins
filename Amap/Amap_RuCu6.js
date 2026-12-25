@@ -1,42 +1,58 @@
-// 更新日期：2026-12-25 11:32:00
+// 更新日期：2026-12-25 15:03:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
 
   const url = $request?.url || "";
 
-  // 路线下方 AI 推荐（SSE 流式响应）：移除饮品、美食、个性化设置、满意度调查
+  // 路线下方 AI 推荐（SSE 流式响应）：移除饮品、美食、个性化设置、满意度调查，并重排 seq 防止卡加载
   if (url.includes("/v2/drive_ai_rec/odqs")) {
     const blockIds = new Set(["valueAddedProductCard", "UserFeedback"]);
     const blockTrackKeywords = ["饮品", "甜品", "餐厅", "美食", "增值商品", "用户反馈"];
     const blocks = raw.split(/\r?\n\r?\n/);
     let sseModified = false;
+    let nextSeq = 1;
+    const kept = [];
 
-    const kept = blocks.filter((block) => {
-      if (!block.trim()) return false;
-      const dataLine = block.split(/\r?\n/).find((line) => line.startsWith("data:"));
-      if (!dataLine) return true;
+    for (const block of blocks) {
+      if (!block.trim()) continue;
+      const lines = block.split(/\r?\n/);
+      const dataIdx = lines.findIndex((line) => line.startsWith("data:"));
+      if (dataIdx === -1) {
+        kept.push(block);
+        continue;
+      }
 
-      const jsonStr = dataLine.slice(5).trim();
-      if (!jsonStr || jsonStr === "{}") return true;
+      const jsonStr = lines[dataIdx].slice(5).trim();
+      if (!jsonStr || jsonStr === "{}") {
+        kept.push(block);
+        continue;
+      }
 
       try {
         const item = JSON.parse(jsonStr);
         const compData = item?.component?.data;
-        if (!compData) return true;
-        if (blockIds.has(compData.id)) {
-          sseModified = true;
-          return false;
+        if (compData) {
+          const trackLog = compData?.extra_info?.track_log || "";
+          if (blockIds.has(compData.id) || blockTrackKeywords.some((kw) => trackLog.includes(kw))) {
+            sseModified = true;
+            continue;
+          }
         }
-        const trackLog = compData?.extra_info?.track_log || "";
-        if (blockTrackKeywords.some((kw) => trackLog.includes(kw))) {
-          sseModified = true;
-          return false;
+        if (Object.prototype.hasOwnProperty.call(item, "seq")) {
+          const newSeq = typeof item.seq === "number" ? nextSeq : String(nextSeq);
+          if (item.seq !== newSeq) {
+            item.seq = newSeq;
+            sseModified = true;
+          }
+          nextSeq++;
+          lines[dataIdx] = "data: " + JSON.stringify(item);
         }
-      } catch (e) {}
-
-      return true;
-    });
+        kept.push(lines.join("\n"));
+      } catch (e) {
+        kept.push(block);
+      }
+    }
 
     if (!sseModified) return $done({});
     return $done({ body: kept.join("\n\n") + "\n\n" });
