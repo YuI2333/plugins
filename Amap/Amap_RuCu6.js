@@ -1,9 +1,47 @@
-// 更新日期：2026-12-24 11:37:00
+// 更新日期：2026-12-25 11:25:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
 
   const url = $request?.url || "";
+
+  // 路线下方 AI 推荐（SSE 流式响应）：移除饮品、美食、个性化设置、满意度调查
+  if (url.includes("/v2/drive_ai_rec/odqs")) {
+    const blockIds = new Set(["valueAddedProductCard", "UserFeedback"]);
+    const blockTrackKeywords = ["饮品", "甜品", "餐厅", "美食", "增值商品", "用户反馈"];
+    const blocks = raw.split(/\r?\n\r?\n/);
+    let sseModified = false;
+
+    const kept = blocks.filter((block) => {
+      if (!block.trim()) return false;
+      const dataLine = block.split(/\r?\n/).find((line) => line.startsWith("data:"));
+      if (!dataLine) return true;
+
+      const jsonStr = dataLine.slice(5).trim();
+      if (!jsonStr || jsonStr === "{}") return true;
+
+      try {
+        const item = JSON.parse(jsonStr);
+        const compData = item?.component?.data;
+        if (!compData) return true;
+        if (blockIds.has(compData.id)) {
+          sseModified = true;
+          return false;
+        }
+        const trackLog = compData?.extra_info?.track_log || "";
+        if (blockTrackKeywords.some((kw) => trackLog.includes(kw))) {
+          sseModified = true;
+          return false;
+        }
+      } catch (e) {}
+
+      return true;
+    });
+
+    if (!sseModified) return $done({});
+    return $done({ body: kept.join("\n\n") + "\n\n" });
+  }
+
   let obj;
   try {
     obj = JSON.parse(raw);
@@ -170,6 +208,8 @@
       delKeys(obj?.data?.front_end, [
         "assistant", // 左上角悬浮动图
         "global_guide_data",
+        "goods_switch", // 星巴克沿街取推广开关
+        "line_around_search_switch", // 星巴克沿街取动效开关
         "route_search",
         "start_button_tips" // 开始导航 悬浮提示 全国车道级
       ]);
