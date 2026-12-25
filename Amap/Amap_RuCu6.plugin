@@ -2,7 +2,7 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些补充
 #!author=RuCu6, 可莉, 树先生
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-25 11:32:00
+#!date=2026-12-25 15:03:00
 
 [Rewrite]
 # 开屏广告与地图定位标识路线建议
@@ -19,7 +19,7 @@ request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/
 # 导航、路线规划与搜索页去推广
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos\/perception\/publicTravel\/beforeNavi(?:[\/?]|$)/i then response.json.delete(["data.common_data.bus_plan_bottom_event.data", "data.common_data.bus_plan_bottom_tips.data", "data.common_data.bus_plan_segment_event.data", "data.front_end.assistant"])
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan(?:[\/?]|$)/i then response.json.delete("data.carPlanInfo")
-response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate(?:[\/?]|$)/i then response.json.delete(["data.banner_lists.data", "data.banner_lists.tips", "data.mixed_plans.data.taxiPlans"])
+response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/bus\/plan\/integrate(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= ((if (.banner_lists | type) == \"object\" then .banner_lists |= ((if (.data | type) == \"array\" then .data = [] else . end) | (if (.tips | type) == \"array\" then .tips = [] else . end)) else . end) | (if (.mixed_plans | type) == \"object\" and ((.mixed_plans.data | type) == \"object\") and ((.mixed_plans.data.taxiPlans | type) == \"array\") then .mixed_plans.data.taxiPlans = [] else . end)) else . end")
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-launch\/page\/main(?:[\/?]|$)/i then response.json.delete("data.modules.C1EndNaviEngine.data")
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-nearby\/nearby(?:[\/?]|$)/i then response.json.delete(["data.modules.banner", "data.modules.contentPoster"])
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search_bff\/hotword(?:[\/?]|$)/i then response.json.delete("data.headerHotWord")
@@ -45,7 +45,7 @@ response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/rais
 
 # 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片、公交页分流推广
 request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization)(?:[\/?]|$)/i then reject_dict(200)
-request if ${url} ~= /^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/(?:resource\/(?:driving|bus_only_refresh)|car_train_bus))(?:[\/?]|$)/i then reject
+request if ${url} ~= /^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/(?:resource\/(?:driving|bus_only_refresh)|car_train_bus))(?:[\/?]|$)/i then reject_dict(200)
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order_web\/friendly_information(?:[\/?]|$)/i then response.json.delete(["data.105.banners", "data.105.carouselTips", "data.105.integratedBanners", "data.105.integratedTips", "data.105.skins", "data.105.skinAndTips", "data.105.tips"])
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/galaxy\/resource(?:[\/?]|$)/i then response.json.delete("data.bubble")
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips(?:[\/?]|$)/i then response.json.delete("data.carTips.data.popupInfo")
@@ -55,7 +55,7 @@ response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/
 [Script]
 # 首页 AI 推荐过滤
 response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs(?:[\/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.js") with tag="高德AI推荐过滤", requires_body=true
-# 路线下方 AI 推荐精简（移除美食、饮品、个性化设置、满意度调查）
+# 路线下方 AI 推荐精简（移除饮品甜品、沿途/终点美食、个性化设置、满意度调查）
 response if ${url} ~= /^https:\/\/ai\.amap\.com\/v2\/drive_ai_rec\/odqs(?:[\/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap_RuCu6.js") with tag="精简路线下方AI推荐", requires_body=true
 
 # 导航、搜索与打车页去推广
