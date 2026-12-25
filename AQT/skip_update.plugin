@@ -1,10 +1,10 @@
 #!name=安全通
-#!desc=自用，屏蔽安全通升级弹窗、小红点、水印、未领积分提示及轨迹上报
+#!desc=自用，屏蔽安全通升级弹窗、小红点、水印、轨迹上报
 #!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/AQT/AQT.PNG
 #!date=2026-12-25 09:10:00
 
 [Rewrite]
-# 1. 屏蔽升级弹窗（含清理标题与提示文案）
+# 1. 屏蔽升级弹窗
 ^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/ant-server\/user\/new\/version\/v2(\?.*)?$ response-body-json-jq 'if .data then .data.popupDisplay = 0 | .data.type = 0 | .data.title = "" | .data.msg = "" | (if .data.generalUpdate then .data.generalUpdate.popupDisplay = 0 | .data.generalUpdate.updateType = 0 | .data.generalUpdate.version = "1.0.0" else . end) else . end'
 
 # 2. 去除左上角小红点
@@ -19,10 +19,10 @@
 # 5. 去除未领积分提示
 ^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/auth-server\/user\/myInfo\/v1(\?.*)?$ response-body-json-jq 'if .data then .data.unReceivePoints = 0 else . end'
 
-# 6. 拦截位置轨迹上报（返回标准 JSON 成功响应，防止重试报错）
+# 6. 拦截位置轨迹上报
 ^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/bull-server\/userTrack\/saveTracks(\?.*)?$ mock-response-body data-type=text data={"code":200,"data":null,"message":"SUCCESS"} status-code=200
 
-# 7. 测试屏蔽「今日维保」小红点（将统计数归零）
+# 7. 屏蔽「今日维保」小红点（将统计数归零）
 ^https:\/\/zhscjgyth\.scjg\.hangzhou\.gov\.cn\/tzsb\/tzthird\/dtaqt\/WXB\/bull-server\/maint\/order\/app\/getMaintOrderPageList(\?.*)?$ response-body-json-jq 'if .data.statusStatistics then .data.statusStatistics |= map(.num = 0) else . end'
 
 [MitM]
