@@ -1,7 +1,7 @@
 #!name = 美团
 #!desc = 自用，净化各种页面
 #!author = nono, TomCatXue
-#!icon = https://raw.githubusercontent.com/TomCatXue/MyCookieCenter/refs/heads/main/icons/meituan.png
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Meituan/Meituan.png
 #!date = 2026-12-24 17:37:00
 
 [Argument]
