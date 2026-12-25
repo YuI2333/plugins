@@ -1,14 +1,14 @@
-// 更新日期：2026-12-25 15:03:00
+// 更新日期：2026-12-25 15:41:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
 
   const url = $request?.url || "";
 
-  // 路线下方 AI 推荐（SSE 流式响应）：移除饮品、美食、个性化设置、满意度调查，并重排 seq 防止卡加载
+  // 路线下方 AI 推荐（SSE 流式响应）：移除饮品、美食、公共交通、精选笔记、个性化设置、满意度调查，并重排 seq 防止卡加载
   if (url.includes("/v2/drive_ai_rec/odqs")) {
     const blockIds = new Set(["valueAddedProductCard", "UserFeedback"]);
-    const blockTrackKeywords = ["饮品", "甜品", "餐厅", "美食", "增值商品", "用户反馈"];
+    const blockTrackKeywords = ["饮品", "甜品", "餐厅", "美食", "增值商品", "用户反馈", "公交规划", "精选笔记"];
     const blocks = raw.split(/\r?\n\r?\n/);
     let sseModified = false;
     let nextSeq = 1;
