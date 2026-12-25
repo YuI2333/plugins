@@ -1,4 +1,4 @@
-// 更新日期：2026-12-25 11:25:00
+// 更新日期：2026-12-25 11:32:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -76,14 +76,6 @@
     }
   };
 
-  const clearObj = (target, key) => {
-    const val = target?.[key];
-    if (val && typeof val === "object" && (Array.isArray(val) || Object.keys(val).length > 0)) {
-      target[key] = {};
-      modified = true;
-    }
-  };
-
   const filterArr = (target, key, predicate) => {
     if (!Array.isArray(target?.[key]) || target[key].length === 0) return;
     const next = target[key].filter(predicate);
@@ -114,12 +106,7 @@
   };
 
   try {
-    if (url.includes("/aos/perception/publicTravel/beforeNavi")) {
-      clearArr(obj?.data?.common_data?.bus_plan_bottom_event, "data"); // 公交出行 底部卡路里数值
-      clearArr(obj?.data?.common_data?.bus_plan_bottom_tips, "data"); // 公交出行 底部营商推广
-      clearArr(obj?.data?.common_data?.bus_plan_segment_event, "data"); // 公交出行 中转站 卡路里数值
-      clearArr(obj?.data?.front_end, "assistant"); // 导航选择路线页面 左上角动图
-    } else if (url.includes("/boss/car/order/content_info")) {
+    if (url.includes("/boss/car/order/content_info")) {
       // 打车页面
       const luban = obj?.data?.lubanData;
       if (luban && typeof luban === "object") {
@@ -145,29 +132,6 @@
       }
       clearArr(obj?.data?.matrixData?.c3DiversionCard, "dataList"); // 打车订单附近景点推荐列表
       clearArr(obj?.data?.matrixData?.DiversionCard, "dataList"); // 打车订单附近景点推荐列表
-    } else if (url.includes("/boss/order_web/friendly_information")) {
-      // 打车页面
-      delKeys(obj?.data?.["105"], [
-        "banners",
-        "carouselTips",
-        "integratedBanners",
-        "integratedTips",
-        "skins",
-        "skinAndTips",
-        "tips"
-      ]);
-    } else if (url.includes("/bus/plan/integrate")) {
-      // 公交列表
-      clearArr(obj?.data?.banner_lists, "data"); // 顶部滚动横图
-      clearArr(obj?.data?.banner_lists, "tips");
-      clearArr(obj?.data?.mixed_plans?.data, "taxiPlans"); // 推广打车出行
-    } else if (url.includes("/c3frontend/af-launch/page/main")) {
-      // 步行导航结束推广卡片
-      clearObj(obj?.data?.modules?.C1EndNaviEngine, "data");
-    } else if (url.includes("/c3frontend/af-nearby/nearby")) {
-      // 附近页面
-      clearObj(obj?.data?.modules, "banner"); // 横版推广图片
-      clearObj(obj?.data?.modules, "contentPoster"); // 写笔记
     } else if (url.includes("/faas/amap-navigation/card-service-plan-home")) {
       // 路线规划页：有 schema 参数的为推广
       filterArr(obj?.data, "children", (i) => i && !Object.prototype.hasOwnProperty.call(i, "schema"));
@@ -502,9 +466,6 @@
       ];
       delKey(obj?.data?.modules?.combineReviews?.data, "write_comment"); // 写评论赢奖励
       delKeys(obj?.data?.modules, items);
-    } else if (url.includes("/shield/search_bff/hotword")) {
-      // 搜索框 热榜logo
-      clearArr(obj?.data, "headerHotWord");
     } else if (url.includes("/shield/search_poi/search/sp") || url.includes("/shield/search_poi/mps")) {
       if (Array.isArray(obj?.data?.list_data?.content)) {
         cleanPoiItems(obj.data.list_data.content, true);
