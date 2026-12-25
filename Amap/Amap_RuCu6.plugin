@@ -2,11 +2,11 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些补充
 #!author=RuCu6, 可莉, 树先生
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Amap.png
-#!date=2026-12-25 10:51:00
+#!date=2026-12-25 10:59:00
 
 [Rewrite]
 # 开屏广告
-request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen(?:[\/?]|$)/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen(?:[\/?]|$)/i then reject
 
 # 导航详情页 - 路线规划、地点详情页、搜索详情页、导航结束页
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/search\/new_hotword(?:[\/?]|$)/i then reject_dict(200)
@@ -54,6 +54,7 @@ response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/rais
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/c3frontend\/af-comment\/contentNearbyCard(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization)(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/resource\/driving)(?:[\/?]|$)/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/galaxy\/resource(?:[\/?]|$)/i then response.json.delete("data.bubble")
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips(?:[\/?]|$)/i then response.json.delete("data.carTips.data.popupInfo")
 # 打车页红点角标、天气图标与横幅推广
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource(?:\/home)?(?:\?|$)/i then response.json.delete(["data.alpha", "data.banner", "data.bravo", "data.bubble", "data.charlie", "data.icon", "data.other", "data.popup", "data.push", "data.tips"])
