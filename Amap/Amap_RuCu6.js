@@ -1,4 +1,4 @@
-// 更新日期：2026-12-25 15:41:00
+// 更新日期：2026-12-26 18:17:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -499,6 +499,21 @@
         cleanPoiItems(obj.data.modules.not_parse_result?.data?.list_data?.content, false);
         // brandAdCard广告卡片 toplist_al人气榜单 高德指南
         filterArr(obj.data.modules.list_data?.data, "content", (i) => !["brandAdCard", "toplist_al"].includes(i?.item_type));
+        // 新版搜索结果：移除带 wrapper_info（如“限时特惠”红框置顶）的推广条目及对应地图标点
+        if (Array.isArray(obj.data.modules.listResult?.data?.list)) {
+          const removedPoiIds = new Set();
+          filterArr(obj.data.modules.listResult.data, "list", (i) => {
+            if (i?.data?.wrapper_info && typeof i.data.wrapper_info === "object") {
+              const pid = i.data.poi?.id || i.data.basic_info?.poiId;
+              if (pid) removedPoiIds.add(pid);
+              return false;
+            }
+            return true;
+          });
+          if (removedPoiIds.size > 0) {
+            filterArr(obj.data.modules.searchMap?.data, "list", (i) => !removedPoiIds.has(i?.data?.main_point?.poiid));
+          }
+        }
       }
     }
 
