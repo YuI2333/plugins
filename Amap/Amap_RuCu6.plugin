@@ -2,7 +2,7 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些补充
 #!author=RuCu6, 可莉, 树先生
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.png
-#!date=2026-12-26 19:16:00
+#!date=2026-12-26 21:34:00
 
 [Rewrite]
 # 开屏广告、地图定位标识路线建议与探索页 AI 推荐（直接拒绝连接以停止无限加载）
@@ -51,7 +51,7 @@ response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/rais
 # 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片、公交页分流推广、打车个人中心/行程/发票页精简
 request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization)(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/(?:resource\/(?:driving|bus_only_refresh)|car_train_bus))(?:[\/?]|$)/i then reject_dict(200)
-response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/personal_center_page_info(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.defaultCardInfo) | (if (.businessCardInfo | type) == \"array\" then .businessCardInfo = [] else . end) | (if (.couponShowInfo | type) == \"object\" and ((.couponShowInfo.couponBannerInfo | type) == \"array\") then .couponShowInfo.couponBannerInfo = [] else . end) | (if (.listInfo | type) == \"array\" then .listInfo |= map(select(((type == \"object\") and (.text | IN(\"装扮中心\",\"任务中心\"))) | not)) else . end)) else . end")
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/personal_center_page_info(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.defaultCardInfo, .couponShowInfo) | (if (.businessCardInfo | type) == \"array\" then .businessCardInfo = [] else . end) | (if (.listInfo | type) == \"array\" then .listInfo |= map(select(((type == \"object\") and (.text | IN(\"装扮中心\",\"任务中心\",\"卡券钱包\",\"福利中心\",\"里程商城\",\"省钱套餐\"))) | not)) else . end)) else . end")
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/invoice\/index(?:[\/?]|$)/i then response.json.delete(["data.bannerJumpUrl", "data.bannerUrl", "data.newBannerUrl"])
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/list\/month(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.orders | type) == \"array\") then .orders |= map(if type == \"object\" then del(.promoAmountDesc) else . end) else . end")
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order_web\/friendly_information(?:[\/?]|$)/i then response.json.delete(["data.105.banners", "data.105.carouselTips", "data.105.integratedBanners", "data.105.integratedTips", "data.105.skins", "data.105.skinAndTips", "data.105.tips"])
