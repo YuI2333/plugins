@@ -1,4 +1,4 @@
-// 更新日期：2026-12-26 15:38:00
+// 更新日期：2026-12-25 15:41:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
@@ -167,53 +167,16 @@
         (i) => i?.dataKey === "FindCarVirtualCard" // 显示关联车辆位置
       );
     } else if (url.includes("/opc/tools/list")) {
-      // 工具箱列表去红点、去推广项，并将电子狗(108)整项替换为停车记录(375)
-      let parkingTool = null;
-      const findToolById = (list, targetId) => {
-        if (!Array.isArray(list)) return null;
-        return list.find((tool) => tool && typeof tool === "object" && String(tool.id) === targetId) || null;
-      };
-      if (Array.isArray(obj?.data?.category)) {
-        for (const cat of obj.data.category) {
-          parkingTool = findToolById(cat?.tools, "375");
-          if (parkingTool) break;
-        }
-      }
-      if (!parkingTool) parkingTool = findToolById(obj?.data?.default, "375");
-      if (!parkingTool) parkingTool = findToolById(obj?.data?.exist_tool, "375");
-
-      const replaceEdogWithParking = (target, key) => {
-        if (!parkingTool || !Array.isArray(target?.[key])) return;
-        const list = target[key];
-        if (!list.some((tool) => tool && typeof tool === "object" && String(tool.id) === "108")) return;
-        const next = [];
-        for (const tool of list) {
-          if (tool && typeof tool === "object") {
-            const tid = String(tool.id);
-            if (tid === "375") continue;
-            if (tid === "108") {
-              next.push({ ...parkingTool });
-              continue;
-            }
-          }
-          next.push(tool);
-        }
-        target[key] = next;
-        modified = true;
-      };
-
+      // 工具箱列表去红点与推广项（来自可莉）
       if (Array.isArray(obj?.data?.category)) {
         for (const cat of obj.data.category) {
           if (!Array.isArray(cat?.tools)) continue;
-          replaceEdogWithParking(cat, "tools");
           filterArr(cat, "tools", (tool) => !(tool && typeof tool === "object" && String(tool.id) === "547"));
           for (const tool of cat.tools) {
             delKey(tool, "tips");
           }
         }
       }
-      replaceEdogWithParking(obj?.data, "default");
-      replaceEdogWithParking(obj?.data, "exist_tool");
     } else if (url.includes("/perception/drive/routeInfo")) {
       // 导航详情页
       filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s));
