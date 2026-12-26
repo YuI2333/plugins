@@ -2,16 +2,17 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些补充
 #!author=RuCu6, 可莉, 树先生
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.png
-#!date=2026-12-26 15:42:00
+#!date=2026-12-26 16:15:00
 
 [Rewrite]
-# 开屏广告与地图定位标识路线建议
+# 开屏广告、地图定位标识路线建议与探索页 AI 推荐（直接拒绝连接以停止无限加载）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen(?:[\/?]|$)/i then reject
 request if ${url} ~= /^https:\/\/render\.amap\.com\/ws\/render\/api\/data(?:[\/?]|$)/i then reject
+request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_explore(?:[\/?]|$)/i then reject
 
 # 首页、导航与搜索页通用空响应拦截（合并 m5.amap.com）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/(?:aos\/main\/page\/product\/list|c3frontend\/af-comment\/contentNearbyCard|faas\/amap-navigation\/(?:card-service-(?:car-end|route-plan)|main-page-(?:aiqs|assets|location)|ridewalk-end-fc|usr-profile-fc\/homeV2)|info_bff\/rankingCard|mapapi\/hint_text\/offline_data|shield\/(?:search\/new_hotword|search_poi\/tips_adv)|valueadded\/weather\/v2)(?:[\/?]|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?!home_qs(?:[\/?]|$))/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?!(?:home_qs|home_explore)(?:[\/?]|$))/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/(?:center|m5)\.amap\.com\/ws\/message\/notice\/list(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/oss\.amap\.com\/ws\/banner\/lists(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/i then reject_dict(200)
