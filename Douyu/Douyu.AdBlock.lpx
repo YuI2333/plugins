@@ -1,11 +1,8 @@
 #!name=斗鱼去广告
-#!desc=去广告、精简直播间、动态页、分区页与我的页面、屏蔽P2P
-#!author=nekosayax
-#!icon=https://codeberg.org/nekosayax/neko.hub/raw/branch/modules/Egern/icons/douyu.png
-#!loon_version=3.5.1(983)
+#!desc=自用，新增仅保留自定义导航
+#!author=基于nekosayax
+#!icon=https://github.com/YuI2333/plugins/raw/main/Douyu/Douyu.png
 #!date=2026-12-26 20:43:00
-#!tag=ツキユキサヤ
-#!homepage=https://codeberg.org/nekosayax
 
 [Argument]
 隐藏直播间其他页签 = switch,false,tag=隐藏直播间其他页签
