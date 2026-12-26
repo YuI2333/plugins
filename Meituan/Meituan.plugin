@@ -2,7 +2,7 @@
 #!desc = 自用，净化各种页面
 #!author = nono, TomCatXue
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Meituan/Meituan.png
-#!date = 2026-12-24 17:37:00
+#!date = 2026-12-26 16:03:00
 
 [Argument]
 CleanBikeAds = switch,true,tag=[单车] 清理福利与下方广告,desc=清空骑车页回归用户福利卡、卖卡横幅与下方广平/引流广告，保留扫车找车与特惠购卡/调研有礼/福利领卡
@@ -77,6 +77,7 @@ response if ${CleanBikeAds} == true && ${url} ~= /^https:\/\/bike\.meituan\.com\
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/homepage\/bubble\/operate\/info(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":null}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/privatedomain\/entrance\/getBottomFloat(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":"成功","data":{"showFloat":false}}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/spu\/searchtipV2(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"pageId2TipWordsMap":{}}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/search\/hotwords(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"hotWords":[],"styleMap":{},"displayRowCount":0}}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/menu\/bottom\/tab\/recommend\/\d+(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"cookbook":null,"operate":null,"bgPic":""}}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/popup\/v2(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{}}`, 200)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v2\/getPopupStatus(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":{"popupStatus":false,"cardCnameType":null,"memberStatus":null,"memberV2ShowSwitch":null,"memberCenterUrl":null}}`, 200)
@@ -95,6 +96,7 @@ request if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com
 request if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/(?:homepage\/\d+\/home\/v3|preload|offline\/poi\/\d+\/info)(?:\?|$)/i then request.header.delete("If-Modified-Since")
 
 # 小象超市按需裁剪
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/poi\/\d+\/direct\/sku\/list\/v4(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.allBoardList?|type)=="array" then .data.allBoardList |= map(select((type=="object") and (.type == "hotSelling"))) else . end`)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/pit\/poi\/\d+\/card\/list(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" and (.data.renderMode? == 2 or ((.data.categoryList?|type)=="array" and ([.data.categoryList[] | select(type=="object" and .name? == "热卖商品")] | length > 0))) then .data |= (.contents=[] | .categoryList=[]) else . end`)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallorder\/preview(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= (del(.oneMoreItem) | (if (.packageInfo?|type)=="array" then .packageInfo |= map(if type=="object" then del(.bubbleInfo) else . end) else . end) | (if (.useSwitch?|type)=="object" then .useSwitch |= del(.member) else . end) | (if (.displayStrategy?|type)=="object" then .displayStrategy.needOneMoreRefreshDisplay=false else . end)) else . end`)
 response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/offline\/poi\/\d+\/info(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.bottomBannerList?|type)=="array" then .data.bottomBannerList=[] else . end`)
