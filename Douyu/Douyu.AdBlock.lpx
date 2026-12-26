@@ -2,7 +2,7 @@
 #!desc=自用，新增仅保留自定义导航（仅测试7.58版）
 #!author=基于nekosayax
 #!icon=https://github.com/YuI2333/plugins/raw/main/Douyu/Douyu.png
-#!date=2026-12-26 20:43:00
+#!date=2026-12-26 21:25:00
 
 [Argument]
 隐藏直播间其他页签 = switch,false,tag=隐藏直播间其他页签
@@ -25,6 +25,8 @@ response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/mcenter\/u
 response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/interact\/cdn\/entrance\/openStatusV2(?:\?|$)/i then response.json.jq(".data |= map_values(if type == \"object\" and has(\"switch\") then .switch = 0 else . end)")
 response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/longTail\/firstView\//i then response.json.jq("(.data.topCards.Show = 0) | (.data.topCards.Cards = []) | (if ${隐藏分区页签分类} == true then (.data.tabLayOut.tabs |= map(select(.type == 1))) | (.data.c3Data = []) end)")
 response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/mhome\/getKingKongNav(?:\?|$)/i then response.json.jq("if (.data.list | type) == \"array\" then .data.list |= map(select((.dot // \"\") | contains(\"用户定制分区\"))) end")
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/bdrcm\/apinc\/searchWordRec(?:\?|$)/i then response.json.jq(".data.searchWordRec = []")
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/search\/api\/hotRank(?:\?|$)/i then response.json.jq(".data.sort = [] | .data.wordRank.list = [] | .data.anchorRank.list = []")
 response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/Live\/Subactivity\/getActivityList(?:\?|$)/i then response.json.jq(".data.list = [] | .data.total = 0")
 response if ${url} ~= /^https:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/(?:getinfo|getmaterial|roomPushAd\/getinfo)(?:\?|$)/i then response.body.mock("text", "{\"error\":0,\"data\":[]}", 200)
 
