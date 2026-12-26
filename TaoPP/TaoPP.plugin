@@ -1,10 +1,13 @@
 #!name = 淘票票
 #!desc = 自用，淘票票App与支付宝小程序净化
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/TaoPP/TaoPP.PNG
-#!date = 2026-12-23 17:17:00
+#!date = 2026-12-26 19:45:00
 
 [Rewrite]
 # ==================== 淘票票 App ====================
+# 拦截开屏广告
+request if ${url} ~= /^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopadvertiseapi\.(?:queryadvertise|queryloadingbanner)\//i then reject(404)
+
 # 拦截首页弹窗、开屏预加载、独立/影片广告、领券提醒、想看抽奖动效、排期红包浮窗与角标红点接口
 request if ${url} ~= /^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:film\.(?:life\.popup\.get|(?:mtop)?independentadvertiseapi\.query(?:preload)?advertise|mtopitemadvertiseapi\.queryadvertise|mtopcyclediscountapi\.getcouponnotify|mtopmindapi\.loadwantshowlotteryanimationurl|mtopinteractionapi\.querytinyredpacket(?:nologin)?)|damai\.wireless\.tpp\.badge\.query)\//i then reject_dict(200)
 
