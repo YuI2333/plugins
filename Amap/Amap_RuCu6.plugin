@@ -2,16 +2,17 @@
 #!desc=自用，合并自几位大佬的插件，并做了一些补充
 #!author=RuCu6, 可莉, 树先生
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/Amap.png
-#!date=2026-12-26 15:42:00
+#!date=2026-12-26 18:35:00
 
 [Rewrite]
-# 开屏广告与地图定位标识路线建议
+# 开屏广告、地图定位标识路线建议与探索页 AI 推荐（直接拒绝连接以停止无限加载）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen(?:[\/?]|$)/i then reject
 request if ${url} ~= /^https:\/\/render\.amap\.com\/ws\/render\/api\/data(?:[\/?]|$)/i then reject
+request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_explore(?:[\/?]|$)/i then reject
 
 # 首页、导航与搜索页通用空响应拦截（合并 m5.amap.com）
 request if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/(?:aos\/main\/page\/product\/list|c3frontend\/af-comment\/contentNearbyCard|faas\/amap-navigation\/(?:card-service-(?:car-end|route-plan)|main-page-(?:aiqs|assets|location)|ridewalk-end-fc|usr-profile-fc\/homeV2)|info_bff\/rankingCard|mapapi\/hint_text\/offline_data|shield\/(?:search\/new_hotword|search_poi\/tips_adv)|valueadded\/weather\/v2)(?:[\/?]|$)/i then reject_dict(200)
-request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?!home_qs(?:[\/?]|$))/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(?!(?:home_qs|home_explore)(?:[\/?]|$))/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/(?:center|m5)\.amap\.com\/ws\/message\/notice\/list(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/oss\.amap\.com\/ws\/banner\/lists(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https:\/\/sns\.amap\.com\/ws\/msgbox\/pull_mp(?:[\/?]|$)/i then reject_dict(200)
@@ -43,9 +44,12 @@ response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend(?:
 response if ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.tipData, .wallet, .totalContributeNum) | (if (.memberInfo | type) == \"object\" then .memberInfo |= (.level_name = \"\" | .need_receive = \"0\") else . end) | (if (.cardList | type) == \"array\" then .cardList |= map(select(type == \"object\" and (.dataType | IN(\"MineNewFootprintCard\",\"MineNewBEntranceCardV4\"))) | if .dataType == \"MineNewFootprintCard\" and (.content | type) == \"object\" then .content |= (del(.bottom_resource) | if (.card_data | type) == \"object\" then .card_data |= del(.red_point_key, .bottom_resource, .lottie_url) else . end) elif .dataType == \"MineNewBEntranceCardV4\" and (.content | type) == \"object\" then .content |= (if (.entranceList_1 | type) == \"array\" then .entranceList_1 |= map(select(type == \"object\" and (.id | IN(7,8,14,17,34)))) else . end) else . end) else . end)) else . end")
 response if ${url} ~= /^https:\/\/center\.amap\.com\/ws\/amc\/server\/conv\/raise_list(?:[\/?]|$)/i then response.json.jq("def on_path($p; $t; f): if (try (getpath($p) | type == $t) catch false) then getpath($p) |= f else . end; on_path([\"data\",\"dataList\"]; \"array\"; map(select(if type == \"object\" then (has(\"categoryId\") or ((.data | type) == \"object\" and .data.id == \"M_100007\")) else false end)))")
 
-# 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片、公交页分流推广
+# 打车与顺风车页 - 红点角标、弹窗、天气图标、推广卡片、公交页分流推广、打车个人中心/行程/发票页精简
 request if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:order\/car\/(?:feedback\/get_card_questions|feedback\/viptips|king_toolbox_car_bubble|remark\/satisfactionConf|rights_information)|tips\/onscene_visual_optimization)(?:[\/?]|$)/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/m5-zb\.amap\.com\/ws\/boss\/(?:pay\/web\/paySuccess\/info\/request|transportation\/diversion\/(?:resource\/(?:driving|bus_only_refresh)|car_train_bus))(?:[\/?]|$)/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/personal_center_page_info(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.data | type) == \"object\") then .data |= (del(.defaultCardInfo) | (if (.businessCardInfo | type) == \"array\" then .businessCardInfo = [] else . end) | (if (.couponShowInfo | type) == \"object\" and ((.couponShowInfo.couponBannerInfo | type) == \"array\") then .couponShowInfo.couponBannerInfo = [] else . end) | (if (.listInfo | type) == \"array\" then .listInfo |= map(select(((type == \"object\") and (.text | IN(\"装扮中心\",\"任务中心\"))) | not)) else . end)) else . end")
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/invoice\/index(?:[\/?]|$)/i then response.json.delete(["data.bannerJumpUrl", "data.bannerUrl", "data.newBannerUrl"])
+response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/list\/month(?:[\/?]|$)/i then response.json.jq("if (type == \"object\") and ((.orders | type) == \"array\") then .orders |= map(if type == \"object\" then del(.promoAmountDesc) else . end) else . end")
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order_web\/friendly_information(?:[\/?]|$)/i then response.json.delete(["data.105.banners", "data.105.carouselTips", "data.105.integratedBanners", "data.105.integratedTips", "data.105.skins", "data.105.skinAndTips", "data.105.tips"])
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/galaxy\/resource(?:[\/?]|$)/i then response.json.delete("data.bubble")
 response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/sharedtrip\/taxi\/order_detail_car_tips(?:[\/?]|$)/i then response.json.delete("data.carTips.data.popupInfo")
