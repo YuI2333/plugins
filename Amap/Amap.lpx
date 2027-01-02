@@ -3,7 +3,7 @@
 #!author=RuCu6, 可莉, 树先生
 #!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/amap.png
 #!homepage=https://t.me/GitCube/327
-#!date=2026-12-30 11:42:00
+#!date=2027-01-02 21:37:00
 
 [Rewrite]
 # 开屏广告与地图定位标识路线建议
@@ -63,7 +63,7 @@ response if ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/
 [Script]
 # 首页 AI 推荐过滤
 response if ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs(?:[\/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/amap_news.js") with tag="高德AI推荐过滤", requires_body=true
-# 路线下方 AI 推荐精简（移除饮品甜品、沿途/终点美食、顺风车、个性化设置、满意度调查）
+# 路线下方 AI 推荐精简（移除顺风车、公共交通、精选笔记、个性化设置、满意度调查）
 response if ${url} ~= /^https:\/\/ai\.amap\.com\/v2\/drive_ai_rec\/odqs(?:[\/?]|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Amap/amap_ad.js") with tag="精简路线下方AI推荐", requires_body=true
 
 # 导航、搜索与打车页去推广
