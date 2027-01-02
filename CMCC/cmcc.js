@@ -1,4 +1,4 @@
-// 更新日期：2027-01-02 19:38:00
+// 更新日期：2027-01-02 19:43:00
 (function () {
   "use strict";
 
@@ -60,7 +60,7 @@
     var changed = false;
     for (var i = 0; i < keys.length; i += 1) {
       var k = keys[i];
-      if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== "") {
+      if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== "" && obj[k] !== null) {
         obj[k] = "";
         changed = true;
       }
@@ -711,13 +711,7 @@
         }
         if (resetZeroFlag(tab, "lingxiFlag")) changed = true;
         if (resetZeroFlag(tab, "bubbleShow")) changed = true;
-        for (var i = 0; i < bubbleKeys.length; i += 1) {
-          var bk = bubbleKeys[i];
-          if (Object.prototype.hasOwnProperty.call(tab, bk) && tab[bk] !== "" && tab[bk] !== null) {
-            tab[bk] = "";
-            changed = true;
-          }
-        }
+        if (clearKeys(tab, bubbleKeys)) changed = true;
         for (var prop in tab) {
           if (!Object.prototype.hasOwnProperty.call(tab, prop)) continue;
           var val = tab[prop];
@@ -1161,7 +1155,9 @@
       } else if (isFamilyCube) {
         var cubeBody = h5Payload && h5Payload.rspBody;
         if (cubeBody && typeof cubeBody === "object") {
-          h5Changed = removeVideoEquityContainers(cubeBody) || clearMarks(cubeBody, false);
+          var removedCube = removeVideoEquityContainers(cubeBody);
+          var clearedCube = clearMarks(cubeBody, false);
+          h5Changed = removedCube || clearedCube;
         }
       } else if (/\/DH\/myCardVoucher\/getBannerList(?:\?|$)/i.test(url)) {
         if (h5Payload && h5Payload.rspBody && Array.isArray(h5Payload.rspBody.adverList) && h5Payload.rspBody.adverList.length > 0) {
