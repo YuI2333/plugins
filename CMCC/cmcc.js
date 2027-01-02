@@ -1,4 +1,4 @@
-// 更新日期：2027-01-02 16:38:00
+// 更新日期：2027-01-02 19:26:00
 (function () {
   "use strict";
 
@@ -8,6 +8,49 @@
   }
 
   var url = String($request.url);
+
+  if (typeof $response !== "object") {
+    if (/\/coc3\/coc3-recommend\/linxi\/bottomTextV2(?:\?|$)/i.test(url)) {
+      $done({
+        response: {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({
+            code: "200",
+            msg: "操作成功",
+            data: { bottomWords: [] },
+            success: true
+          })
+        }
+      });
+      return;
+    }
+
+    if (/\/psiesearchsdkserver\/search\/(?:homePage\/(?:searchIndex|mobilePreferenceInfo|hotSearch)|appsvc\/getSatisfactionSurveyUrl)(?:\?|$)/i.test(url)) {
+      $done({
+        response: {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: JSON.stringify({
+            code: "000000",
+            msg: "操作成功",
+            info: null,
+            data: null,
+            extData: null
+          })
+        }
+      });
+      return;
+    }
+
+    $done({});
+    return;
+  }
+
+  if (Number($response.status) !== 200 || !$response.body) {
+    $done({});
+    return;
+  }
 
   var ARGUMENTS = (function () {
     if (typeof $argument === "object" && $argument !== null) return $argument;
@@ -26,28 +69,12 @@
   })();
 
   var ARGUMENT_DEFAULTS = {
-    HideTopFamily: true,
     HideTopAge: true,
+    HideTopFamily: true,
     HideTopPhone: true,
     HideTopNearby: true,
     HideTopAI: true,
-    HideTopEnterprise: true,
-    BottomClean: true,
-    HideBottomComm: true,
-    HideBottomPromo: true,
-    MineClean: true,
-    HideMineWelfare: true,
-    HideMineVideo: true,
-    HideMineGroup: true,
-    HideMineMall: true,
-    HideMineRing: true,
-    HideMineMigu: true,
-    HideMineNewCall: true,
-    MallClean: true,
-    HideMallSeckill: true,
-    HideMallBrand: true,
-    HideMallFeedsPromo: true,
-    MessageClean: true
+    HideMineRing: true
   };
 
   function enabled(name) {
@@ -55,41 +82,6 @@
       ? ARGUMENTS[name]
       : ARGUMENT_DEFAULTS[name];
     return value === true || value === "true" || value === 1 || value === "1";
-  }
-
-  function anyMallEnabled() {
-    return (
-      enabled("MallClean") ||
-      enabled("HideMallSeckill") ||
-      enabled("HideMallBrand") ||
-      enabled("HideMallFeedsPromo")
-    );
-  }
-
-  if (typeof $response !== "object") {
-    var shouldReject =
-      (enabled("MineClean") && /\/DN\/mypage\/getMyPageWaterFall(?:\?|$)/i.test(url)) ||
-      (
-        enabled("MessageClean") &&
-        /\/(?:DN\/newMarketService\/getNewMarket|DH\/(?:message_query\/switch\/config\/cmLiveQueryHotVideo|messageCenter\/getNewBusiness))(?:\?|$)/i.test(url)
-      );
-    if (shouldReject) {
-      $done({
-        response: {
-          status: 200,
-          headers: { "Content-Type": "application/json; charset=utf-8" },
-          body: "{}"
-        }
-      });
-    } else {
-      $done({});
-    }
-    return;
-  }
-
-  if (Number($response.status) !== 200 || !$response.body) {
-    $done({});
-    return;
   }
 
   var responseBody = $response.body;
@@ -133,12 +125,6 @@
   function filterMallLayout(layout) {
     if (!layout || typeof layout !== "object" || !Array.isArray(layout.instanceList)) return false;
 
-    var mallClean = enabled("MallClean");
-    var hideSeckill = enabled("HideMallSeckill");
-    var hideBrand = enabled("HideMallBrand");
-    var hideFeedsPromo = enabled("HideMallFeedsPromo");
-    var isHomeLayout = /zjydaghome\.json/i.test(url) || String(layout.path || "") === "zjydaghome";
-    var summary = [];
     var changed = false;
 
     function processItem(item) {
@@ -149,16 +135,12 @@
       var titleMatch = specStr ? specStr.match(/"title"\s*:\s*"([^"]*)"/) : null;
       var title = titleMatch ? titleMatch[1] : "";
 
-      if (isHomeLayout) {
-        summary.push(modId + (title ? ":" + title : ""));
-      }
-
-      if (mallClean && /PageViewTaks|PageViewTask/i.test(modId)) {
+      if (/PageViewTaks|PageViewTask/i.test(modId)) {
         changed = true;
         return null;
       }
 
-      if (hideBrand && (modId === "Rights-DigialLifeModelComp02" || /精选品牌|生态会员横排图/.test(title))) {
+      if (modId === "Rights-DigialLifeModelComp02" || /精选品牌|生态会员横排图/.test(title)) {
         changed = true;
         return null;
       }
@@ -168,22 +150,14 @@
         modId === "Rights-IntelUsValueComp" ||
         modId === "Rights-IntelDynaFeedsComp";
 
-      if (mallClean && !isCoreComp) {
+      if (!isCoreComp) {
         var meta = modId + " " + title;
         if (
           /Popup|Dialog|Modal|PopWindow|弹窗/i.test(meta) ||
           /Float|Suspension|Pendant|Floating|悬浮|挂件/i.test(meta) ||
           /lingxi|assistant|largemodel|灵犀/i.test(meta) ||
-          /largemodel\/h5new\/assistant|isHalfScreen=1/i.test(specStr)
-        ) {
-          changed = true;
-          return null;
-        }
-      }
-
-      if (hideSeckill && !isCoreComp) {
-        if (
-          /Seckill|Lottery|秒杀|抽爆品|抽奖/i.test(modId + " " + title) ||
+          /Seckill|Lottery|秒杀|抽爆品|抽奖/i.test(meta) ||
+          /largemodel\/h5new\/assistant|isHalfScreen=1/i.test(specStr) ||
           specStr.indexOf("爆品秒杀") >= 0 ||
           specStr.indexOf("抽爆品") >= 0
         ) {
@@ -194,10 +168,10 @@
 
       if (!inst || !specStr) return item;
 
-      var needSearchClean = mallClean && modId === "Rights-IBuySearchEntryComp";
-      var needUsValueClean = mallClean && modId === "Rights-IntelUsValueComp";
-      var needFeedsClean = hideFeedsPromo && modId === "Rights-IntelDynaFeedsComp";
-      var needFloatClean = mallClean && /"floatImgShow"\s*:\s*(?:"1"|1|true)/.test(specStr);
+      var needSearchClean = modId === "Rights-IBuySearchEntryComp";
+      var needUsValueClean = modId === "Rights-IntelUsValueComp";
+      var needFeedsClean = modId === "Rights-IntelDynaFeedsComp";
+      var needFloatClean = /"floatImgShow"\s*:\s*(?:"1"|1|true)/.test(specStr);
 
       if (!needSearchClean && !needUsValueClean && !needFeedsClean && !needFloatClean) {
         return item;
@@ -299,10 +273,6 @@
       }
     }
 
-    if (isHomeLayout) {
-      console.log("[CMCC] mallHome modules=" + summary.join(" ; "));
-    }
-
     if (changed) {
       layout.instanceList = nextList;
     }
@@ -311,14 +281,6 @@
 
   if (isPayPopupRequest || isCloudAdRequest || isMallLayoutRequest) {
     try {
-      if (isCloudAdRequest && !enabled("MineClean")) {
-        $done({});
-        return;
-      }
-      if (isMallLayoutRequest && !anyMallEnabled()) {
-        $done({});
-        return;
-      }
       var plainData = JSON.parse(responseBody);
       if (!plainData || typeof plainData !== "object") {
         $done({});
@@ -369,65 +331,11 @@
     "服务大厅"
   ];
 
-  function anyBottomEnabled() {
-    return (
-      enabled("BottomClean") ||
-      enabled("HideBottomComm") ||
-      enabled("HideBottomPromo")
-    );
-  }
-
-  function anyMineEnabled() {
-    return (
-      enabled("MineClean") ||
-      enabled("HideMineWelfare") ||
-      enabled("HideMineVideo") ||
-      enabled("HideMineGroup") ||
-      enabled("HideMineMall") ||
-      enabled("HideMineRing") ||
-      enabled("HideMineMigu") ||
-      enabled("HideMineNewCall")
-    );
-  }
-
   var isNavigationRequest = /\/DN\/init\/getNavigation(?:\?|$)/i.test(url);
-  if (
-    isNavigationRequest &&
-    !enabled("HideTopFamily") &&
-    !enabled("HideTopAge") &&
-    !enabled("HideTopPhone") &&
-    !enabled("HideTopNearby") &&
-    !enabled("HideTopEnterprise") &&
-    !anyBottomEnabled()
-  ) {
-    $done({});
-    return;
-  }
-
   var isBottomNavigationRequest = /\/DN\/bottomNavigationService\/getNavigationInfo(?:\?|$)/i.test(url);
-  if (isBottomNavigationRequest && !anyBottomEnabled()) {
-    $done({});
-    return;
-  }
-
   var isMyPageRequest = /\/DN\/myPageNew\/getMyPageNew(?:\?|$)/i.test(url);
-  if (isMyPageRequest && !anyMineEnabled()) {
-    $done({});
-    return;
-  }
-
   var isPointConfigRequest = /\/SHS\/codeTable\/getPointConfiqUration(?:\?|$)/i.test(url);
-  if (isPointConfigRequest && !enabled("MineClean")) {
-    $done({});
-    return;
-  }
-
   var isFamilyCubeRequest = /\/DH\/MyPage\/getFamilyCube(?:\?|$)/i.test(url);
-  if (isFamilyCubeRequest && !enabled("MineClean") && !enabled("HideMineVideo")) {
-    $done({});
-    return;
-  }
-
   var isOpenVipAssetRequest = /\/(?:SHS\/meterAssets\/query|v1\/SHE\/unused\/query)(?:\?|$)/i.test(url);
   var isRechargeRequest = /\/i\/v1\/cust\/(?:aiMainQry|iopBatchQry)\//i.test(url);
   var isH5ServicePageRequest = /^https:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DA\/baseServiceFunction\/getAdverList(?:\?|$)/i.test(url);
@@ -435,9 +343,35 @@
     isH5ServicePageRequest ||
     isFamilyCubeRequest ||
     /\/(?:DH\/(?:message_query\/message\/query\/list|myCardVoucher\/getBannerList)|DA\/commonBoard\/getCommonBoard)(?:\?|$)/i.test(url);
-  var xPen = isRechargeRequest
-    ? ""
-    : String(getHeader($response.headers, "x-pen"));
+
+  function getHeader(headers, wanted) {
+    if (!headers) return undefined;
+    wanted = wanted.toLowerCase();
+    for (var name in headers) {
+      if (Object.prototype.hasOwnProperty.call(headers, name) && name.toLowerCase() === wanted) return headers[name];
+    }
+    return undefined;
+  }
+
+  function setHeader(headers, wanted, value) {
+    var lower = wanted.toLowerCase();
+    for (var name in headers) {
+      if (Object.prototype.hasOwnProperty.call(headers, name) && name.toLowerCase() === lower) {
+        headers[name] = value;
+        return;
+      }
+    }
+    headers[wanted] = value;
+  }
+
+  function deleteHeader(headers, wanted) {
+    var lower = wanted.toLowerCase();
+    for (var name in headers) {
+      if (Object.prototype.hasOwnProperty.call(headers, name) && name.toLowerCase() === lower) delete headers[name];
+    }
+  }
+
+  var xPen = isRechargeRequest ? "" : String(getHeader($response.headers, "x-pen"));
 
   if (
     (!isRechargeRequest && isH5Request && xPen !== "1") ||
@@ -586,33 +520,6 @@
     }
 
     return littleEndianHex(a0) + littleEndianHex(b0) + littleEndianHex(c0) + littleEndianHex(d0);
-  }
-
-  function getHeader(headers, wanted) {
-    if (!headers) return undefined;
-    wanted = wanted.toLowerCase();
-    for (var name in headers) {
-      if (Object.prototype.hasOwnProperty.call(headers, name) && name.toLowerCase() === wanted) return headers[name];
-    }
-    return undefined;
-  }
-
-  function setHeader(headers, wanted, value) {
-    var lower = wanted.toLowerCase();
-    for (var name in headers) {
-      if (Object.prototype.hasOwnProperty.call(headers, name) && name.toLowerCase() === lower) {
-        headers[name] = value;
-        return;
-      }
-    }
-    headers[wanted] = value;
-  }
-
-  function deleteHeader(headers, wanted) {
-    var lower = wanted.toLowerCase();
-    for (var name in headers) {
-      if (Object.prototype.hasOwnProperty.call(headers, name) && name.toLowerCase() === lower) delete headers[name];
-    }
   }
 
   function decryptJson(ciphertext, keyText, ivText) {
@@ -813,14 +720,15 @@
           "2": "HideTopAge",
           "3": "HideTopPhone",
           "4": "HideTopNearby",
-          "5": "HideTopAI",
-          "6": "HideTopEnterprise"
+          "5": "HideTopAI"
         };
         area.moduleList.forEach(function (module) {
           if (String(module && module.moduleId) !== "XBTB01" || !Array.isArray(module.codeTableList)) return;
           var tabCount = module.codeTableList.length;
           module.codeTableList = module.codeTableList.filter(function (tab) {
-            var switchName = topSwitchByTabId[String(tab && tab.tabId)];
+            var tabId = String(tab && tab.tabId);
+            if (tabId === "6") return false;
+            var switchName = topSwitchByTabId[tabId];
             return !switchName || !enabled(switchName);
           });
           if (module.codeTableList.length !== tabCount) changed = true;
@@ -864,13 +772,92 @@
     return changed;
   }
 
+  function filterCareHome(payload) {
+    var body = payload && payload.rspBody;
+    if (!body || typeof body !== "object") return false;
+    var changed = false;
+
+    var blockSectionRe = /银发学堂|娱乐专区|爱家健康|生活交费|生活缴费|和美乡途/;
+    var blockBtnRe = /签到有礼|我的卡券|积分商城/;
+
+    function filterCareList(list) {
+      if (!Array.isArray(list)) return list;
+      var before = list.length;
+      var next = list.filter(function (item) {
+        if (!item || typeof item !== "object") return true;
+        var str = JSON.stringify(item);
+        if (str.indexOf("已订业务") >= 0 || str.indexOf("交费历史") >= 0) return true;
+        return !blockSectionRe.test(str);
+      });
+      if (next.length !== before) changed = true;
+
+      next.forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        if (Array.isArray(item.moduleList)) {
+          var modBefore = item.moduleList.length;
+          item.moduleList = item.moduleList.filter(function (mod) {
+            if (!mod || typeof mod !== "object") return true;
+            var modStr = JSON.stringify(mod);
+            if (modStr.indexOf("已订业务") >= 0 || modStr.indexOf("交费历史") >= 0) return true;
+            return !blockSectionRe.test(modStr);
+          });
+          if (item.moduleList.length !== modBefore) changed = true;
+
+          item.moduleList.forEach(function (mod) {
+            if (!mod || typeof mod !== "object") return;
+            var listKeys = ["adverList", "iconList", "menuList", "itemList", "list"];
+            for (var k = 0; k < listKeys.length; k += 1) {
+              var lk = listKeys[k];
+              if (!Array.isArray(mod[lk])) continue;
+              var itemBefore = mod[lk].length;
+              mod[lk] = mod[lk].filter(function (entry) {
+                if (!entry || typeof entry !== "object") return true;
+                var entryStr = JSON.stringify(entry);
+                return !blockBtnRe.test(entryStr) && !blockSectionRe.test(entryStr);
+              });
+              if (mod[lk].length !== itemBefore) changed = true;
+            }
+          });
+        }
+      });
+
+      var afterEmpty = next.length;
+      next = next.filter(function (item) {
+        return !Array.isArray(item && item.moduleList) || item.moduleList.length > 0;
+      });
+      if (next.length !== afterEmpty) changed = true;
+
+      return next;
+    }
+
+    if (Array.isArray(body.areaList)) {
+      body.areaList = filterCareList(body.areaList);
+    }
+
+    for (var key in body) {
+      if (!Object.prototype.hasOwnProperty.call(body, key) || key === "areaList") continue;
+      if (Array.isArray(body[key])) {
+        var arrBefore = body[key].length;
+        body[key] = body[key].filter(function (entry) {
+          if (!entry || typeof entry !== "object") return true;
+          var entryStr = JSON.stringify(entry);
+          return !blockSectionRe.test(entryStr) && !blockBtnRe.test(entryStr);
+        });
+        if (body[key].length !== arrBefore) changed = true;
+      }
+    }
+
+    if (clearItemMarks(body)) changed = true;
+    return changed;
+  }
+
   function shouldHideTopTab(tab) {
     var channelId = String(tab && tab.channelId || "");
     if (channelId === "P00000063396") return enabled("HideTopFamily");
     if (channelId === "P00000063397") return enabled("HideTopAge");
     if (channelId === "P00000090722") return enabled("HideTopPhone");
     if (channelId === "P00000090723") return enabled("HideTopNearby");
-    if (channelId === "P00000091556") return enabled("HideTopEnterprise");
+    if (channelId === "P00000091556") return true;
     return false;
   }
 
@@ -890,55 +877,50 @@
     var changed = false;
     var nextList = [];
     var bubbleTextKeys = ["bubble", "bubbleText1", "bubbleText2", "bubbleText3", "bubbleText4", "bubbleText5"];
-    var cleanBadge = enabled("BottomClean");
-    var hideComm = enabled("HideBottomComm");
-    var hidePromo = enabled("HideBottomPromo");
 
     config.navigationList.forEach(function (tab) {
-      if (hidePromo && String(tab && tab.iconType) === "7") {
+      if (String(tab && tab.iconType) === "7") {
         changed = true;
         return;
       }
-      if (hideComm && matchTabLabel(tab, "通信")) {
+      if (matchTabLabel(tab, "通信")) {
         changed = true;
         return;
       }
-      if (cleanBadge) {
-        if (tab && (String(tab.lingxiFlag) === "1" || tab.lingxiFlag === true)) {
-          tab.lingxiFlag = typeof tab.lingxiFlag === "boolean"
-            ? false
-            : (typeof tab.lingxiFlag === "number" ? 0 : "0");
-          changed = true;
-        }
-        if (tab && String(tab.bubbleShow) === "1") {
-          tab.bubbleShow = "0";
-          changed = true;
-        }
-        if (tab) {
-          for (var i = 0; i < bubbleTextKeys.length; i += 1) {
-            var key = bubbleTextKeys[i];
-            if (Object.prototype.hasOwnProperty.call(tab, key) && tab[key] !== "" && tab[key] !== null) {
-              tab[key] = "";
-              changed = true;
-            }
+      if (tab && (String(tab.lingxiFlag) === "1" || tab.lingxiFlag === true)) {
+        tab.lingxiFlag = typeof tab.lingxiFlag === "boolean"
+          ? false
+          : (typeof tab.lingxiFlag === "number" ? 0 : "0");
+        changed = true;
+      }
+      if (tab && String(tab.bubbleShow) === "1") {
+        tab.bubbleShow = "0";
+        changed = true;
+      }
+      if (tab) {
+        for (var i = 0; i < bubbleTextKeys.length; i += 1) {
+          var key = bubbleTextKeys[i];
+          if (Object.prototype.hasOwnProperty.call(tab, key) && tab[key] !== "" && tab[key] !== null) {
+            tab[key] = "";
+            changed = true;
           }
-          for (var prop in tab) {
-            if (!Object.prototype.hasOwnProperty.call(tab, prop)) continue;
-            var val = tab[prop];
-            if (typeof val === "string" && val.trim() === "打电话") {
+        }
+        for (var prop in tab) {
+          if (!Object.prototype.hasOwnProperty.call(tab, prop)) continue;
+          var val = tab[prop];
+          if (typeof val === "string" && val.trim() === "打电话") {
+            tab[prop] = "";
+            changed = true;
+          } else if (/corner|badge|redDot|redPoint/i.test(prop) && !/radius|color|size|width|height/i.test(prop)) {
+            if (val === "1" || val === 1) {
+              tab[prop] = typeof val === "number" ? 0 : "0";
+              changed = true;
+            } else if (val === true) {
+              tab[prop] = false;
+              changed = true;
+            } else if (typeof val === "string" && val !== "" && val !== "0") {
               tab[prop] = "";
               changed = true;
-            } else if (/corner|badge|redDot|redPoint/i.test(prop) && !/radius|color|size|width|height/i.test(prop)) {
-              if (val === "1" || val === 1) {
-                tab[prop] = typeof val === "number" ? 0 : "0";
-                changed = true;
-              } else if (val === true) {
-                tab[prop] = false;
-                changed = true;
-              } else if (typeof val === "string" && val !== "" && val !== "0") {
-                tab[prop] = "";
-                changed = true;
-              }
             }
           }
         }
@@ -963,14 +945,12 @@
       if (body.labelList.topTabList.length !== topCount) changed = true;
     }
 
-    if (anyBottomEnabled()) {
-      if (cleanBottomNavigation(body)) changed = true;
-      if (cleanBottomNavigation(body.bnavigationService)) changed = true;
-      if (Array.isArray(body.configProvinceList)) {
-        body.configProvinceList.forEach(function (config) {
-          if (cleanBottomNavigation(config)) changed = true;
-        });
-      }
+    if (cleanBottomNavigation(body)) changed = true;
+    if (cleanBottomNavigation(body.bnavigationService)) changed = true;
+    if (Array.isArray(body.configProvinceList)) {
+      body.configProvinceList.forEach(function (config) {
+        if (cleanBottomNavigation(config)) changed = true;
+      });
     }
 
     return changed;
@@ -1018,6 +998,7 @@
           trimmed === "4张网" ||
           lower === "hot" ||
           trimmed === "开通会员" ||
+          trimmed === "去查看" ||
           (trimmed === "充值" && /corner|badge|tag|mark|label|tip|bubble|sub|icon|red|dot|point/i.test(key))
         ) {
           obj[key] = "";
@@ -1071,7 +1052,6 @@
   }
 
   function filterPointConfig(payload) {
-    if (!enabled("MineClean")) return false;
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
     if (Array.isArray(body)) {
@@ -1100,56 +1080,28 @@
   }
 
   function filterFamilyCube(payload) {
-    var mineClean = enabled("MineClean");
-    var hideVideo = enabled("HideMineVideo");
-    if (!mineClean && !hideVideo) return false;
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
     var changed = false;
-    if (hideVideo && removeVideoEquityContainers(body)) changed = true;
-    if (mineClean && clearItemMarks(body)) changed = true;
+    if (removeVideoEquityContainers(body)) changed = true;
+    if (clearItemMarks(body)) changed = true;
     return changed;
   }
 
-  function matchMyCategory(str) {
-    if (!str) return null;
-    if (isMyServiceBlock(str)) return "keep";
-    if (str.indexOf("每日福利专区") >= 0) return "hideWelfare";
-    if (isVideoEquityContainer(str)) return "hideVideo";
-    if (str.indexOf("我的集团") >= 0) return "hideGroup";
-    if (str.indexOf("我的商城") >= 0) return "hideMall";
-    if (str.indexOf("我的彩铃") >= 0) return "hideRing";
-    if (str.indexOf("咪咕爱看") >= 0) return "hideMigu";
-    if (str.indexOf("通话新体验") >= 0) return "hideNewCall";
-    return null;
-  }
-
   function filterMyPage(payload) {
-    if (!anyMineEnabled()) return false;
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
 
-    var flags = {
-      mineClean: enabled("MineClean"),
-      hideWelfare: enabled("HideMineWelfare"),
-      hideVideo: enabled("HideMineVideo"),
-      hideGroup: enabled("HideMineGroup"),
-      hideMall: enabled("HideMineMall"),
-      hideRing: enabled("HideMineRing"),
-      hideMigu: enabled("HideMineMigu"),
-      hideNewCall: enabled("HideMineNewCall")
-    };
+    var hideRing = enabled("HideMineRing");
     var changed = false;
 
-    if (flags.mineClean) {
-      for (var key in body) {
-        if (!Object.prototype.hasOwnProperty.call(body, key) || key === "areaList") continue;
-        var val = body[key];
-        if (!val || typeof val !== "object") continue;
-        if (JSON.stringify(val).indexOf("满意吗") >= 0) {
-          delete body[key];
-          changed = true;
-        }
+    for (var key in body) {
+      if (!Object.prototype.hasOwnProperty.call(body, key) || key === "areaList") continue;
+      var val = body[key];
+      if (!val || typeof val !== "object") continue;
+      if (JSON.stringify(val).indexOf("满意吗") >= 0) {
+        delete body[key];
+        changed = true;
       }
     }
 
@@ -1171,10 +1123,18 @@
     };
 
     function shouldRemoveBlock(areaId, str) {
-      var category = matchMyCategory(str);
-      if (category === "keep") return false;
-      if (category !== null) return !!flags[category];
-      return !!(flags.mineClean && (removedAreas[areaId] || str.indexOf("满意吗") >= 0));
+      if (!str) return false;
+      if (isMyServiceBlock(str)) return false;
+      if (str.indexOf("我的彩铃") >= 0) return hideRing;
+      if (
+        str.indexOf("每日福利专区") >= 0 ||
+        isVideoEquityContainer(str) ||
+        str.indexOf("我的集团") >= 0 ||
+        str.indexOf("我的商城") >= 0 ||
+        str.indexOf("咪咕爱看") >= 0 ||
+        str.indexOf("通话新体验") >= 0
+      ) return true;
+      return !!(removedAreas[areaId] || str.indexOf("满意吗") >= 0);
     }
 
     var before = body.areaList.length;
@@ -1201,11 +1161,9 @@
     });
     if (body.areaList.length !== afterEmpty) changed = true;
 
-    if (flags.mineClean) {
-      body.areaList.forEach(function (area) {
-        if (clearItemMarks(area)) changed = true;
-      });
-    }
+    body.areaList.forEach(function (area) {
+      if (clearItemMarks(area)) changed = true;
+    });
 
     return changed;
   }
@@ -1236,9 +1194,7 @@
     );
     if (!clearWaterfall) {
       for (var areaIndex = 0; areaIndex < body.areaList.length; areaIndex += 1) {
-        var areaId = String(
-          body.areaList[areaIndex] && body.areaList[areaIndex].areaId
-        );
+        var areaId = String(body.areaList[areaIndex] && body.areaList[areaIndex].areaId);
         if (waterfallAreas[areaId]) {
           clearWaterfall = true;
           break;
@@ -1251,6 +1207,8 @@
       "20230609002": true,
       "20230515007": true,
       "20230621006": true,
+      "20230621010": true,
+      "20230621014": true,
       "20230621022": true,
       "20230621026": true,
       "20230621030": true,
@@ -1265,10 +1223,6 @@
       "20260320016": true,
       "20260320020": true
     };
-    if (enabled("MineClean")) {
-      removedAreas["20230621010"] = true;
-      removedAreas["20230621014"] = true;
-    }
     if (isRemainingPage) {
       removedAreas["20230515019"] = true;
       removedAreas["20230612004"] = true;
@@ -1344,7 +1298,6 @@
   }
 
   function filterMessageRecommendations(payload) {
-    if (!enabled("MessageClean")) return false;
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
     var changed = false;
@@ -1633,6 +1586,8 @@
       changed = filterStartInit(payload);
     } else if (/\/DN\/homePage\/getTopAreaList(?:\?|$)/i.test(url)) {
       changed = filterHomePage(payload);
+    } else if (/\/DN\/careVersion\/getHomeList(?:\?|$)/i.test(url)) {
+      changed = filterCareHome(payload);
     } else if (isOpenVipAssetRequest) {
       changed = filterOpenVipAssets(payload);
     } else if (isMyPageRequest) {
