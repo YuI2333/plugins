@@ -4,31 +4,15 @@
 #!homepage=https://github.com/ccyykk666/Loon-Plugin/raw/main/plugins/china-mobile/china_mobile_ad.plugin
 #!icon=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.png
 #!loon_version=3.5.1(988)
-#!date=2027-01-02 16:38:00
+#!date=2027-01-02 19:26:00
 
 [Argument]
-HideTopFamily = switch, true, tag=[顶栏] 隐藏爱家
 HideTopAge = switch, true, tag=[顶栏] 隐藏网龄
+HideTopFamily = switch, true, tag=[顶栏] 隐藏爱家
 HideTopPhone = switch, true, tag=[顶栏] 隐藏手机
-HideTopNearby = switch, true, tag=[顶栏] 隐藏附近厅
+HideTopNearby = switch, true, tag=[顶栏] 隐藏附近营业厅
 HideTopAI = switch, true, tag=[顶栏] 隐藏 AI
-HideTopEnterprise = switch, true, tag=[顶栏] 隐藏政企
-BottomClean = switch, true, tag=[底栏] 净化角标与气泡
-HideBottomComm = switch, true, tag=[底栏] 隐藏通信
-HideBottomPromo = switch, true, tag=[底栏] 隐藏推广按钮
-MineClean = switch, true, tag=[我的] 基础净化
-HideMineWelfare = switch, true, tag=[我的] 隐藏每日福利专区
-HideMineVideo = switch, true, tag=[我的] 隐藏我的视频权益
-HideMineGroup = switch, true, tag=[我的] 隐藏我的集团
-HideMineMall = switch, true, tag=[我的] 隐藏我的商城
 HideMineRing = switch, true, tag=[我的] 隐藏我的彩铃
-HideMineMigu = switch, true, tag=[我的] 隐藏咪咕爱看
-HideMineNewCall = switch, true, tag=[我的] 隐藏通话新体验
-MallClean = switch, true, tag=[商城] 基础净化
-HideMallSeckill = switch, true, tag=[商城] 隐藏爆品秒杀与抽爆品
-HideMallBrand = switch, true, tag=[商城] 隐藏精选品牌
-HideMallFeedsPromo = switch, true, tag=[商城] 净化精选推广卡片
-MessageClean = switch, true, tag=[消息] 消息页净化
 
 [Rule]
 DOMAIN, jiguang.coc.10086.cn, REJECT
@@ -39,17 +23,14 @@ DOMAIN, da.mmarket.com, REJECT
 DOMAIN, upc.flysleep.cn, REJECT
 
 [Rewrite]
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/(?:DN\/(?:dropsAdverService\/getDropsAdverNew|dropsAdver\/getCardDropsAdver|homepagePopup\/getSortInfo|homePage\/getPopupInfo|toast\/(?:getToastRule|august\/sortToast)|detainment\/august\/getPages|scanPage\/getAdverList|welfareWidget\/getAdverList|explorePage\/getRecommendAdverList)|DH\/(?:toast\/(?:august\/(?:getToast|getPages)|july\/getToast|getMToast)|detainment\/august\/getDetainment|facePopup\/getFacePopup)|DA\/(?:liveSuspension\/(?:getPageCode|getSuspensionInfo)|storePage\/getWaterFall))(?:\?.*)?$ reject-dict
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/(?:DN\/(?:dropsAdverService\/getDropsAdverNew|dropsAdver\/getCardDropsAdver|homepagePopup\/getSortInfo|homePage\/getPopupInfo|toast\/(?:getToastRule|august\/sortToast)|detainment\/august\/getPages|scanPage\/getAdverList|welfareWidget\/getAdverList|explorePage\/getRecommendAdverList|mypage\/getMyPageWaterFall|newMarketService\/getNewMarket)|DH\/(?:toast\/(?:august\/(?:getToast|getPages)|july\/getToast|getMToast)|detainment\/august\/getDetainment|facePopup\/getFacePopup)|DA\/(?:liveSuspension\/(?:getPageCode|getSuspensionInfo)|storePage\/getWaterFall))(?:\?.*)?$ reject-dict
+^https:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/(?:message_query\/switch\/config\/cmLiveQueryHotVideo|messageCenter\/getNewBusiness)(?:\?.*)?$ reject-dict
 
 [Script]
-http-request ^https:\/\/(?:client\.app\.coc\.10086\.cn\/biz-orange\/DN\/(?:mypage\/getMyPageWaterFall|newMarketService\/getNewMarket)|h\.app\.coc\.10086\.cn\/biz-orange\/DH\/(?:message_query\/switch\/config\/cmLiveQueryHotVideo|messageCenter\/getNewBusiness))(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, timeout=10, tag=请求拦截净化, argument=[{MineClean},{MessageClean}]
-http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/(?:DN\/(?:init\/startInit|homePage\/getTopAreaList|multipleInterfaces\/aggregationData|searchWord\/getSearchWordInfo)|DA\/baseServiceFunction\/getAdverList|SHS\/meterAssets\/query|v1\/SHE\/unused\/query)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=页面与内容净化, argument=[{HideTopFamily},{HideTopAge},{HideTopPhone},{HideTopNearby},{HideTopAI},{HideTopEnterprise},{MineClean}]
-http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/getNavigation(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=顶栏与底栏净化, argument=[{HideTopFamily},{HideTopAge},{HideTopPhone},{HideTopNearby},{HideTopEnterprise},{BottomClean},{HideBottomComm},{HideBottomPromo}]
-http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/bottomNavigationService\/getNavigationInfo(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=底栏净化, argument=[{BottomClean},{HideBottomComm},{HideBottomPromo}]
-http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/(?:DN\/myPageNew\/getMyPageNew|SHS\/codeTable\/getPointConfiqUration)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=我的页面净化, argument=[{MineClean},{HideMineWelfare},{HideMineVideo},{HideMineGroup},{HideMineMall},{HideMineRing},{HideMineMigu},{HideMineNewCall}]
-http-response ^https:\/\/(?:h\.app\.coc\.10086\.cn\/biz-orange\/(?:DH\/(?:message_query\/message\/query\/list|myCardVoucher\/getBannerList|MyPage\/getFamilyCube)|DA\/baseServiceFunction\/getAdverList)|app\.10086\.cn\/biz-orange\/DA\/commonBoard\/getCommonBoard)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=H5页面与推荐净化, argument=[{MineClean},{HideMineVideo},{MessageClean}]
-http-response ^https:\/\/(?:touch\.10086\.cn\/i\/v1\/(?:cust\/(?:aiMainQry|iopBatchQry)|pay\/popWindowQry)\/[^?]+|ad\.mcloud\.139\.com\/advertapi\/adv-filter\/adv-filter\/AdInfoFilter\/getAdInfos)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=明文与充值净化, argument=[{MineClean}]
-http-response ^https:\/\/res\.coc\.10086\.cn\/res\/cdn\/coc1\/fixedPath\/production\.rightsmarket-h5-canvas\.online\.layout\.[^?]+\.json(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=商城页面净化, argument=[{MallClean},{HideMallSeckill},{HideMallBrand},{HideMallFeedsPromo}]
+http-request ^https:\/\/(?:h\.app\.coc\.10086\.cn\/ngpsie\/psieapi\/psiesearchsdkserver\/search\/(?:homePage\/(?:searchIndex|mobilePreferenceInfo|hotSearch)|appsvc\/getSatisfactionSurveyUrl)|dev\.coc\.10086\.cn\/coc3\/coc3-recommend\/linxi\/bottomTextV2)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, timeout=10, tag=搜索与热词净化
+http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/(?:DN\/(?:init\/(?:startInit|getNavigation)|homePage\/getTopAreaList|careVersion\/getHomeList|multipleInterfaces\/aggregationData|searchWord\/getSearchWordInfo|bottomNavigationService\/getNavigationInfo|myPageNew\/getMyPageNew)|DA\/baseServiceFunction\/getAdverList|SHS\/(?:meterAssets\/query|codeTable\/getPointConfiqUration)|v1\/SHE\/unused\/query)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=客户端页面净化, argument=[{HideTopAge},{HideTopFamily},{HideTopPhone},{HideTopNearby},{HideTopAI},{HideMineRing}]
+http-response ^https:\/\/(?:h\.app\.coc\.10086\.cn\/biz-orange\/(?:DH\/(?:message_query\/message\/query\/list|myCardVoucher\/getBannerList|MyPage\/getFamilyCube)|DA\/baseServiceFunction\/getAdverList)|app\.10086\.cn\/biz-orange\/DA\/commonBoard\/getCommonBoard)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=H5页面与推荐净化
+http-response ^https:\/\/(?:touch\.10086\.cn\/i\/v1\/(?:cust\/(?:aiMainQry|iopBatchQry)|pay\/popWindowQry)\/[^?]+|ad\.mcloud\.139\.com\/advertapi\/adv-filter\/adv-filter\/AdInfoFilter\/getAdInfos|res\.coc\.10086\.cn\/res\/cdn\/coc1\/fixedPath\/production\.rightsmarket-h5-canvas\.online\.layout\.[^?]+\.json)(?:\?.*)?$ script-path=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.js, requires-body=true, timeout=10, tag=明文充值与商城净化
 
 [MITM]
-hostname = client.app.coc.10086.cn, h.app.coc.10086.cn, app.10086.cn, touch.10086.cn, ad.mcloud.139.com, res.coc.10086.cn
+hostname = client.app.coc.10086.cn, h.app.coc.10086.cn, app.10086.cn, touch.10086.cn, ad.mcloud.139.com, res.coc.10086.cn, dev.coc.10086.cn
