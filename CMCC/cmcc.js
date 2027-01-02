@@ -1,4 +1,4 @@
-// 更新日期：2027-01-02 19:26:00
+// 更新日期：2027-01-02 19:38:00
 (function () {
   "use strict";
 
@@ -10,40 +10,22 @@
   var url = String($request.url);
 
   if (typeof $response !== "object") {
-    if (/\/coc3\/coc3-recommend\/linxi\/bottomTextV2(?:\?|$)/i.test(url)) {
-      $done({
-        response: {
-          status: 200,
-          headers: { "Content-Type": "application/json; charset=utf-8" },
-          body: JSON.stringify({
-            code: "200",
-            msg: "操作成功",
-            data: { bottomWords: [] },
-            success: true
-          })
-        }
-      });
-      return;
-    }
-
-    if (/\/psiesearchsdkserver\/search\/(?:homePage\/(?:searchIndex|mobilePreferenceInfo|hotSearch)|appsvc\/getSatisfactionSurveyUrl)(?:\?|$)/i.test(url)) {
-      $done({
-        response: {
-          status: 200,
-          headers: { "Content-Type": "application/json; charset=utf-8" },
-          body: JSON.stringify({
-            code: "000000",
-            msg: "操作成功",
-            info: null,
-            data: null,
-            extData: null
-          })
-        }
-      });
-      return;
-    }
-
-    $done({});
+    var mockBody = /\/coc3\/coc3-recommend\/linxi\/bottomTextV2(?:\?|$)/i.test(url)
+      ? { code: "200", msg: "操作成功", data: { bottomWords: [] }, success: true }
+      : /\/psiesearchsdkserver\/search\/(?:homePage\/(?:searchIndex|mobilePreferenceInfo|hotSearch)|appsvc\/getSatisfactionSurveyUrl)(?:\?|$)/i.test(url)
+        ? { code: "000000", msg: "操作成功", info: null, data: null, extData: null }
+        : null;
+    $done(
+      mockBody
+        ? {
+            response: {
+              status: 200,
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify(mockBody)
+            }
+          }
+        : {}
+    );
     return;
   }
 
@@ -56,39 +38,49 @@
     if (typeof $argument === "object" && $argument !== null) return $argument;
     var parsed = {};
     if (typeof $argument === "string" && $argument) {
-      var pairs = $argument.split("&");
-      for (var i = 0; i < pairs.length; i += 1) {
-        var idx = pairs[i].indexOf("=");
+      $argument.split("&").forEach(function (pair) {
+        var idx = pair.indexOf("=");
         if (idx > 0) {
-          parsed[decodeURIComponent(pairs[i].slice(0, idx))] =
-            decodeURIComponent(pairs[i].slice(idx + 1));
+          parsed[decodeURIComponent(pair.slice(0, idx))] = decodeURIComponent(pair.slice(idx + 1));
         }
-      }
+      });
     }
     return parsed;
   })();
 
-  var ARGUMENT_DEFAULTS = {
-    HideTopAge: true,
-    HideTopFamily: true,
-    HideTopPhone: true,
-    HideTopNearby: true,
-    HideTopAI: true,
-    HideMineRing: true
-  };
-
   function enabled(name) {
-    var value = Object.prototype.hasOwnProperty.call(ARGUMENTS, name)
-      ? ARGUMENTS[name]
-      : ARGUMENT_DEFAULTS[name];
+    var value = Object.prototype.hasOwnProperty.call(ARGUMENTS, name) ? ARGUMENTS[name] : true;
     return value === true || value === "true" || value === 1 || value === "1";
   }
 
   var responseBody = $response.body;
 
-  var isPayPopupRequest = /\/i\/v1\/pay\/popWindowQry\//i.test(url);
-  var isCloudAdRequest = /\/AdInfoFilter\/getAdInfos(?:\?|$)/i.test(url);
-  var isMallLayoutRequest = /^https:\/\/res\.coc\.10086\.cn\/res\/cdn\/coc1\/fixedPath\/production\.rightsmarket-h5-canvas\.online\.layout\.[^?]+\.json(?:\?|$)/i.test(url);
+  function clearKeys(obj, keys) {
+    if (!obj || typeof obj !== "object") return false;
+    var changed = false;
+    for (var i = 0; i < keys.length; i += 1) {
+      var k = keys[i];
+      if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== "") {
+        obj[k] = "";
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  function resetZeroFlag(obj, key) {
+    if (!obj || !Object.prototype.hasOwnProperty.call(obj, key)) return false;
+    var val = obj[key];
+    if (val === true) {
+      obj[key] = false;
+      return true;
+    }
+    if (val === 1 || val === "1") {
+      obj[key] = typeof val === "number" ? 0 : "0";
+      return true;
+    }
+    return false;
+  }
 
   function clearMallFloatFlags(obj) {
     var changed = false;
@@ -99,32 +91,14 @@
       }
       return changed;
     }
-    if (
-      Object.prototype.hasOwnProperty.call(obj, "floatImgShow") &&
-      (obj.floatImgShow === "1" || obj.floatImgShow === 1 || obj.floatImgShow === true)
-    ) {
-      obj.floatImgShow = typeof obj.floatImgShow === "boolean"
-        ? false
-        : (typeof obj.floatImgShow === "number" ? 0 : "0");
-      changed = true;
-    }
-    if (typeof obj.floatImg === "string" && obj.floatImg !== "") {
-      obj.floatImg = "";
-      changed = true;
-    }
-    if (typeof obj.floatImgUrl === "string" && obj.floatImgUrl !== "") {
-      obj.floatImgUrl = "";
-      changed = true;
-    }
-    if (Array.isArray(obj.goodsList)) {
-      if (clearMallFloatFlags(obj.goodsList)) changed = true;
-    }
+    if (resetZeroFlag(obj, "floatImgShow")) changed = true;
+    if (clearKeys(obj, ["floatImg", "floatImgUrl"])) changed = true;
+    if (Array.isArray(obj.goodsList) && clearMallFloatFlags(obj.goodsList)) changed = true;
     return changed;
   }
 
   function filterMallLayout(layout) {
     if (!layout || typeof layout !== "object" || !Array.isArray(layout.instanceList)) return false;
-
     var changed = false;
 
     function processItem(item) {
@@ -133,49 +107,36 @@
       var modId = String(item.moduleId || (inst && inst.moduleId) || "");
       var specStr = inst && typeof inst.specify === "string" ? inst.specify : "";
       var titleMatch = specStr ? specStr.match(/"title"\s*:\s*"([^"]*)"/) : null;
-      var title = titleMatch ? titleMatch[1] : "";
+      var meta = modId + " " + (titleMatch ? titleMatch[1] : "");
 
-      if (/PageViewTaks|PageViewTask/i.test(modId)) {
+      if (
+        /PageViewTaks|PageViewTask/i.test(modId) ||
+        modId === "Rights-DigialLifeModelComp02" ||
+        /精选品牌|生态会员横排图/.test(meta)
+      ) {
         changed = true;
         return null;
       }
 
-      if (modId === "Rights-DigialLifeModelComp02" || /精选品牌|生态会员横排图/.test(title)) {
+      var isSearch = modId === "Rights-IBuySearchEntryComp";
+      var isUsValue = modId === "Rights-IntelUsValueComp";
+      var isFeeds = modId === "Rights-IntelDynaFeedsComp";
+
+      if (
+        !isSearch &&
+        !isUsValue &&
+        !isFeeds &&
+        (
+          /Popup|Dialog|Modal|PopWindow|弹窗|Float|Suspension|Pendant|Floating|悬浮|挂件|lingxi|assistant|largemodel|灵犀|Seckill|Lottery|秒杀|抽爆品|抽奖/i.test(meta) ||
+          /largemodel\/h5new\/assistant|isHalfScreen=1|爆品秒杀|抽爆品/i.test(specStr)
+        )
+      ) {
         changed = true;
         return null;
       }
 
-      var isCoreComp =
-        modId === "Rights-IBuySearchEntryComp" ||
-        modId === "Rights-IntelUsValueComp" ||
-        modId === "Rights-IntelDynaFeedsComp";
-
-      if (!isCoreComp) {
-        var meta = modId + " " + title;
-        if (
-          /Popup|Dialog|Modal|PopWindow|弹窗/i.test(meta) ||
-          /Float|Suspension|Pendant|Floating|悬浮|挂件/i.test(meta) ||
-          /lingxi|assistant|largemodel|灵犀/i.test(meta) ||
-          /Seckill|Lottery|秒杀|抽爆品|抽奖/i.test(meta) ||
-          /largemodel\/h5new\/assistant|isHalfScreen=1/i.test(specStr) ||
-          specStr.indexOf("爆品秒杀") >= 0 ||
-          specStr.indexOf("抽爆品") >= 0
-        ) {
-          changed = true;
-          return null;
-        }
-      }
-
-      if (!inst || !specStr) return item;
-
-      var needSearchClean = modId === "Rights-IBuySearchEntryComp";
-      var needUsValueClean = modId === "Rights-IntelUsValueComp";
-      var needFeedsClean = modId === "Rights-IntelDynaFeedsComp";
-      var needFloatClean = /"floatImgShow"\s*:\s*(?:"1"|1|true)/.test(specStr);
-
-      if (!needSearchClean && !needUsValueClean && !needFeedsClean && !needFloatClean) {
-        return item;
-      }
+      var needFloat = /"floatImgShow"\s*:\s*(?:"1"|1|true)/.test(specStr);
+      if (!inst || !specStr || (!isSearch && !isUsValue && !isFeeds && !needFloat)) return item;
 
       var spec;
       try {
@@ -187,19 +148,8 @@
 
       var specChanged = false;
 
-      if (needSearchClean) {
-        if (typeof spec.lingxiBg === "string" && spec.lingxiBg !== "") {
-          spec.lingxiBg = "";
-          specChanged = true;
-        }
-        if (typeof spec.lingxiUrl === "string" && spec.lingxiUrl !== "") {
-          spec.lingxiUrl = "";
-          specChanged = true;
-        }
-        if (typeof spec.searchShadedWords === "string" && spec.searchShadedWords !== "") {
-          spec.searchShadedWords = "";
-          specChanged = true;
-        }
+      if (isSearch) {
+        if (clearKeys(spec, ["lingxiBg", "lingxiUrl", "searchShadedWords"])) specChanged = true;
         if (typeof spec.searchBaseText === "string" && spec.searchBaseText !== "" && spec.searchBaseText !== "搜索") {
           spec.searchBaseText = "搜索";
           specChanged = true;
@@ -210,46 +160,33 @@
         }
       }
 
-      if (needUsValueClean) {
+      if (isUsValue) {
         if (spec.noticeBar !== undefined && spec.noticeBar !== 0 && spec.noticeBar !== "0" && spec.noticeBar !== false) {
           spec.noticeBar = typeof spec.noticeBar === "string" ? "0" : 0;
           specChanged = true;
         }
-        if (typeof spec.noticeContent === "string" && spec.noticeContent !== "") {
-          spec.noticeContent = "";
-          specChanged = true;
-        }
-        if (typeof spec.noticeLink === "string" && spec.noticeLink !== "") {
-          spec.noticeLink = "";
-          specChanged = true;
-        }
+        if (clearKeys(spec, ["noticeContent", "noticeLink"])) specChanged = true;
       }
 
-      if (needFeedsClean && Array.isArray(spec.goodsList)) {
+      if (isFeeds && Array.isArray(spec.goodsList)) {
         var feedsBefore = spec.goodsList.length;
         spec.goodsList = spec.goodsList.filter(function (card) {
           if (!card || typeof card !== "object") return true;
           var showType = String(card.showType);
           if (showType === "3" || showType === "5") return false;
-          var desc = String(card.desc || "");
           var cf = card.childForm && typeof card.childForm === "object" ? card.childForm : null;
-          var titles = desc + " " + (cf ? String(cf.gridTitle || "") + " " + String(cf.topTitle || "") + " " + String(cf.lineTitle || "") : "");
-          if (/商家服务入口|精品热销|爆品热销|赢话费券/.test(titles)) return false;
-          if (JSON.stringify(card).indexOf("赢话费券") >= 0) return false;
-          return true;
+          var titles = String(card.desc || "") + " " + (cf ? String(cf.gridTitle || "") + " " + String(cf.topTitle || "") + " " + String(cf.lineTitle || "") : "");
+          return !/商家服务入口|精品热销|爆品热销|赢话费券/.test(titles) && JSON.stringify(card).indexOf("赢话费券") < 0;
         });
         if (spec.goodsList.length !== feedsBefore) specChanged = true;
       }
 
-      if (needFloatClean) {
-        if (clearMallFloatFlags(spec)) specChanged = true;
-      }
+      if (needFloat && clearMallFloatFlags(spec)) specChanged = true;
 
       if (specChanged) {
         inst.specify = JSON.stringify(spec);
         changed = true;
       }
-
       return item;
     }
 
@@ -262,49 +199,40 @@
           var processed = processItem(group[j]);
           if (processed !== null) nextGroup.push(processed);
         }
-        if (nextGroup.length > 0) {
-          nextList.push(nextGroup);
-        } else {
-          changed = true;
-        }
+        if (nextGroup.length > 0) nextList.push(nextGroup);
+        else changed = true;
       } else {
         var single = processItem(group);
         if (single !== null) nextList.push(single);
       }
     }
 
-    if (changed) {
-      layout.instanceList = nextList;
-    }
+    if (changed) layout.instanceList = nextList;
     return changed;
   }
 
-  if (isPayPopupRequest || isCloudAdRequest || isMallLayoutRequest) {
+  var isPayPopup = /\/i\/v1\/pay\/popWindowQry\//i.test(url);
+  var isCloudAd = /\/AdInfoFilter\/getAdInfos(?:\?|$)/i.test(url);
+  var isMallLayout = /^https:\/\/res\.coc\.10086\.cn\/res\/cdn\/coc1\/fixedPath\/production\.rightsmarket-h5-canvas\.online\.layout\.[^?]+\.json(?:\?|$)/i.test(url);
+
+  if (isPayPopup || isCloudAd || isMallLayout) {
     try {
       var plainData = JSON.parse(responseBody);
       if (!plainData || typeof plainData !== "object") {
         $done({});
         return;
       }
-      if (isPayPopupRequest) {
-        if (plainData.data === null || plainData.data === undefined) {
-          $done({});
-          return;
-        }
+      var plainChanged = false;
+      if (isPayPopup && plainData.data !== null && plainData.data !== undefined) {
         plainData.data = null;
-      } else if (isCloudAdRequest) {
-        if (!Array.isArray(plainData.body) || plainData.body.length === 0) {
-          $done({});
-          return;
-        }
+        plainChanged = true;
+      } else if (isCloudAd && Array.isArray(plainData.body) && plainData.body.length > 0) {
         plainData.body = [];
-      } else if (isMallLayoutRequest) {
-        if (!filterMallLayout(plainData)) {
-          $done({});
-          return;
-        }
+        plainChanged = true;
+      } else if (isMallLayout) {
+        plainChanged = filterMallLayout(plainData);
       }
-      $done({ body: JSON.stringify(plainData) });
+      $done(plainChanged ? { body: JSON.stringify(plainData) } : {});
     } catch (plainErr) {
       console.log("[CMCC] " + url + " -> " + plainErr);
       $done({});
@@ -331,17 +259,12 @@
     "服务大厅"
   ];
 
-  var isNavigationRequest = /\/DN\/init\/getNavigation(?:\?|$)/i.test(url);
-  var isBottomNavigationRequest = /\/DN\/bottomNavigationService\/getNavigationInfo(?:\?|$)/i.test(url);
-  var isMyPageRequest = /\/DN\/myPageNew\/getMyPageNew(?:\?|$)/i.test(url);
-  var isPointConfigRequest = /\/SHS\/codeTable\/getPointConfiqUration(?:\?|$)/i.test(url);
-  var isFamilyCubeRequest = /\/DH\/MyPage\/getFamilyCube(?:\?|$)/i.test(url);
-  var isOpenVipAssetRequest = /\/(?:SHS\/meterAssets\/query|v1\/SHE\/unused\/query)(?:\?|$)/i.test(url);
   var isRechargeRequest = /\/i\/v1\/cust\/(?:aiMainQry|iopBatchQry)\//i.test(url);
-  var isH5ServicePageRequest = /^https:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DA\/baseServiceFunction\/getAdverList(?:\?|$)/i.test(url);
+  var isH5ServicePage = /^https:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DA\/baseServiceFunction\/getAdverList(?:\?|$)/i.test(url);
+  var isFamilyCube = /\/DH\/MyPage\/getFamilyCube(?:\?|$)/i.test(url);
   var isH5Request =
-    isH5ServicePageRequest ||
-    isFamilyCubeRequest ||
+    isH5ServicePage ||
+    isFamilyCube ||
     /\/(?:DH\/(?:message_query\/message\/query\/list|myCardVoucher\/getBannerList)|DA\/commonBoard\/getCommonBoard)(?:\?|$)/i.test(url);
 
   function getHeader(headers, wanted) {
@@ -372,7 +295,6 @@
   }
 
   var xPen = isRechargeRequest ? "" : String(getHeader($response.headers, "x-pen"));
-
   if (
     (!isRechargeRequest && isH5Request && xPen !== "1") ||
     (!isRechargeRequest && !isH5Request && xPen !== "14")
@@ -397,9 +319,7 @@
     text = String(text).replace(/\s+/g, "");
     var length = text.length;
     if (!length || length % 4 !== 0) throw new Error("base64");
-    var padding = text.charCodeAt(length - 1) === 61
-      ? (text.charCodeAt(length - 2) === 61 ? 2 : 1)
-      : 0;
+    var padding = text.charCodeAt(length - 1) === 61 ? (text.charCodeAt(length - 2) === 61 ? 2 : 1) : 0;
     var bytes = new Uint8Array((length >>> 2) * 3 - padding);
     var output = 0;
     for (var i = 0; i < length; i += 4) {
@@ -409,12 +329,7 @@
       var code3 = text.charCodeAt(i + 3);
       var c2 = code2 === 61 ? 0 : BASE64_DECODE[code2];
       var c3 = code3 === 61 ? 0 : BASE64_DECODE[code3];
-      if (
-        c0 === undefined ||
-        c1 === undefined ||
-        c2 === undefined ||
-        c3 === undefined
-      ) throw new Error("base64");
+      if (c0 === undefined || c1 === undefined || c2 === undefined || c3 === undefined) throw new Error("base64");
       var value = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
       bytes[output++] = (value >>> 16) & 0xff;
       if (code2 !== 61) bytes[output++] = (value >>> 8) & 0xff;
@@ -503,8 +418,7 @@
         var oldD = d;
         d = c;
         c = b;
-        var sum = (a + (f >>> 0) + constants[i] + words[g]) >>> 0;
-        b = (b + leftRotate(sum, shifts[i])) >>> 0;
+        b = (b + leftRotate((a + (f >>> 0) + constants[i] + words[g]) >>> 0, shifts[i])) >>> 0;
         a = oldD;
       }
       a0 = (a0 + a) >>> 0;
@@ -523,40 +437,22 @@
   }
 
   function decryptJson(ciphertext, keyText, ivText) {
-    return JSON.parse(
-      utf8Decode(
-        aesCbcDecrypt(
-          base64Decode(ciphertext),
-          utf8Encode(keyText),
-          utf8Encode(ivText)
-        )
-      )
-    );
+    return JSON.parse(utf8Decode(aesCbcDecrypt(base64Decode(ciphertext), utf8Encode(keyText), utf8Encode(ivText))));
   }
 
   function encryptJson(payload, keyText, ivText) {
-    return base64Encode(
-      aesCbcEncrypt(
-        utf8Encode(JSON.stringify(payload)),
-        utf8Encode(keyText),
-        utf8Encode(ivText)
-      )
-    );
+    return base64Encode(aesCbcEncrypt(utf8Encode(JSON.stringify(payload)), utf8Encode(keyText), utf8Encode(ivText)));
   }
 
   function signedResult(body) {
     var nonce = getHeader($request.headers, "x-nonce");
-    var hasOrigToken = getHeader($response.headers, "r-token") !== undefined;
-    if ((nonce === undefined || nonce === null || nonce === "") && hasOrigToken) {
+    if ((nonce === undefined || nonce === null || nonce === "") && getHeader($response.headers, "r-token") !== undefined) {
       throw new Error("nonce");
     }
-
     var headers = {};
     var originalHeaders = $response.headers || {};
     for (var name in originalHeaders) {
-      if (Object.prototype.hasOwnProperty.call(originalHeaders, name)) {
-        headers[name] = originalHeaders[name];
-      }
+      if (Object.prototype.hasOwnProperty.call(originalHeaders, name)) headers[name] = originalHeaders[name];
     }
     if (nonce !== undefined && nonce !== null && nonce !== "") {
       setHeader(headers, "r-token", md5(String(nonce) + "+" + body));
@@ -565,31 +461,86 @@
     return { body: body, headers: headers };
   }
 
+  function clearMarks(obj, onlyOpenVip) {
+    var changed = false;
+    if (!obj || typeof obj !== "object") return false;
+    if (Array.isArray(obj)) {
+      for (var i = 0; i < obj.length; i += 1) {
+        if (clearMarks(obj[i], onlyOpenVip)) changed = true;
+      }
+      return changed;
+    }
+    var hitOpenVip = false;
+    for (var key in obj) {
+      if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
+      var val = obj[key];
+      if (val && typeof val === "object") {
+        if (clearMarks(val, onlyOpenVip)) changed = true;
+        continue;
+      }
+      if (onlyOpenVip) {
+        if (typeof val === "string" && !/url|link|href|action/i.test(key)) {
+          var t = val.trim();
+          if (t === "开通会员" || (/corner|badge|mark|tag|label|tip|bubble|sub|btn/i.test(key) && t.indexOf("开通会员") >= 0)) {
+            obj[key] = "";
+            hitOpenVip = true;
+            changed = true;
+          }
+        }
+      } else if (
+        /corner|badge|redDot|redPoint|dotShow|showDot|isRed|showRed|bubbleShow|markText|tagText|labelText|tipText|subscript|pointShow|pointFlag/i.test(key) &&
+        !/radius|color|size|width|height|style/i.test(key)
+      ) {
+        if (resetZeroFlag(obj, key)) {
+          changed = true;
+        } else if (typeof val === "string" && val !== "" && val !== "0") {
+          obj[key] = "";
+          changed = true;
+        }
+      } else if (typeof val === "string" && !/url|link|href|action|id|code|type/i.test(key)) {
+        var trimmed = val.trim();
+        if (
+          trimmed === "4张网" ||
+          trimmed.toLowerCase() === "hot" ||
+          trimmed === "开通会员" ||
+          trimmed === "去查看" ||
+          (trimmed === "充值" && /corner|badge|tag|mark|label|tip|bubble|sub|icon|red|dot|point/i.test(key))
+        ) {
+          obj[key] = "";
+          changed = true;
+        }
+      }
+    }
+    if (onlyOpenVip && hitOpenVip) {
+      for (var fk in obj) {
+        if (
+          Object.prototype.hasOwnProperty.call(obj, fk) &&
+          /(?:corner|badge|mark|tag|bubble|tip).*(?:show|flag|visible|status)|(?:show|is|has).*(?:corner|badge|mark|tag|bubble|tip)|^cornerIsShow$|^vCornerMarkShow$/i.test(fk) &&
+          resetZeroFlag(obj, fk)
+        ) {
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
+
   function isWaterfallArea(area) {
     if (!area) return false;
     if (String(area.waterfall) === "1") return true;
-
     if (Array.isArray(area.additionInfo)) {
-      for (var index = 0; index < area.additionInfo.length; index += 1) {
-        var item = area.additionInfo[index];
-        if (
-          String(item && item.name).toLowerCase() === "waterfall" &&
-          String(item && item.value) === "1"
-        ) return true;
+      for (var i = 0; i < area.additionInfo.length; i += 1) {
+        var item = area.additionInfo[i];
+        if (String(item && item.name).toLowerCase() === "waterfall" && String(item && item.value) === "1") return true;
       }
     }
-
-    return !!(
-      area.additionInfoMap &&
-      String(area.additionInfoMap.waterfall) === "1"
-    );
+    return !!(area.additionInfoMap && String(area.additionInfoMap.waterfall) === "1");
   }
 
   function isKeepHomeIcon(adver) {
     if (!adver || typeof adver !== "object") return false;
     for (var prop in adver) {
-      if (!Object.prototype.hasOwnProperty.call(adver, prop)) continue;
-      if (/url|link|href|action|img|pic|icon|id|code|type/i.test(prop)) continue;
+      if (!Object.prototype.hasOwnProperty.call(adver, prop) || /url|link|href|action|img|pic|icon|id|code|type/i.test(prop)) continue;
       var val = adver[prop];
       if (typeof val !== "string" || !val) continue;
       if (val.indexOf("宽带") >= 0) return true;
@@ -600,79 +551,9 @@
     return false;
   }
 
-  function cleanHomeIconMarks(adverList) {
-    var changed = false;
-    adverList.forEach(function (adver) {
-      if (
-        String(adver && adver.cornerIsShow) !== "1" &&
-        String(adver && adver.vCornerMarkShow) !== "1" &&
-        !String(adver && adver.vCornerMark || "")
-      ) return;
-      adver.cornerIsShow = "0";
-      adver.vCornerMarkShow = "0";
-      adver.vCornerMark = "";
-      changed = true;
-    });
-    return changed;
-  }
-
-  function clearOpenVipBadge(obj) {
-    var changed = false;
-    if (!obj || typeof obj !== "object") return false;
-    if (Array.isArray(obj)) {
-      for (var i = 0; i < obj.length; i += 1) {
-        if (clearOpenVipBadge(obj[i])) changed = true;
-      }
-      return changed;
-    }
-    var hitOpenVip = false;
-    for (var key in obj) {
-      if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
-      var val = obj[key];
-      if (val && typeof val === "object") {
-        if (clearOpenVipBadge(val)) changed = true;
-      } else if (typeof val === "string" && !/url|link|href|action/i.test(key)) {
-        var trimmed = val.trim();
-        if (
-          trimmed === "开通会员" ||
-          (/corner|badge|mark|tag|label|tip|bubble|sub|btn/i.test(key) && trimmed.indexOf("开通会员") >= 0)
-        ) {
-          obj[key] = "";
-          hitOpenVip = true;
-          changed = true;
-        }
-      }
-    }
-    if (hitOpenVip) {
-      for (var flagKey in obj) {
-        if (!Object.prototype.hasOwnProperty.call(obj, flagKey)) continue;
-        if (
-          /(?:corner|badge|mark|tag|bubble|tip).*(?:show|flag|visible|status)|(?:show|is|has).*(?:corner|badge|mark|tag|bubble|tip)|^cornerIsShow$|^vCornerMarkShow$/i.test(flagKey)
-        ) {
-          var flagVal = obj[flagKey];
-          if (flagVal === true) {
-            obj[flagKey] = false;
-            changed = true;
-          } else if (flagVal === 1 || flagVal === "1") {
-            obj[flagKey] = typeof flagVal === "number" ? 0 : "0";
-            changed = true;
-          }
-        }
-      }
-    }
-    return changed;
-  }
-
-  function filterOpenVipAssets(payload) {
-    var body = payload && payload.rspBody;
-    if (!body || typeof body !== "object") return false;
-    return clearOpenVipBadge(body);
-  }
-
   function filterHomePage(payload) {
     var body = payload && payload.rspBody;
     if (!body || !Array.isArray(body.areaList)) return false;
-    var changed = false;
 
     var removedAreas = {
       "20250923002": true,
@@ -688,87 +569,72 @@
     };
     var before = body.areaList.length;
     body.areaList = body.areaList.filter(function (area) {
-      return (
-        !removedAreas[String(area && area.areaId)] &&
-        !isWaterfallArea(area)
-      );
+      return !removedAreas[String(area && area.areaId)] && !isWaterfallArea(area);
     });
-    changed = body.areaList.length !== before;
+    var changed = body.areaList.length !== before;
     var pageNo = Number(body.lastPageNo);
 
-    if (
-      (pageNo === 1 || (body.areaList.length === 0 && pageNo > 1)) &&
-      body.lastPage !== true
-    ) {
+    if ((pageNo === 1 || (body.areaList.length === 0 && pageNo > 1)) && body.lastPage !== true) {
       body.lastPage = true;
       changed = true;
     }
+
+    var topSwitchByTabId = {
+      "1": "HideTopFamily",
+      "2": "HideTopAge",
+      "3": "HideTopPhone",
+      "4": "HideTopNearby",
+      "5": "HideTopAI"
+    };
 
     body.areaList.forEach(function (area) {
       var areaId = String(area && area.areaId);
       if (!Array.isArray(area.moduleList)) return;
 
       if (areaId === "20250829002") {
-        var moduleCount = area.moduleList.length;
-        area.moduleList = area.moduleList.filter(function (module) {
-          return String(module && module.moduleId) !== "XBYYW01";
-        });
-        if (area.moduleList.length !== moduleCount) changed = true;
+        var modLen = area.moduleList.length;
+        area.moduleList = area.moduleList.filter(function (m) { return String(m && m.moduleId) !== "XBYYW01"; });
+        if (area.moduleList.length !== modLen) changed = true;
 
-        var topSwitchByTabId = {
-          "1": "HideTopFamily",
-          "2": "HideTopAge",
-          "3": "HideTopPhone",
-          "4": "HideTopNearby",
-          "5": "HideTopAI"
-        };
-        area.moduleList.forEach(function (module) {
-          if (String(module && module.moduleId) !== "XBTB01" || !Array.isArray(module.codeTableList)) return;
-          var tabCount = module.codeTableList.length;
-          module.codeTableList = module.codeTableList.filter(function (tab) {
+        area.moduleList.forEach(function (m) {
+          if (String(m && m.moduleId) !== "XBTB01" || !Array.isArray(m.codeTableList)) return;
+          var tabLen = m.codeTableList.length;
+          m.codeTableList = m.codeTableList.filter(function (tab) {
             var tabId = String(tab && tab.tabId);
             if (tabId === "6") return false;
-            var switchName = topSwitchByTabId[tabId];
-            return !switchName || !enabled(switchName);
+            var sw = topSwitchByTabId[tabId];
+            return !sw || !enabled(sw);
           });
-          if (module.codeTableList.length !== tabCount) changed = true;
+          if (m.codeTableList.length !== tabLen) changed = true;
         });
       }
 
       if (areaId === "20250829004") {
-        area.moduleList.forEach(function (module) {
-          if (String(module && module.moduleId) !== "XBAN01" || !Array.isArray(module.adverList)) return;
-          var adCount = module.adverList.length;
-          module.adverList = module.adverList.filter(function (adver) {
-            return JSON.stringify(adver).indexOf("签到") < 0;
-          });
-          if (module.adverList.length !== adCount) changed = true;
+        area.moduleList.forEach(function (m) {
+          if (String(m && m.moduleId) !== "XBAN01" || !Array.isArray(m.adverList)) return;
+          var adLen = m.adverList.length;
+          m.adverList = m.adverList.filter(function (ad) { return JSON.stringify(ad).indexOf("签到") < 0; });
+          if (m.adverList.length !== adLen) changed = true;
         });
       }
 
-      if (areaId === "20250829008") {
-        area.moduleList.forEach(function (module) {
-          if (String(module && module.moduleId) !== "XBZB01" || !Array.isArray(module.adverList)) return;
-          var iconCount = module.adverList.length;
-          module.adverList = module.adverList.filter(isKeepHomeIcon);
-          if (module.adverList.length !== iconCount) changed = true;
-          if (cleanHomeIconMarks(module.adverList)) changed = true;
-        });
-      }
-
-      area.moduleList.forEach(function (module) {
-        if (!Array.isArray(module && module.adverList) || module.adverList.length < 10) return;
-        var listStr = JSON.stringify(module.adverList);
-        if (listStr.indexOf("选靓号") >= 0 && listStr.indexOf("服务大厅") >= 0) {
-          var beforeLen = module.adverList.length;
-          module.adverList = module.adverList.filter(isKeepHomeIcon);
-          if (module.adverList.length !== beforeLen) changed = true;
-          if (cleanHomeIconMarks(module.adverList)) changed = true;
+      area.moduleList.forEach(function (m) {
+        if (!Array.isArray(m && m.adverList)) return;
+        var isIconBar = (areaId === "20250829008" && String(m.moduleId) === "XBZB01");
+        if (!isIconBar && m.adverList.length >= 10) {
+          var s = JSON.stringify(m.adverList);
+          isIconBar = s.indexOf("选靓号") >= 0 && s.indexOf("服务大厅") >= 0;
+        }
+        if (isIconBar) {
+          var iconLen = m.adverList.length;
+          m.adverList = m.adverList.filter(isKeepHomeIcon);
+          if (m.adverList.length !== iconLen) changed = true;
+          if (clearMarks(m.adverList, false)) changed = true;
         }
       });
     });
 
-    if (clearOpenVipBadge(body)) changed = true;
+    if (clearMarks(body, true)) changed = true;
     return changed;
   }
 
@@ -776,78 +642,41 @@
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
     var changed = false;
+    var blockRe = /银发学堂|娱乐专区|爱家健康|生活交费|生活缴费|和美乡途|签到有礼|我的卡券|积分商城/;
 
-    var blockSectionRe = /银发学堂|娱乐专区|爱家健康|生活交费|生活缴费|和美乡途/;
-    var blockBtnRe = /签到有礼|我的卡券|积分商城/;
-
-    function filterCareList(list) {
-      if (!Array.isArray(list)) return list;
-      var before = list.length;
-      var next = list.filter(function (item) {
-        if (!item || typeof item !== "object") return true;
-        var str = JSON.stringify(item);
-        if (str.indexOf("已订业务") >= 0 || str.indexOf("交费历史") >= 0) return true;
-        return !blockSectionRe.test(str);
-      });
-      if (next.length !== before) changed = true;
-
-      next.forEach(function (item) {
-        if (!item || typeof item !== "object") return;
-        if (Array.isArray(item.moduleList)) {
-          var modBefore = item.moduleList.length;
-          item.moduleList = item.moduleList.filter(function (mod) {
-            if (!mod || typeof mod !== "object") return true;
-            var modStr = JSON.stringify(mod);
-            if (modStr.indexOf("已订业务") >= 0 || modStr.indexOf("交费历史") >= 0) return true;
-            return !blockSectionRe.test(modStr);
-          });
-          if (item.moduleList.length !== modBefore) changed = true;
-
-          item.moduleList.forEach(function (mod) {
-            if (!mod || typeof mod !== "object") return;
-            var listKeys = ["adverList", "iconList", "menuList", "itemList", "list"];
-            for (var k = 0; k < listKeys.length; k += 1) {
-              var lk = listKeys[k];
-              if (!Array.isArray(mod[lk])) continue;
-              var itemBefore = mod[lk].length;
-              mod[lk] = mod[lk].filter(function (entry) {
-                if (!entry || typeof entry !== "object") return true;
-                var entryStr = JSON.stringify(entry);
-                return !blockBtnRe.test(entryStr) && !blockSectionRe.test(entryStr);
-              });
-              if (mod[lk].length !== itemBefore) changed = true;
-            }
-          });
+    function pruneCare(node) {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) {
+        for (var i = node.length - 1; i >= 0; i -= 1) {
+          var item = node[i];
+          if (!item || typeof item !== "object") continue;
+          var str = JSON.stringify(item);
+          if (!blockRe.test(str)) continue;
+          if (str.indexOf("已订业务") >= 0 || str.indexOf("交费历史") >= 0) {
+            pruneCare(item);
+          } else {
+            node.splice(i, 1);
+            changed = true;
+          }
         }
-      });
-
-      var afterEmpty = next.length;
-      next = next.filter(function (item) {
-        return !Array.isArray(item && item.moduleList) || item.moduleList.length > 0;
-      });
-      if (next.length !== afterEmpty) changed = true;
-
-      return next;
-    }
-
-    if (Array.isArray(body.areaList)) {
-      body.areaList = filterCareList(body.areaList);
-    }
-
-    for (var key in body) {
-      if (!Object.prototype.hasOwnProperty.call(body, key) || key === "areaList") continue;
-      if (Array.isArray(body[key])) {
-        var arrBefore = body[key].length;
-        body[key] = body[key].filter(function (entry) {
-          if (!entry || typeof entry !== "object") return true;
-          var entryStr = JSON.stringify(entry);
-          return !blockSectionRe.test(entryStr) && !blockBtnRe.test(entryStr);
-        });
-        if (body[key].length !== arrBefore) changed = true;
+        return;
+      }
+      for (var k in node) {
+        if (!Object.prototype.hasOwnProperty.call(node, k)) continue;
+        var val = node[k];
+        if (val && typeof val === "object") {
+          pruneCare(val);
+          if (k === "areaList" && Array.isArray(val)) {
+            var before = val.length;
+            node[k] = val.filter(function (a) { return !Array.isArray(a && a.moduleList) || a.moduleList.length > 0; });
+            if (node[k].length !== before) changed = true;
+          }
+        }
       }
     }
 
-    if (clearItemMarks(body)) changed = true;
+    pruneCare(body);
+    if (clearMarks(body, false)) changed = true;
     return changed;
   }
 
@@ -857,51 +686,35 @@
     if (channelId === "P00000063397") return enabled("HideTopAge");
     if (channelId === "P00000090722") return enabled("HideTopPhone");
     if (channelId === "P00000090723") return enabled("HideTopNearby");
-    if (channelId === "P00000091556") return true;
-    return false;
-  }
-
-  function matchTabLabel(tab, keyword) {
-    if (!tab || typeof tab !== "object") return false;
-    for (var prop in tab) {
-      if (!Object.prototype.hasOwnProperty.call(tab, prop)) continue;
-      if (typeof tab[prop] !== "string") continue;
-      if (/name|title|text|label/i.test(prop) && tab[prop].indexOf(keyword) >= 0) return true;
-      if (tab[prop].trim() === keyword) return true;
-    }
-    return false;
+    return channelId === "P00000091556";
   }
 
   function cleanBottomNavigation(config) {
     if (!config || !Array.isArray(config.navigationList)) return false;
     var changed = false;
     var nextList = [];
-    var bubbleTextKeys = ["bubble", "bubbleText1", "bubbleText2", "bubbleText3", "bubbleText4", "bubbleText5"];
+    var bubbleKeys = ["bubble", "bubbleText1", "bubbleText2", "bubbleText3", "bubbleText4", "bubbleText5"];
 
     config.navigationList.forEach(function (tab) {
       if (String(tab && tab.iconType) === "7") {
         changed = true;
         return;
       }
-      if (matchTabLabel(tab, "通信")) {
-        changed = true;
-        return;
-      }
-      if (tab && (String(tab.lingxiFlag) === "1" || tab.lingxiFlag === true)) {
-        tab.lingxiFlag = typeof tab.lingxiFlag === "boolean"
-          ? false
-          : (typeof tab.lingxiFlag === "number" ? 0 : "0");
-        changed = true;
-      }
-      if (tab && String(tab.bubbleShow) === "1") {
-        tab.bubbleShow = "0";
-        changed = true;
-      }
-      if (tab) {
-        for (var i = 0; i < bubbleTextKeys.length; i += 1) {
-          var key = bubbleTextKeys[i];
-          if (Object.prototype.hasOwnProperty.call(tab, key) && tab[key] !== "" && tab[key] !== null) {
-            tab[key] = "";
+      if (tab && typeof tab === "object") {
+        for (var p in tab) {
+          if (Object.prototype.hasOwnProperty.call(tab, p) && typeof tab[p] === "string") {
+            if ((/name|title|text|label/i.test(p) && tab[p].indexOf("通信") >= 0) || tab[p].trim() === "通信") {
+              changed = true;
+              return;
+            }
+          }
+        }
+        if (resetZeroFlag(tab, "lingxiFlag")) changed = true;
+        if (resetZeroFlag(tab, "bubbleShow")) changed = true;
+        for (var i = 0; i < bubbleKeys.length; i += 1) {
+          var bk = bubbleKeys[i];
+          if (Object.prototype.hasOwnProperty.call(tab, bk) && tab[bk] !== "" && tab[bk] !== null) {
+            tab[bk] = "";
             changed = true;
           }
         }
@@ -912,11 +725,7 @@
             tab[prop] = "";
             changed = true;
           } else if (/corner|badge|redDot|redPoint/i.test(prop) && !/radius|color|size|width|height/i.test(prop)) {
-            if (val === "1" || val === 1) {
-              tab[prop] = typeof val === "number" ? 0 : "0";
-              changed = true;
-            } else if (val === true) {
-              tab[prop] = false;
+            if (resetZeroFlag(tab, prop)) {
               changed = true;
             } else if (typeof val === "string" && val !== "" && val !== "0") {
               tab[prop] = "";
@@ -939,9 +748,7 @@
     var topTabs = body.labelList && body.labelList.topTabList;
     if (Array.isArray(topTabs)) {
       var topCount = topTabs.length;
-      body.labelList.topTabList = topTabs.filter(function (tab) {
-        return !shouldHideTopTab(tab);
-      });
+      body.labelList.topTabList = topTabs.filter(function (tab) { return !shouldHideTopTab(tab); });
       if (body.labelList.topTabList.length !== topCount) changed = true;
     }
 
@@ -952,60 +759,6 @@
         if (cleanBottomNavigation(config)) changed = true;
       });
     }
-
-    return changed;
-  }
-
-  function filterSearchWords(payload) {
-    var body = payload && payload.rspBody;
-    if (!body || !Array.isArray(body.searchWordList) || body.searchWordList.length === 0) return false;
-    body.searchWordList = [];
-    return true;
-  }
-
-  function clearItemMarks(obj) {
-    var changed = false;
-    if (!obj || typeof obj !== "object") return false;
-    if (Array.isArray(obj)) {
-      for (var i = 0; i < obj.length; i += 1) {
-        if (clearItemMarks(obj[i])) changed = true;
-      }
-      return changed;
-    }
-    for (var key in obj) {
-      if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
-      var val = obj[key];
-      if (val && typeof val === "object") {
-        if (clearItemMarks(val)) changed = true;
-      } else if (
-        /corner|badge|redDot|redPoint|dotShow|showDot|isRed|showRed|bubbleShow|markText|tagText|labelText|tipText|subscript|pointShow|pointFlag/i.test(key) &&
-        !/radius|color|size|width|height|style/i.test(key)
-      ) {
-        if (val === true) {
-          obj[key] = false;
-          changed = true;
-        } else if (val === 1 || val === "1") {
-          obj[key] = typeof val === "number" ? 0 : "0";
-          changed = true;
-        } else if (typeof val === "string" && val !== "" && val !== "0") {
-          obj[key] = "";
-          changed = true;
-        }
-      } else if (typeof val === "string" && !/url|link|href|action|id|code|type/i.test(key)) {
-        var trimmed = val.trim();
-        var lower = trimmed.toLowerCase();
-        if (
-          trimmed === "4张网" ||
-          lower === "hot" ||
-          trimmed === "开通会员" ||
-          trimmed === "去查看" ||
-          (trimmed === "充值" && /corner|badge|tag|mark|label|tip|bubble|sub|icon|red|dot|point/i.test(key))
-        ) {
-          obj[key] = "";
-          changed = true;
-        }
-      }
-    }
     return changed;
   }
 
@@ -1014,13 +767,13 @@
   }
 
   function isVideoEquityContainer(str) {
-    if (!str || isMyServiceBlock(str)) return false;
-    return (
-      str.indexOf("我的视频权益") >= 0 ||
-      str.indexOf("视频权益") >= 0 ||
-      str.indexOf("进入视频专区") >= 0 ||
-      /miguvideo|aikan|mgsuggest|videoRights|videoEquity/i.test(str) ||
-      (str.indexOf("cube") >= 0 && str.indexOf("视频") >= 0)
+    return !!(
+      str &&
+      !isMyServiceBlock(str) &&
+      (
+        /我的视频权益|视频权益|进入视频专区|miguvideo|aikan|mgsuggest|videoRights|videoEquity/i.test(str) ||
+        (str.indexOf("cube") >= 0 && str.indexOf("视频") >= 0)
+      )
     );
   }
 
@@ -1031,8 +784,7 @@
       for (var i = obj.length - 1; i >= 0; i -= 1) {
         var item = obj[i];
         if (!item || typeof item !== "object") continue;
-        var itemStr = JSON.stringify(item);
-        if (!isMyServiceBlock(itemStr) && isVideoEquityContainer(itemStr)) {
+        if (isVideoEquityContainer(JSON.stringify(item))) {
           obj.splice(i, 1);
           changed = true;
         } else if (removeVideoEquityContainers(item)) {
@@ -1042,10 +794,8 @@
       return changed;
     }
     for (var key in obj) {
-      if (!Object.prototype.hasOwnProperty.call(obj, key)) continue;
-      var val = obj[key];
-      if (val && typeof val === "object") {
-        if (removeVideoEquityContainers(val)) changed = true;
+      if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] && typeof obj[key] === "object") {
+        if (removeVideoEquityContainers(obj[key])) changed = true;
       }
     }
     return changed;
@@ -1062,8 +812,7 @@
     var changed = false;
     var hasArray = false;
     for (var key in body) {
-      if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
-      if (Array.isArray(body[key])) {
+      if (Object.prototype.hasOwnProperty.call(body, key) && Array.isArray(body[key])) {
         hasArray = true;
         if (body[key].length > 0) {
           body[key] = [];
@@ -1071,20 +820,11 @@
         }
       }
     }
-    if (clearItemMarks(body)) changed = true;
+    if (clearMarks(body, false)) changed = true;
     if (!hasArray && !changed && Object.keys(body).length > 0) {
       payload.rspBody = {};
       changed = true;
     }
-    return changed;
-  }
-
-  function filterFamilyCube(payload) {
-    var body = payload && payload.rspBody;
-    if (!body || typeof body !== "object") return false;
-    var changed = false;
-    if (removeVideoEquityContainers(body)) changed = true;
-    if (clearItemMarks(body)) changed = true;
     return changed;
   }
 
@@ -1097,9 +837,7 @@
 
     for (var key in body) {
       if (!Object.prototype.hasOwnProperty.call(body, key) || key === "areaList") continue;
-      var val = body[key];
-      if (!val || typeof val !== "object") continue;
-      if (JSON.stringify(val).indexOf("满意吗") >= 0) {
+      if (body[key] && typeof body[key] === "object" && JSON.stringify(body[key]).indexOf("满意吗") >= 0) {
         delete body[key];
         changed = true;
       }
@@ -1123,34 +861,26 @@
     };
 
     function shouldRemoveBlock(areaId, str) {
-      if (!str) return false;
-      if (isMyServiceBlock(str)) return false;
+      if (!str || isMyServiceBlock(str)) return false;
       if (str.indexOf("我的彩铃") >= 0) return hideRing;
-      if (
-        str.indexOf("每日福利专区") >= 0 ||
+      return !!(
+        /每日福利专区|我的集团|我的商城|咪咕爱看|通话新体验|满意吗/.test(str) ||
         isVideoEquityContainer(str) ||
-        str.indexOf("我的集团") >= 0 ||
-        str.indexOf("我的商城") >= 0 ||
-        str.indexOf("咪咕爱看") >= 0 ||
-        str.indexOf("通话新体验") >= 0
-      ) return true;
-      return !!(removedAreas[areaId] || str.indexOf("满意吗") >= 0);
+        removedAreas[areaId]
+      );
     }
 
     var before = body.areaList.length;
     body.areaList = body.areaList.filter(function (area) {
-      var areaId = String(area && area.areaId);
-      var areaStr = area ? JSON.stringify(area) : "";
-      return !shouldRemoveBlock(areaId, areaStr);
+      return !shouldRemoveBlock(String(area && area.areaId), area ? JSON.stringify(area) : "");
     });
     if (body.areaList.length !== before) changed = true;
 
     body.areaList.forEach(function (area) {
       if (!Array.isArray(area && area.moduleList)) return;
       var modBefore = area.moduleList.length;
-      area.moduleList = area.moduleList.filter(function (module) {
-        var modStr = module ? JSON.stringify(module) : "";
-        return !shouldRemoveBlock("", modStr);
+      area.moduleList = area.moduleList.filter(function (m) {
+        return !shouldRemoveBlock("", m ? JSON.stringify(m) : "");
       });
       if (area.moduleList.length !== modBefore) changed = true;
     });
@@ -1161,10 +891,7 @@
     });
     if (body.areaList.length !== afterEmpty) changed = true;
 
-    body.areaList.forEach(function (area) {
-      if (clearItemMarks(area)) changed = true;
-    });
-
+    if (clearMarks(body.areaList, false)) changed = true;
     return changed;
   }
 
@@ -1188,14 +915,10 @@
       "20260320018": true,
       "20260320022": true
     };
-    var clearWaterfall = !!(
-      body.waterfall &&
-      waterfallFloors[String(body.waterfall.floorCode)]
-    );
+    var clearWaterfall = !!(body.waterfall && waterfallFloors[String(body.waterfall.floorCode)]);
     if (!clearWaterfall) {
-      for (var areaIndex = 0; areaIndex < body.areaList.length; areaIndex += 1) {
-        var areaId = String(body.areaList[areaIndex] && body.areaList[areaIndex].areaId);
-        if (waterfallAreas[areaId]) {
+      for (var i = 0; i < body.areaList.length; i += 1) {
+        if (waterfallAreas[String(body.areaList[i] && body.areaList[i].areaId)]) {
           clearWaterfall = true;
           break;
         }
@@ -1230,16 +953,10 @@
     if (isBalancePage) removedAreas["20230719010"] = true;
 
     var before = body.areaList.length;
-    body.areaList = body.areaList.filter(function (area) {
-      return !removedAreas[String(area && area.areaId)];
-    });
+    body.areaList = body.areaList.filter(function (area) { return !removedAreas[String(area && area.areaId)]; });
     var changed = body.areaList.length !== before;
 
-    if (
-      clearWaterfall &&
-      body.waterfall !== null &&
-      body.waterfall !== undefined
-    ) {
+    if (clearWaterfall && body.waterfall !== null && body.waterfall !== undefined) {
       body.waterfall = null;
       changed = true;
     }
@@ -1249,48 +966,40 @@
       var areaId = String(area.areaId);
 
       if (isRemainingPage && areaId === "20230510013") {
-        area.moduleList.forEach(function (module) {
-          if (!Array.isArray(module && module.adverList)) return;
-          var adCount = module.adverList.length;
-          module.adverList = module.adverList.filter(function (adver) {
-            var markId = String(adver && adver.markId);
-            return markId !== "1392480007" && markId !== "1392480008" && markId !== "1065770457";
+        area.moduleList.forEach(function (m) {
+          if (!Array.isArray(m && m.adverList)) return;
+          var len = m.adverList.length;
+          m.adverList = m.adverList.filter(function (ad) {
+            var id = String(ad && ad.markId);
+            return id !== "1392480007" && id !== "1392480008" && id !== "1065770457";
           });
-          if (module.adverList.length !== adCount) changed = true;
+          if (m.adverList.length !== len) changed = true;
         });
       }
 
       if (areaId === "20230515002") {
-        area.moduleList.forEach(function (module) {
-          if (!Array.isArray(module && module.adverList)) return;
-          var adCount = module.adverList.length;
-          module.adverList = module.adverList.filter(function (adver) {
-            return (
-              String(adver && adver.markId) !== "1066197397" &&
-              String(adver && adver.vSubject2) !== "领取本月红包"
-            );
+        area.moduleList.forEach(function (m) {
+          if (!Array.isArray(m && m.adverList)) return;
+          var len = m.adverList.length;
+          m.adverList = m.adverList.filter(function (ad) {
+            return String(ad && ad.markId) !== "1066197397" && String(ad && ad.vSubject2) !== "领取本月红包";
           });
-          if (module.adverList.length !== adCount) changed = true;
+          if (m.adverList.length !== len) changed = true;
         });
       }
 
       if (areaId === "20230515008") {
-        var moduleCount = area.moduleList.length;
-        area.moduleList.forEach(function (module) {
-          if (!Array.isArray(module && module.adverList)) return;
-          var adCount = module.adverList.length;
-          module.adverList = module.adverList.filter(function (adver) {
-            return String(adver && adver.markId) !== "1535899052";
-          });
-          if (module.adverList.length !== adCount) changed = true;
+        var modLen = area.moduleList.length;
+        area.moduleList.forEach(function (m) {
+          if (!Array.isArray(m && m.adverList)) return;
+          var len = m.adverList.length;
+          m.adverList = m.adverList.filter(function (ad) { return String(ad && ad.markId) !== "1535899052"; });
+          if (m.adverList.length !== len) changed = true;
         });
-        area.moduleList = area.moduleList.filter(function (module) {
-          return (
-            String(module && module.moduleId) !== "market-banner-1-001" &&
-            (!Array.isArray(module && module.adverList) || module.adverList.length > 0)
-          );
+        area.moduleList = area.moduleList.filter(function (m) {
+          return String(m && m.moduleId) !== "market-banner-1-001" && (!Array.isArray(m && m.adverList) || m.adverList.length > 0);
         });
-        if (area.moduleList.length !== moduleCount) changed = true;
+        if (area.moduleList.length !== modLen) changed = true;
       }
     });
 
@@ -1301,107 +1010,43 @@
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
     var changed = false;
-
     for (var category in body) {
       if (!Object.prototype.hasOwnProperty.call(body, category) || !Array.isArray(body[category])) continue;
       var before = body[category].length;
-      body[category] = body[category].filter(function (message) {
-        if (String(message && message.messageId) === "1541887004") return false;
-        if (String(message && message.isAdvert) === "1") return false;
-        return true;
+      body[category] = body[category].filter(function (msg) {
+        return String(msg && msg.messageId) !== "1541887004" && String(msg && msg.isAdvert) !== "1";
       });
       if (body[category].length !== before) changed = true;
     }
-
     return changed;
-  }
-
-  function filterCouponRecommendations(payload) {
-    var body = payload && payload.rspBody;
-    if (!body || !Array.isArray(body.adverList) || body.adverList.length === 0) return false;
-    body.adverList = [];
-    return true;
-  }
-
-  function filterRechargeCommonBoard(payload) {
-    var body = payload && payload.rspBody;
-    if (!body || !Array.isArray(body.commonBoardDbList)) return false;
-    var before = body.commonBoardDbList.length;
-    body.commonBoardDbList = body.commonBoardDbList.filter(function (item) {
-      return String(item && item.advLocation) !== "1";
-    });
-    return body.commonBoardDbList.length !== before;
-  }
-
-  function filterRechargePage(url, payload) {
-    if (/\/i\/v1\/cust\/aiMainQry\//i.test(url)) {
-      if (!payload || String(payload.showFlag) === "0") return false;
-      payload.showFlag = "0";
-      return true;
-    }
-
-    if (/\/i\/v1\/cust\/iopBatchQry\//i.test(url)) {
-      if (
-        !payload ||
-        !Array.isArray(payload.specialOfferZone) ||
-        payload.specialOfferZone.length === 0
-      ) return false;
-      payload.specialOfferZone = [];
-      return true;
-    }
-
-    return false;
   }
 
   function filterStartInit(payload) {
     var body = payload && payload.rspBody;
     if (!body || typeof body !== "object") return false;
-    var changed = false;
+    var changed = clearKeys(body, ["startImgurl", "actionUrl", "marketId", "videoUrl", "videoMarketId"]);
 
-    var topClearKeys = [
-      "startImgurl",
-      "actionUrl",
-      "marketId",
-      "videoUrl",
-      "videoMarketId"
-    ];
-    for (var i = 0; i < topClearKeys.length; i += 1) {
-      var key = topClearKeys[i];
-      if (Object.prototype.hasOwnProperty.call(body, key) && body[key] !== "") {
-        body[key] = "";
-        changed = true;
-      }
-    }
-
-    if (
-      Object.prototype.hasOwnProperty.call(body, "sdkAdWaitTime") &&
-      Number(body.sdkAdWaitTime) !== 0
-    ) {
+    if (Object.prototype.hasOwnProperty.call(body, "sdkAdWaitTime") && Number(body.sdkAdWaitTime) !== 0) {
       body.sdkAdWaitTime = 0;
       changed = true;
     }
 
     var info = body.startImgInfo;
     if (info && typeof info === "object") {
-      var infoClearKeys = [
-        "startImgurl",
-        "actionUrl",
-        "marketId",
-        "videoUrl",
-        "videoActionUrl",
-        "videoJumpText",
-        "videoMarketId",
-        "markTittle",
-        "jumpText",
-        "fullScreenJumpText"
-      ];
-      for (var j = 0; j < infoClearKeys.length; j += 1) {
-        var infoKey = infoClearKeys[j];
-        if (Object.prototype.hasOwnProperty.call(info, infoKey) && info[infoKey] !== "") {
-          info[infoKey] = "";
-          changed = true;
-        }
-      }
+      if (
+        clearKeys(info, [
+          "startImgurl",
+          "actionUrl",
+          "marketId",
+          "videoUrl",
+          "videoActionUrl",
+          "videoJumpText",
+          "videoMarketId",
+          "markTittle",
+          "jumpText",
+          "fullScreenJumpText"
+        ])
+      ) changed = true;
       if (Object.prototype.hasOwnProperty.call(info, "isOrFrequency") && String(info.isOrFrequency) !== "0") {
         info.isOrFrequency = "0";
         changed = true;
@@ -1410,38 +1055,17 @@
         info.showSeconds = "0";
         changed = true;
       }
-
-      var elementMap = info.elementMap;
-      if (elementMap && typeof elementMap === "object") {
-        var mapClearKeys = [
-          "mobileImage",
-          "ipadImage",
-          "vLinkUrl",
-          "imgId",
-          "activityName",
-          "vSubject",
-          "activityJumpText"
-        ];
-        for (var k = 0; k < mapClearKeys.length; k += 1) {
-          var mapKey = mapClearKeys[k];
-          if (
-            Object.prototype.hasOwnProperty.call(elementMap, mapKey) &&
-            elementMap[mapKey] !== ""
-          ) {
-            elementMap[mapKey] = "";
-            changed = true;
-          }
+      var el = info.elementMap;
+      if (el && typeof el === "object") {
+        if (clearKeys(el, ["mobileImage", "ipadImage", "vLinkUrl", "imgId", "activityName", "vSubject", "activityJumpText"])) {
+          changed = true;
         }
-        if (
-          Object.prototype.hasOwnProperty.call(elementMap, "showType") &&
-          String(elementMap.showType) !== "0"
-        ) {
-          elementMap.showType = "0";
+        if (Object.prototype.hasOwnProperty.call(el, "showType") && String(el.showType) !== "0") {
+          el.showType = "0";
           changed = true;
         }
       }
     }
-
     return changed;
   }
 
@@ -1466,111 +1090,100 @@
       "uighurDrop"
     ];
     for (var i = 0; i < deleteKeys.length; i += 1) {
-      var key = deleteKeys[i];
-      if (Object.prototype.hasOwnProperty.call(body, key)) {
-        delete body[key];
+      if (Object.prototype.hasOwnProperty.call(body, deleteKeys[i])) {
+        delete body[deleteKeys[i]];
         changed = true;
       }
     }
 
     if (Array.isArray(body.popUpList)) {
-      var popupCount = body.popUpList.length;
-      body.popUpList = body.popUpList.filter(function (item) {
-        return String(item && item.isAdvert) !== "1";
-      });
-      if (body.popUpList.length !== popupCount) changed = true;
+      var popLen = body.popUpList.length;
+      body.popUpList = body.popUpList.filter(function (item) { return String(item && item.isAdvert) !== "1"; });
+      if (body.popUpList.length !== popLen) changed = true;
     }
 
     var provinceConfig = body.provinceCodeChanage;
     if (provinceConfig && Array.isArray(provinceConfig.areaList)) {
       provinceConfig.areaList.forEach(function (area) {
         if (!Array.isArray(area.moduleList)) return;
-        area.moduleList.forEach(function (module) {
-          if (!Array.isArray(module.adverList)) return;
-          var before = module.adverList.length;
-          module.adverList = module.adverList.filter(function (adver) {
-            return JSON.stringify(adver).indexOf("签到") < 0;
-          });
-          if (module.adverList.length !== before) changed = true;
+        area.moduleList.forEach(function (m) {
+          if (!Array.isArray(m.adverList)) return;
+          var before = m.adverList.length;
+          m.adverList = m.adverList.filter(function (ad) { return JSON.stringify(ad).indexOf("签到") < 0; });
+          if (m.adverList.length !== before) changed = true;
         });
       });
     }
 
-    if (clearOpenVipBadge(body)) changed = true;
+    if (clearMarks(body, true)) changed = true;
     return changed;
   }
 
   try {
     if (isRechargeRequest) {
       var rechargeEnvelope = JSON.parse(responseBody);
-      var rechargeOutParam =
-        rechargeEnvelope &&
-        rechargeEnvelope.data &&
-        rechargeEnvelope.data.outParam;
-      if (typeof rechargeOutParam !== "string" || rechargeOutParam === "") {
+      var outParam = rechargeEnvelope && rechargeEnvelope.data && rechargeEnvelope.data.outParam;
+      if (typeof outParam !== "string" || !outParam) {
         $done({});
         return;
       }
-
-      var rechargeCiphertext = utf8Decode(
-        base64Decode(rechargeOutParam.replace(/\s/g, ""))
-      ).replace(/\s/g, "");
-      var rechargePayload = decryptJson(
-        rechargeCiphertext,
-        RECHARGE_AES_KEY,
-        RECHARGE_AES_KEY
-      );
-      if (!filterRechargePage(url, rechargePayload)) {
+      var rechargeCipher = utf8Decode(base64Decode(outParam.replace(/\s/g, ""))).replace(/\s/g, "");
+      var rechargePayload = decryptJson(rechargeCipher, RECHARGE_AES_KEY, RECHARGE_AES_KEY);
+      var rechargeChanged = false;
+      if (/\/i\/v1\/cust\/aiMainQry\//i.test(url)) {
+        if (rechargePayload && String(rechargePayload.showFlag) !== "0") {
+          rechargePayload.showFlag = "0";
+          rechargeChanged = true;
+        }
+      } else if (rechargePayload && Array.isArray(rechargePayload.specialOfferZone) && rechargePayload.specialOfferZone.length > 0) {
+        rechargePayload.specialOfferZone = [];
+        rechargeChanged = true;
+      }
+      if (!rechargeChanged) {
         $done({});
         return;
       }
-
-      rechargeEnvelope.data.outParam = base64Encode(
-        utf8Encode(
-          encryptJson(
-            rechargePayload,
-            RECHARGE_AES_KEY,
-            RECHARGE_AES_KEY
-          )
-        )
-      );
+      rechargeEnvelope.data.outParam = base64Encode(utf8Encode(encryptJson(rechargePayload, RECHARGE_AES_KEY, RECHARGE_AES_KEY)));
       $done({ body: JSON.stringify(rechargeEnvelope) });
       return;
     }
 
     if (isH5Request) {
-      var messageEnvelope = JSON.parse(responseBody);
-      if (!messageEnvelope || typeof messageEnvelope.body !== "string") {
+      var h5Envelope = JSON.parse(responseBody);
+      if (!h5Envelope || typeof h5Envelope.body !== "string") {
         $done({});
         return;
       }
-
-      var messagePayload = decryptJson(
-        messageEnvelope.body,
-        H5_AES_KEY,
-        H5_AES_IV
-      );
-      var h5Changed = isH5ServicePageRequest
-        ? filterServicePages(messagePayload)
-        : isFamilyCubeRequest
-          ? filterFamilyCube(messagePayload)
-          : /\/DH\/myCardVoucher\/getBannerList(?:\?|$)/i.test(url)
-            ? filterCouponRecommendations(messagePayload)
-            : /\/DA\/commonBoard\/getCommonBoard(?:\?|$)/i.test(url)
-              ? filterRechargeCommonBoard(messagePayload)
-              : filterMessageRecommendations(messagePayload);
+      var h5Payload = decryptJson(h5Envelope.body, H5_AES_KEY, H5_AES_IV);
+      var h5Changed = false;
+      if (isH5ServicePage) {
+        h5Changed = filterServicePages(h5Payload);
+      } else if (isFamilyCube) {
+        var cubeBody = h5Payload && h5Payload.rspBody;
+        if (cubeBody && typeof cubeBody === "object") {
+          h5Changed = removeVideoEquityContainers(cubeBody) || clearMarks(cubeBody, false);
+        }
+      } else if (/\/DH\/myCardVoucher\/getBannerList(?:\?|$)/i.test(url)) {
+        if (h5Payload && h5Payload.rspBody && Array.isArray(h5Payload.rspBody.adverList) && h5Payload.rspBody.adverList.length > 0) {
+          h5Payload.rspBody.adverList = [];
+          h5Changed = true;
+        }
+      } else if (/\/DA\/commonBoard\/getCommonBoard(?:\?|$)/i.test(url)) {
+        var cbList = h5Payload && h5Payload.rspBody && h5Payload.rspBody.commonBoardDbList;
+        if (Array.isArray(cbList)) {
+          var cbBefore = cbList.length;
+          h5Payload.rspBody.commonBoardDbList = cbList.filter(function (item) { return String(item && item.advLocation) !== "1"; });
+          h5Changed = h5Payload.rspBody.commonBoardDbList.length !== cbBefore;
+        }
+      } else {
+        h5Changed = filterMessageRecommendations(h5Payload);
+      }
       if (!h5Changed) {
         $done({});
         return;
       }
-
-      messageEnvelope.body = encryptJson(
-        messagePayload,
-        H5_AES_KEY,
-        H5_AES_IV
-      );
-      var messageBody = JSON.stringify(messageEnvelope);
-      $done(signedResult(messageBody));
+      h5Envelope.body = encryptJson(h5Payload, H5_AES_KEY, H5_AES_IV);
+      $done(signedResult(JSON.stringify(h5Envelope)));
       return;
     }
 
@@ -1588,28 +1201,26 @@
       changed = filterHomePage(payload);
     } else if (/\/DN\/careVersion\/getHomeList(?:\?|$)/i.test(url)) {
       changed = filterCareHome(payload);
-    } else if (isOpenVipAssetRequest) {
-      changed = filterOpenVipAssets(payload);
-    } else if (isMyPageRequest) {
+    } else if (/\/(?:SHS\/meterAssets\/query|v1\/SHE\/unused\/query)(?:\?|$)/i.test(url)) {
+      changed = !!(payload && payload.rspBody && clearMarks(payload.rspBody, true));
+    } else if (/\/DN\/myPageNew\/getMyPageNew(?:\?|$)/i.test(url)) {
       changed = filterMyPage(payload);
-    } else if (isPointConfigRequest) {
+    } else if (/\/SHS\/codeTable\/getPointConfiqUration(?:\?|$)/i.test(url)) {
       changed = filterPointConfig(payload);
     } else if (/\/DN\/multipleInterfaces\/aggregationData(?:\?|$)/i.test(url)) {
       changed = filterAggregationData(payload);
-    } else if (isNavigationRequest || isBottomNavigationRequest) {
+    } else if (/\/DN\/(?:init\/getNavigation|bottomNavigationService\/getNavigationInfo)(?:\?|$)/i.test(url)) {
       changed = filterNavigation(payload);
     } else if (/\/DN\/searchWord\/getSearchWordInfo(?:\?|$)/i.test(url)) {
-      changed = filterSearchWords(payload);
+      if (payload && payload.rspBody && Array.isArray(payload.rspBody.searchWordList) && payload.rspBody.searchWordList.length > 0) {
+        payload.rspBody.searchWordList = [];
+        changed = true;
+      }
     } else if (/\/DA\/baseServiceFunction\/getAdverList(?:\?|$)/i.test(url)) {
       changed = filterServicePages(payload);
     }
 
-    if (!changed) {
-      $done({});
-      return;
-    }
-
-    $done(signedResult(encryptJson(payload, AES_KEY, AES_IV)));
+    $done(changed ? signedResult(encryptJson(payload, AES_KEY, AES_IV)) : {});
   } catch (error) {
     console.log("[CMCC] " + url + " -> " + error);
     $done({});
