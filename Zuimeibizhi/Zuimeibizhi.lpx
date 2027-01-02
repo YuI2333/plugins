@@ -1,0 +1,18 @@
+#!name=最美壁纸
+#!desc=自用，去广告来自可莉，解锁来自Baby
+#!author=可莉
+#!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Zuimeibizhi/zuimeibizhi.png
+#!date=2026-12-11 09:36:00
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/api\.fzxhmy\.com\/seek\/trendingword\?/i then reject_dict(200)
+request if ${url} ~= /^https:\/\/api\.fzxhmy\.com\/tone\/trending\?/i then reject_dict(200)
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.fzxhmy\.com\/core\/initialize\?/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Zuimeibizhi/core_initialize.js") with tag="移除首页广告配置", requires_body=true
+response if ${url} ~= /^https:\/\/api\.fzxhmy\.com\/landing\/initialize\?/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Zuimeibizhi/landing_initialize.js") with tag="移除首页轮播图广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.fzxhmy\.com\/avatar\/landing\?/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Zuimeibizhi/landing.js") with tag="移除头像页横幅跳转", requires_body=true
+response if ${url} ~= /^https:\/\/api\.fzxhmy\.com\/(?:unique\/(?:backgrounds|landinginitialize|division\/material)|image\/fetch|background\/overview|member\/details|creator\/newcomers|np\/overview)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Zuimeibizhi/zuimeibizhi.js") with tag="解锁", timeout=60, requires_body=true
+
+[MitM]
+hostname = api.fzxhmy.com

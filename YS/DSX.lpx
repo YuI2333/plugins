@@ -1,0 +1,44 @@
+#!name=大师兄
+#!desc=自用，大师兄影视去弹窗及播放线路直连
+#!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/YS/dsx.png
+#!date=2026-12-31 20:11:00
+
+[Rule]
+# === 大师兄影视 ===
+DOMAIN-SUFFIX,ddbbffcdn.com,DIRECT
+DOMAIN-SUFFIX,rrcdnbf6.com,DIRECT
+DOMAIN-SUFFIX,shenhua7.vip,DIRECT
+DOMAIN-SUFFIX,sf16-sg-default.akamaized.net,DIRECT
+DOMAIN-SUFFIX,v16-tiktokcdn-com.akamaized.net,DIRECT
+DOMAIN-SUFFIX,v16m-default.akamaized.net,DIRECT
+DOMAIN-SUFFIX,jimxtc.com,DIRECT
+DOMAIN-SUFFIX,xiguazypic.com,DIRECT
+DOMAIN-SUFFIX,alililibaba.uk,DIRECT
+DOMAIN-SUFFIX,hifini.net,DIRECT
+DOMAIN-SUFFIX,ry-pic.com,DIRECT
+DOMAIN-SUFFIX,bfzypic.com,DIRECT
+DOMAIN-KEYWORD,ryplay,DIRECT
+DOMAIN-SUFFIX,img.test.com,DIRECT
+DOMAIN-SUFFIX,feifei-kan.com,DIRECT
+DOMAIN-KEYWORD,ffzy,DIRECT
+DOMAIN-KEYWORD,play-cdn,DIRECT
+DOMAIN-SUFFIX,capcutvod.com,DIRECT
+DOMAIN-SUFFIX,findjs.top,DIRECT
+DOMAIN-KEYWORD,yzzy,DIRECT
+DOMAIN-SUFFIX,ymuuy.com,DIRECT
+DOMAIN-KEYWORD,vvvip-plays,DIRECT
+DOMAIN-SUFFIX,bbroot.com,DIRECT
+DOMAIN-SUFFIX,ibyteimg.com,DIRECT
+DOMAIN-SUFFIX,picbf.com,DIRECT
+DOMAIN-SUFFIX,ffeiimg.com,DIRECT
+DOMAIN-SUFFIX,hxx2023.cc,DIRECT
+DOMAIN-SUFFIX,lzipic.com,DIRECT
+DOMAIN-SUFFIX,dsx.ac,DIRECT
+DOMAIN-SUFFIX,tianhongzhen.com,DIRECT
+
+[Rewrite]
+# 大师兄影视弹窗
+^https?:\/\/[a-zA-Z0-9]+\.(?:dsx\.ac|tianhongzhen\.com)\/ndsx\.php\/v\d+\/logs response-body-json-jq 'del(.data.banners) | if .data.is_top then .data = [] else . end'
+
+[MitM]
+hostname = *.dsx.ac, *.tianhongzhen.com, taobao.fttv.top

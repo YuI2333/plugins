@@ -1,0 +1,13 @@
+#!name=布丁扫描
+#!desc=自用，屏蔽检查更新、顶部横幅，尝试绕过登录设备数限制。
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Budingscan/buding.png
+#!date=2026-12-31 08:56:00
+
+[Rewrite]
+# 布丁扫描屏蔽更新和顶部横幅
+request if ${url} ~= /^https?:\/\/www\.budingscan\.com\/server\/(check_update|get_dynamic_config|backend\/dashboardBanner\/online_banners)$/i then reject_dict(200)
+# 尝试绕过登录设备数超限报错（50011）
+^https?:\/\/www\.budingscan\.com\/server\/get_user_config$ response-body-jsonjq 'if .code == 50011 then .code = 0 | .msg = "ok" | .result = (.result // {}) else . end'
+
+[MitM]
+hostname = www.budingscan.com

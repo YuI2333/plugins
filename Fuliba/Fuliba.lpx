@@ -1,0 +1,26 @@
+#!name = 福利吧
+#!desc = 自用，去开屏、去更新弹窗及论坛净化
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/main/Fuliba/fuliba.png
+#!date = 2027-01-02 00:53:00
+
+[Argument]
+hide_medal = switch, true, false, tag = 隐藏用户徽章
+hide_level = switch, true, false, tag = 隐藏用户等级
+hide_moderators = switch, true, false, tag = 隐藏顶部版主
+hide_pinned = switch, true, false, tag = 隐藏置顶帖
+block_categories = input, "", tag = 根据分类屏蔽帖子
+block_keywords = input, "", tag = 根据标题关键字屏蔽帖子
+block_users = input, "", tag = 根据用户名屏蔽帖子
+
+[Rule]
+DOMAIN-SUFFIX,ingest.us.sentry.io,REJECT
+
+[Rewrite]
+^https:\/\/(?:(?:[^/]+\.)?fuliba\.(?:app|net)|www\.wnflb2023\.com)\/apicloud\/fuliba\/api\.php\?(?:.*&)?action=banner_list(&|$) mock-response-body data-type=json data="{"code":0,"count":0,"data":[],"msg":"","startup_ad_enable":false,"home_banner_enable":false,"sponsor_noad_enable":true,"sponsor_noad":true,"donor_noad":true}" status-code=200
+^https:\/\/(?:(?:[^/]+\.)?fuliba\.(?:app|net)|www\.wnflb2023\.com)\/apicloud\/\?(?:.*&)?mod=update(&|$) mock-response-body data-type=json data="{"data":{},"errcode":0,"errmsg":""}" status-code=200
+
+[Script]
+http-response ^https:\/\/(?:(?:[^/]+\.)?fuliba\.(?:app|net)|www\.wnflb2023\.com)\/apicloud\/\?(?:.*&)?mod=(forumdisplaynew|search|portal|portal_list|portal_rank|portal_search|forum|viewthread)(&|$) script-path=https://raw.githubusercontent.com/YuI2333/plugins/main/Fuliba/fuliba.js, requires-body=true, tag=福利吧净化, argument=[{hide_medal},{hide_level},{hide_moderators},{hide_pinned},{block_keywords},{block_users},{block_categories}]
+
+[MITM]
+hostname = *.fuliba.app, fuliba.app, *.fuliba.net, fuliba.net, www.wnflb2023.com

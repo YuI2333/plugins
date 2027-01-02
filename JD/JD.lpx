@@ -1,0 +1,26 @@
+#!name = 京东补充规则
+#!desc = 自用，隐藏商品页直播讲解按钮，详情页增加历史价格
+#!author = 网友大佬分享
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/jd.png
+#!date = 2026-12-09 22:11:00
+
+[Argument]
+ManmanbuyCookie = switch,true,type=boolean,tag=[京东比价]获取慢慢买 Cookie,desc=首次使用请先打开【慢慢买】APP，点击【我的】，提示【获取ck成功】后即可关闭此开关。
+JDPriceDetailTable = switch,true,type=boolean,tag=[京东比价]详情嵌入版（表格图）,desc=点击商品详情页即可直接查看嵌入式历史价格表格。
+
+[Rule]
+DOMAIN, zt-pull-ai.jdcloud.com, REJECT
+DOMAIN, jdpull-las.jd.com, REJECT
+
+[Rewrite]
+^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=(?:liveBasicDetail\w*|liveSimpleDetail\w*|querySmallVideoWindow)(?:&|$) reject
+
+[Script]
+response if ${url} ~= /^https?:\/\/api\.m\.jd\.com\/client\.action\?(?:[^#]*&)?functionId=asyncWare(?:&|$)/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/jdlive.js") with requires_body=true, timeout=8, tag="直播悬浮按钮"
+
+request if ${url} ~= /^https?:\/\/apapia-sqk-weblogic\.manmanbuy\.com\/baoliao\/center\/menu$/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/jdprice.js") with enable=${ManmanbuyCookie}, requires_body=true, timeout=60, tag="[京东比价]获取慢慢买 Cookie"
+
+response if ${url} ~= /^https?:\/\/in\.m\.jd\.com\/product\/graphext\/\d+\.html/i then script("https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/JD/jdprice.js") with enable=${JDPriceDetailTable}, requires_body=true, timeout=60, tag="[京东比价]详情嵌入版（表格图）"
+
+[MitM]
+hostname = api.m.jd.com, in.m.jd.com, apapia-sqk-weblogic.manmanbuy.com

@@ -1,0 +1,15 @@
+#!name=大疆商城
+#!desc=自用，清除活动推送与红点，去开屏广告
+#!date=2026-12-22 13:03:00
+#!icon=https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/DJI/dji.png
+
+[Rewrite]
+# 拦截大疆商城开屏广告
+^https:\/\/se-api\.djiits\.com\/api\/components\/launch_ad\.json([?].*)?$ reject-dict
+# 拦截 dji_news 列表 API 请求，防止加载历史广告消息
+^https:\/\/plus\.dji\.com\/api\/v\d+\/notifications\?(.*&)?notification_type=dji_news(&|$) reject-dict
+# 清除 dji_news 红点与最新消息的外部预览（兼容根目录与 data 包裹结构）
+^https:\/\/plus\.dji\.com\/api\/v\d+\/notifications\/unread_infos([?].*)?$ response-body-json-jq '(objects | (.dji_news, (.data | objects | .dji_news)) | objects) |= (. + {"unread_quantity":0,"last_notification":null})'
+
+[MitM]
+hostname = plus.dji.com, se-api.djiits.com

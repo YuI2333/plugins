@@ -1,0 +1,132 @@
+#!name = 美团
+#!desc = 自用，美团净化
+#!author = nono, TomCatXue
+#!icon = https://raw.githubusercontent.com/YuI2333/plugins/refs/heads/main/Meituan/meituan.png
+#!homepage=https://github.com/TomCatXue/MyCookieCenter/raw/main/loon/Meituan.plugin
+#!date = 2027-01-02 17:56:00
+
+[Argument]
+CleanBikeAds = switch,true,tag=[单车] 清理福利与下方广告,desc=清空骑车页回归用户福利卡、卖卡横幅与下方广告/引流广告，保留扫车找车与特惠购卡/调研有礼/福利领卡
+CleanXiaoxiang = switch,true,tag=[小象] 净化首页/分类/详情/购物车/结算/门店/我的,desc=净化小象超市
+DisableSharkConfig = switch,true,tag=[加速] 关闭部分 Shark 通道,desc=改写外卖/单车/MSC 服务端 shark_switch/enableShark/mmpRequestShark/disAbleXXShark（不动单车开锁推送）
+
+[Rule]
+DOMAIN,shark-mt.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-default.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-dp.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-ps.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-wm.sankuai.com,REJECT-NO-DROP
+DOMAIN,shark.dianping.com,REJECT-NO-DROP
+DOMAIN,mquic-mt.meituan.com,REJECT-NO-DROP
+DOMAIN,mads.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
+DOMAIN-KEYWORD,mquic-,REJECT-NO-DROP
+AND,((DOMAIN,w-quic.meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,s3plus-quic.meituan.net),(PROTOCOL,QUIC)),REJECT-NO-DROP
+IP-CIDR,202.90.108.13/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.110.46/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.108.69/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.110.45/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.108.68/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.110.48/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.108.67/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.110.36/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.108.54/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,202.90.108.55/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.51/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.53/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.241/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.243/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.202.146.30/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.202.146.49/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.50.8.64/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.64/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.69/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.37.155.77/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.37.155.60/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,111.230.0.200/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,139.9.47.231/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,121.37.4.167/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,119.29.126.219/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,106.55.217.56/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.37.152.224/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,119.29.48.215/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,42.193.128.160/32,REJECT-NO-DROP,no-resolve
+IP-CIDR6,2405:1480:3000:303b::303b/128,REJECT-NO-DROP,no-resolve
+IP-CIDR6,2405:1480:1000:3::1e/128,REJECT-NO-DROP,no-resolve
+IP-CIDR6,2405:1480:1000:4::15/128,REJECT-NO-DROP,no-resolve
+IP-CIDR6,2402:4e00:40:40::2:373/128,REJECT-NO-DROP,no-resolve
+
+[Rewrite]
+# 主端前置秒回（开屏、更新弹窗、搜索默认词、购物车/我的页推荐流）
+response if ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":[],"bottom":true,"serverInfo":{},"ext":{"forbidByExp":true}}`, 200)
+response if ${url} ~= /^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture/i then response.body.mock("json", `{"status":1,"resourcesMap":{"startupPicArea":[]},"resource":{"startupPicArea":[]},"data":{"resourcesMap":{"startupPicArea":[]},"resource":{"startupPicArea":[]},"moduleExtMap":{"startupPicArea":{"dayShowTime":"1","imgShowInterval":"7200"},"globalFlag":{},"resourceTracking":{}}}}`, 200)
+response if ${url} ~= /^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry/i then response.body.mock("json", `{"status":1,"jsonResult":"{}","msg":null,"resourcesMap":{"topBannerArea":[]},"moduleExtMap":{"globalFlag":{},"resourceTracking":{}},"data":null}`, 200)
+response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword/i then response.body.mock("json", `{"searchIntroduceResponse":{"defaultWordRes":{"defaultWordItems":[],"interval":4000.0,"firstInterval":2000.0},"HotWordInfos":[],"globalId":""}}`, 200)
+response if ${url} ~= /^https?:\/\/dd\.meituan\.com\/api\/wolffy\/checkList(?:\?|$)/i then response.body.mock("json", `{"data":{}}`, 200)
+
+# 单车页前置秒回
+response if ${CleanBikeAds} == true && ${url} ~= /^https:\/\/bike\.meituan\.com\/api\/v3\/recommend\/home\/v3(?:\?|$)/i then response.body.mock("json", `{"code":0,"message":null,"resultCode":0,"data":{"marketingSale":null,"adsHomeBannerS":[],"adsHomeBannerAd":[],"adsHomeBannerPremium":[],"adsHomeBannerDaily":[]}}`, 200)
+response if ${CleanBikeAds} == true && ${url} ~= /^https:\/\/bike\.meituan\.com\/api\/ads-hermes\/dataflow\/ack(?:\?|$)/i then response.body.mock("json", `{"code":0,"message":"success","data":{}}`, 200)
+
+# 小象超市前置秒回
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/(?:homepage\/bubble\/operate\/info|offline\/poi\/goodProductRecommend)(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":null}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/(?:popup\/v2|config\/guide\/notify\/permission)(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/privatedomain\/entrance\/getBottomFloat(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":"成功","data":{"showFloat":false}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/spu\/searchtipV2(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"pageId2TipWordsMap":{}}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/search\/hotwords(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"hotWords":[],"styleMap":{},"displayRowCount":0}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/menu\/bottom\/tab\/recommend\/\d+(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"cookbook":null,"operate":null,"bgPic":""}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v2\/getPopupStatus(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":{"popupStatus":false,"cardCnameType":null,"memberStatus":null,"memberV2ShowSwitch":null,"memberCenterUrl":null}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v1\/homePageRenewalGuideBar(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":{"showBar":false,"title":null,"jumpUrl":null,"jumpText":null,"styleStrategy":null,"configId":null,"clickAction":null}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v1\/(?:queryExhibitionPageFloat|queryFreeVegetableBubble)(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":null}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v1\/unclaimed_coupon_bubble(?:\?|$)/i then response.body.mock("json", `{"code":0,"msg":null,"error":null,"data":{"hasUnclaimedCoupon":false}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/malluser\/cart\/promotion\/recommendItem(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"promotionItems":[]}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/jigsaw\/code\/(?:category-list-search-default-words|shopping-cart-festival-guide-bubbles|category-banner-\d+)\/poi\/\d+(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"resourceList":[],"styleMap":{}}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/banner\/poi\/\d+\/spot\/7(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"bannerList":[]}}`, 200)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/activity\/growthComer\/queryPaySuccessBanner(?:\?|$)/i then response.body.mock("json", `{"code":0,"data":{"cardBanner":{"cardList":[]}}}`, 200)
+
+# 小象超市去缓存防 304
+request if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/(?:homepage\/\d+\/home\/v3|preload|offline\/poi\/\d+\/info)(?:\?|$)/i then request.header.delete("If-None-Match")
+request if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/(?:homepage\/\d+\/home\/v3|preload|offline\/poi\/\d+\/info)(?:\?|$)/i then request.header.delete("If-Modified-Since")
+
+# 小象超市按需裁剪
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/poi\/\d+\/direct\/sku\/list\/v4(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.allBoardList?|type)=="array" then .data.allBoardList |= map(select((type=="object") and (.type == "hotSelling"))) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/pit\/poi\/\d+\/card\/list(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" and (.data.renderMode? == 2 or ((.data.categoryList?|type)=="array" and ([.data.categoryList[] | select(type=="object" and .name? == "热卖商品")] | length > 0))) then .data |= (.contents=[] | .categoryList=[]) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallorder\/preview(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= (del(.oneMoreItem) | (if (.packageInfo?|type)=="array" then .packageInfo |= map(if type=="object" then del(.bubbleInfo) else . end) else . end) | (if (.useSwitch?|type)=="object" then .useSwitch |= del(.member) else . end) | (if (.displayStrategy?|type)=="object" then .displayStrategy.needOneMoreRefreshDisplay=false else . end)) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/offline\/poi\/\d+\/info(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.bottomBannerList?|type)=="array" then .data.bottomBannerList=[] else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/preload(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= ((if (.homeData?|type)=="object" then .homeData |= ((if (.homepageCategoryList|type)=="array" then .homepageCategoryList |= map(if type=="object" then del(.bubble) | (if has("video") then .video="" else . end) | (if has("realVideo") then .realVideo="" else . end) else . end) else . end) | (if (.middleBanner?|type)=="object" then .middleBanner.video="" else . end) | (if (.atmosphere?|type)=="object" then .atmosphere |= (del(.atmosphereBgPic) | .promotionScene=false | .promotionStatus=0) else . end) | (if (.upperLeftBrandPromotionList?|type)=="array" then .upperLeftBrandPromotionList |= .[0:1] else . end) | (if (.brandPromotion.brandInfoList?|type)=="array" then .brandPromotion.brandInfoList |= .[0:1] else . end) | (if (.topTab.tabList?|type)=="array" then .topTab.tabList |= map(if (type=="object") and (.contents?|type)=="array" then .contents |= .[0:1] else . end) else . end) | del(.tileModuleV2)) else . end) | (if (.guesslikeData.contents?|type)=="array" then .guesslikeData.contents |= map(if (type=="object") and (.subModule.contents?|type)=="array" then .subModule.contents |= (map(select((type!="object") or (.contentComponentType!="carousel"))) | map(if (type=="object") and (.showContents["6"]?|type)=="array" then .showContents["6"] |= map(if (type=="object") and (.elementInfo.constructionType?)=="Video" and (.elementInfo.singleDataInfo.cover?|type)=="object" then .elementId=135 | .elementInfo.constructionType="Image" | .elementInfo.singleDataInfo={image:.elementInfo.singleDataInfo.cover} else . end) else . end)) else . end) else . end)) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallorder\/lastOrderDeliveryInfo(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.orderDeliveryInfoList?|type)=="array" then .data.orderDeliveryInfoList |= map(select((type!="object") or (.status != 60 and (((.jumpUrl?|type)=="string" and (.jumpUrl|contains("order_comments_commit")))|not)))) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/malluser\/cart\/v2\/simple(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= (.allItemsCounts=0 | .totalItemCounts=0 | .bubbleInfo={}) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/homepage\/\d+\/home\/v3(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= ((if (.homepageCategoryList|type)=="array" then .homepageCategoryList |= map(if type=="object" then del(.bubble) | (if has("video") then .video="" else . end) | (if has("realVideo") then .realVideo="" else . end) else . end) else . end) | (if (.middleBanner?|type)=="object" then .middleBanner.video="" else . end) | (if (.atmosphere?|type)=="object" then .atmosphere |= (del(.atmosphereBgPic) | .promotionScene=false | .promotionStatus=0) else . end) | (if (.upperLeftBrandPromotionList?|type)=="array" then .upperLeftBrandPromotionList |= .[0:1] else . end) | (if (.brandPromotion.brandInfoList?|type)=="array" then .brandPromotion.brandInfoList |= .[0:1] else . end) | (if (.topTab.tabList?|type)=="array" then .topTab.tabList |= map(if (type=="object") and (.contents?|type)=="array" then .contents |= .[0:1] else . end) else . end) | del(.tileModuleV2)) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/homepage\/special\/area\/spot\/\d+(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= del(.fullAmountReturnCouponLayerArea) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/malluser\/cart\/v2\/items(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= (del(.cartMemberOpenGuideBarInfo) | (if (.activityItems?|type)=="array" then .activityItems |= map(select((type!="object") or (((.entryType==3 or .entryType==4 or .promotionType==13 or .promotionType==17) and (((.baseItems?|type)!="array") or ((.baseItems|length)==0)))|not))) else . end)) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/poi\/\d+\/sku\/guesslike\/v3(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.contents?|type)=="array" then .data.contents |= map(if (type=="object") and (.subModule.contents?|type)=="array" then .subModule.contents |= (map(select((type!="object") or (.contentComponentType!="carousel"))) | map(if (type=="object") and (.showContents["6"]?|type)=="array" then .showContents["6"] |= map(if (type=="object") and (.elementInfo.constructionType?)=="Video" and (.elementInfo.singleDataInfo.cover?|type)=="object" then .elementId=135 | .elementInfo.constructionType="Image" | .elementInfo.singleDataInfo={image:.elementInfo.singleDataInfo.cover} else . end) else . end)) else . end) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/poi\/\d+\/sku\/\d+\/detail\/v6(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= del(.memberRegisterEntrance, .detailRecReason) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/mallmember\/member\/v1\/myselfMemberGuideBar(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.benefitBar.benefits?|type)=="array" then .data.benefitBar.benefits |= map(select((type!="object") or (.rightType != 4))) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/malluser\/usercenter\/servicedatas(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.serviceList?|type)=="array" then .data.serviceList |= map(if type=="object" then del(.redPoint) | (if .serviceId == 477 then .corner="" else . end) else . end) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/malluser\/usercenter\/afterservice(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.afterServiceList?|type)=="array" then .data.afterServiceList |= map(select((type!="object") or ((.statusCode != 60) and (.afterServiceType != 5)))) else . end`)
+response if ${CleanXiaoxiang} == true && ${url} ~= /^https:\/\/mall\.meituan\.com\/api\/c\/(?:personal\/center|malluser\/usercenter)\/templates(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= (del(.operationModule) | (if (.serviceModule.serviceList?|type)=="array" then .serviceModule.serviceList |= map(select((type!="object") or ((.serviceId as $id | [478,483,648,645,574] | index($id)) != null) or (.serviceName == "菜谱"))) else . end)) else . end`)
+
+# 主端按需裁剪（首页分类角标、首页推荐流仅留小象并去封面角标、底栏、我的页模块/待评价红点/会员上方卡片、搜索热词、支付成功横幅）
+response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/(?:display|moduleRefreshV3)/i && ${response.status} == 200 then response.json.jq(`if (.data.modules?|type)=="array" then .data.modules |= (map(select((type!="object") or ((.name as $n | ["indexSimplifiedPromotion","MTSkinChange"] | index($n)) == null))) | map(if (type=="object") and .name=="cateCategory" and (.proxyData.data?|type)=="object" then .proxyData.data |= ((if (.homepage?|type)=="array" then .homepage |= map(if (type=="object") and (.fly?|type)=="object" then .fly |= (.id=0 | .cateID=0 | .iconUrl=null | .rate=0 | .cacheKey=null | .name="" | .resourceId=null | .normalImg=null | .ninePatchImg=null | .ext=null) else . end) else . end) | (if (.resourcesMap?|type)=="object" then .resourcesMap.kingKongBubbleArea=[] else . end)) else . end)) else . end`)
+response if ${url} ~= /^https?:\/\/feedguess\.meituan\.com\/group\/v2\/recommend\/homepage\/city\/\d+(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="array" then .data |= map(select((type=="object") and ((._iUrl?|type)=="string") and (._iUrl|contains("maicai.com"))) | .imageTips=[]) else . end`)
+response if ${url} ~= /^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig/i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="string" then (.data as $orig | .data = (try ($orig | fromjson | if (.skills|type)=="object" then .skills={} else . end | tojson) catch $orig)) else . end`)
+response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab/i && ${response.status} == 200 then response.json.jq(`if (.data.resource.tabArea?|type)=="array" and ([.data.resource.tabArea[] | select(type=="object") | .tabName] | (index("homepage")!=null and index("mine")!=null)) then .data.resource.tabArea |= map(select((type!="object") or ((.tabName as $n | ["video","xiaotuan"] | index($n)) == null))) else . end`)
+response if ${url} ~= /^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display/i && ${response.status} == 200 then response.json.jq(`if (.children?|type)=="array" then .children |= (map(select((type!="object") or ((.name as $n | ["mine_walletV3","mine_wallet","mine_serviceV3","mine_service","mine_cross_recommend"] | index($n)) == null))) | map(if (type=="object") and .name=="mine_orderV3" and (.data.order.orderStatusList?|type)=="array" then .data.order.orderStatusList |= map(if (type=="object") and .title=="待评价" then .count="" else . end) elif (type=="object") and .name=="generalMember" and (.data?|type)=="object" then .data.tileAreaBanners=[] else . end)) else . end`)
+response if ${url} ~= /^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\//i && ${response.status} == 200 then response.json.jq(`if (.data?|type)=="object" then .data |= ((if (.segmentsV2|type)=="array" then .segmentsV2 |= map(if (type=="object") and (.hotwordSegments|type)=="array" then (.hotwordSegments |= map(select((type!="object") or ((.pageName as $n | ["EntranceHotwordsV2Hotwords","EntranceHotwordsV2ContentCard"] | index($n)) == null)))) | select(.hotwordSegments|length>0) else . end) else . end) | (if (.aiSearchBubble|type)=="object" and (.aiSearchBubble.bubbleTexts|type)=="array" then .aiSearchBubble.bubbleTexts=[] else . end)) else . end`)
+response if ${url} ~= /^https?:\/\/pay\.meituan\.com\/cashier\/mtpay(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if (.data.promotion.dynamicLayout.jsData?|type)=="object" then .data.promotion.dynamicLayout.jsData |= ((if (.newNotify?|type)=="object" then .newNotify.notifyList=[] else . end) | (if (.financialRecommend?|type)=="array" then .financialRecommend=[] else . end) | (if (.adx.normalResult?|type)=="object" then .adx.normalResult.ads=[] else . end) | (if (.adx.defaultResult?|type)=="object" then .adx.defaultResult.ads=[] else . end)) else . end`)
+
+# 降载提速：关闭部分 Shark 开关
+response if ${DisableSharkConfig} == true && ${url} ~= /^https:\/\/portal-portm\.meituan\.com\/horn_ios\/mergeRequest/i && ${response.status} == 200 then response.json.jq(`if (.waimai_channel.data.customer.shark_config?|type)=="object" then .waimai_channel.data.customer.shark_config.shark_switch=0 else . end`)
+response if ${DisableSharkConfig} == true && ${url} ~= /^https:\/\/wmapi-mt\.meituan\.com\/mtapi\/v6\/appconfig\/update/i && ${response.status} == 200 then response.json.jq(`if (.data.shark_config?|type)=="object" then .data.shark_config.shark_switch=0 else . end`)
+response if ${DisableSharkConfig} == true && ${url} ~= /^https:\/\/portal-portm\.meituan\.com\/horn\?(?:.*&)?from=bike_mp_config(?:&|$)/i && ${response.status} == 200 then response.json.jq(`if (.customer?|type)=="object" and (.customer.mmpRequestShark?|type)=="boolean" then .customer.mmpRequestShark=false else . end`)
+response if ${DisableSharkConfig} == true && ${url} ~= /^https:\/\/portal-portm\.meituan\.com\/horn\/v1\/modules\/mall_wxapp_init_config/i && ${response.status} == 200 then response.json.jq(`if (.disAbleXXShark?|type)=="number" then .disAbleXXShark=1 else . end`)
+response if ${DisableSharkConfig} == true && ${url} ~= /^https:\/\/dd\.meituan\.com\/config\/msc\/checkList/i && ${response.status} == 200 then response.json.jq(`if (.mscApps?|type)=="array" then .mscApps |= map(if (try (.basicInfo.extraConfig.targetPathPrefetch|type) catch null)=="object" then .basicInfo.extraConfig.targetPathPrefetch |= map_values(if (type=="object") and (.enableShark?|type)=="boolean" then .enableShark=false else . end) else . end) else . end`)
+
+[MitM]
+hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, bike.meituan.com, mall.meituan.com, portal-portm.meituan.com, wmapi-mt.meituan.com, dd.meituan.com, pay.meituan.com

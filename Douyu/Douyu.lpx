@@ -1,0 +1,50 @@
+#!name=斗鱼
+#!desc=自用，斗鱼净化
+#!author=nekosayax
+#!homepage=https://codeberg.org/nekosayax/neko.hub/raw/branch/modules/Loon/Douyu.AdBlock.lpx
+#!icon=https://github.com/YuI2333/plugins/raw/main/Douyu/douyu.png
+#!date=2026-12-30 23:21:00
+
+[Argument]
+隐藏直播间其他页签 = switch,true,tag=隐藏直播间其他页签
+隐藏动态页其他页签 = switch,true,tag=隐藏动态页其他页签
+隐藏我的页身份 = switch,true,tag=隐藏我的页身份
+隐藏分区页签分类 = switch,true,tag=隐藏分区页签分类
+
+[Rule]
+URL-REGEX,"^http://linkmicschedule\.douyucdn\.cn/im_schedule/im_gate_list",REJECT
+AND,((DEST-PORT,18000),(PROTOCOL,STUN)),REJECT
+DOMAIN,srflx.douyucdn.cn,REJECT
+DOMAIN,srflx1.douyucdn.cn,REJECT
+
+[Rewrite]
+# 广告与活动
+response if ${url} ~= /^https:\/\/rtbapi\.douyucdn\.cn\/japi\/dyadx\/gateway\/app\/getinfo(?:\?|$)/i then response.json.jq(".data.list = [] | .data.adxc.adBarSwitch = \"0\" | .data.adxc.adSubSwitch = \"0\"")
+response if ${url} ~= /^https:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/(?:getinfo|getmaterial|roomPushAd\/getinfo)(?:\?|$)/i then response.body.mock("text", "{\"error\":0,\"data\":[]}", 200)
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/Live\/Subactivity\/getActivityList(?:\?|$)/i then response.json.jq(".data.list = [] | .data.total = 0")
+
+# 首页与分区
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/mgapi\/livenc\/home\/getRecV3(?:\?|$)/i then response.json.jq(".data |= (.rec_card = [] | if (.rec_cont | type) == \"array\" then .rec_cont |= map(select(.ad == null)) end)")
+response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/mhome\/getKingKongNav(?:\?|$)/i then response.json.jq("if (.data.list | type) == \"array\" then .data.list |= map(select((.dot // \"\") | contains(\"用户定制分区\"))) end")
+response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/longTail\/firstView\//i then response.json.jq(".data |= (.topCards.Show = 0 | .topCards.Cards = [] | if ${隐藏分区页签分类} == true then (if (.tabLayOut.tabs | type) == \"array\" then .tabLayOut.tabs |= map(select(.type == 1)) end) | .c3Data = [] end)")
+
+# 搜索页
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/bdrcm\/apinc\/searchWordRec(?:\?|$)/i then response.json.jq(".data.searchWordRec = []")
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/search\/api\/hotRank(?:\?|$)/i then response.json.jq(".data |= (.sort = [] | .wordRank.list = [] | .anchorRank.list = [])")
+
+# 直播间
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/entrance\/roomRes\/nc\/m\/list(?:\?|$)/i then response.json.jq(".data |= with_entries(select(.key == \"fix_entrance\"))")
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/interact\/cdn\/entrance\/openStatusV2(?:\?|$)/i then response.json.jq(".data |= map_values(if type == \"object\" and has(\"switch\") then .switch = 0 else . end)")
+response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/live\/mroom\/infov1(?:\?|$)/i then response.json.jq("if ${隐藏直播间其他页签} == true then .data |= ((if (.tabV1s | type) == \"array\" then .tabV1s |= map(select(.name == \"看点\")) end) | (if (.tabV2s | type) == \"array\" then .tabV2s |= map(select(.name == \"看点\")) end)) end")
+
+# 我的页面
+response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/mcenter\/user\/getModuleList(?:\?|$)/i then response.json.jq("if (.data.list | type) == \"array\" then .data.list |= map(select((${隐藏我的页身份} != true or .flag != \"MyIdentity\") and .flag != \"ExclusiveRec\")) end")
+response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/livenc\/mcenter\/user\/personalCenter(?:\?|$)/i then response.json.jq(".data |= (del(.headerArea.activityComponent, .headerArea.topComponents.personal, .headerArea.topComponents.superRService, .importantArea) | .adArea.isShow = false | .activityCenterArea.isShow = false | .creationCenterArea |= (.switch = false | .cornSwitch = false | .components = [] | .cornActions = []) | .funcCenterArea.components = [] | if (.sort | type) == \"array\" then .sort |= map(select(. == \"watchHistoryArea\")) end)")
+
+# 云控与更新
+response if ${url} ~= /^https:\/\/venus\.douyucdn\.cn\/venus\/ios\/app\/release(?:\?|$)/i then response.body.mock("text", "{\"error\":0,\"msg\":\"\",\"data\":{}}", 200)
+response if ${url} ~= /^https:\/\/venus\.douyucdn\.cn\/venus\/config\/checkUpdate(?:\?|$)/i then response.json.jq("if ${隐藏动态页其他页签} == true and (.data | type) == \"array\" then .data |= map(if .key == \"revn_moments_config\" then .ver = 1000000004 else . end) end")
+response if ${url} ~= /^https:\/\/venus\.douyucdn\.cn\/venus\/config\/static\/update\?(?:[^#]*&)?(?:keyCodeSet=(?:[^&#]*(?:,|%2C))?revn_moments_config(?:,|%2C|&|#|$)|keySet=\d+(?:&|#|$))/i then response.json.jq("if ${隐藏动态页其他页签} == true and (.data | type) == \"array\" then .data |= map(if .key == \"revn_moments_config\" and (.val.tabConf | type) == \"array\" then .val.tabConf |= map(select(.key == \"attention\" or .key == \"yuba\")) else . end) end")
+
+[MitM]
+hostname = apiv2.douyucdn.cn, apiv3.douyucdn.cn, rtbapi.douyucdn.cn, venus.douyucdn.cn
