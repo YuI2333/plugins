@@ -4,7 +4,7 @@
 #!homepage=https://github.com/ccyykk666/Loon-Plugin/raw/main/plugins/china-mobile/china_mobile_ad.plugin
 #!icon=https://github.com/YuI2333/plugins/raw/main/CMCC/cmcc.png
 #!loon_version=3.5.1(988)
-#!date=2027-01-02 19:26:00
+#!date=2027-01-02 19:38:00
 
 [Argument]
 HideTopAge = switch, true, tag=[顶栏] 隐藏网龄
