@@ -1,14 +1,14 @@
-// 更新日期：2026-12-30 11:14:00
+// 更新日期：2027-01-02 21:24:00
 (() => {
   const raw = $response?.body;
   if (!raw) return $done({});
 
   const url = $request?.url || "";
 
-  // 路线下方 AI 推荐（SSE 流式响应）：移除饮品、美食、顺风车、公共交通、精选笔记、个性化设置、满意度调查，并重排 seq 防止卡加载
+  // 路线下方 AI 推荐（SSE 流式响应）：移除顺风车、公共交通、精选笔记、个性化设置、满意度调查，并重排 seq 防止卡加载
   if (url.includes("/v2/drive_ai_rec/odqs")) {
     const blockIds = new Set(["valueAddedProductCard", "UserFeedback", "C2HitchCard"]);
-    const blockTrackKeywords = ["饮品", "甜品", "餐厅", "美食", "增值商品", "用户反馈", "公交规划", "精选笔记", "顺风车"];
+    const blockTrackKeywords = ["增值商品", "用户反馈", "公交规划", "精选笔记", "顺风车"];
     const blocks = raw.split(/\r?\n\r?\n/);
     let sseModified = false;
     let nextSeq = 1;
@@ -166,17 +166,6 @@
         "mapBizList",
         (i) => i?.dataKey === "FindCarVirtualCard" // 显示关联车辆位置
       );
-    } else if (url.includes("/opc/tools/list")) {
-      // 工具箱列表去红点与推广项（来自可莉）
-      if (Array.isArray(obj?.data?.category)) {
-        for (const cat of obj.data.category) {
-          if (!Array.isArray(cat?.tools)) continue;
-          filterArr(cat, "tools", (tool) => !(tool && typeof tool === "object" && String(tool.id) === "547"));
-          for (const tool of cat.tools) {
-            delKey(tool, "tips");
-          }
-        }
-      }
     } else if (url.includes("/perception/drive/routeInfo")) {
       // 导航详情页
       filterArr(obj?.data?.tbt, "event", (i) => !/ads-\d+/.test(i?.dynamic_id_s));
