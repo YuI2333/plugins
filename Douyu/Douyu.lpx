@@ -3,7 +3,7 @@
 #!author=nekosayax
 #!homepage=https://codeberg.org/nekosayax/neko.hub/raw/branch/modules/Loon/Douyu.AdBlock.lpx
 #!icon=https://github.com/YuI2333/plugins/raw/main/Douyu/douyu.png
-#!date=2026-12-30 23:21:00
+#!date=2027-01-02 20:02:00
 
 [Argument]
 隐藏直播间其他页签 = switch,true,tag=隐藏直播间其他页签
@@ -47,4 +47,4 @@ response if ${url} ~= /^https:\/\/venus\.douyucdn\.cn\/venus\/config\/checkUpdat
 response if ${url} ~= /^https:\/\/venus\.douyucdn\.cn\/venus\/config\/static\/update\?(?:[^#]*&)?(?:keyCodeSet=(?:[^&#]*(?:,|%2C))?revn_moments_config(?:,|%2C|&|#|$)|keySet=\d+(?:&|#|$))/i then response.json.jq("if ${隐藏动态页其他页签} == true and (.data | type) == \"array\" then .data |= map(if .key == \"revn_moments_config\" and (.val.tabConf | type) == \"array\" then .val.tabConf |= map(select(.key == \"attention\" or .key == \"yuba\")) else . end) end")
 
 [MitM]
-hostname = apiv2.douyucdn.cn, apiv3.douyucdn.cn, rtbapi.douyucdn.cn, venus.douyucdn.cn
+hostname = apiv2.douyucdn.cn, apiv3.douyucdn.cn, rtbapi.douyucdn.cn, venus.douyucdn.cn, -sta-op.douyucdn.cn, -staticlive.douyucdn.cn, -rpic.douyucdn.cn, -gfs-op.douyucdn.cn
