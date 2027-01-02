@@ -1,0 +1,11 @@
+#!name = 懒饭
+#!desc = 解锁懒饭会员与付费内容
+#!author = 基于 Guding88
+#!homepage = https://github.com/YuI2333/plugins
+#!date = 2027-01-02 22:06:00
+
+[Rewrite]
+^https?:\/\/lanfanapp\.com\/api\/v1 response-body-replace-regex (?<=")(is_purchased|is_prime|unlocked)":\s*\w+ $1":true
+
+[MitM]
+hostname = lanfanapp.com
